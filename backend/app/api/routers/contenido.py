@@ -13,6 +13,7 @@ from app.services.game_services import (
     obtener_adicciones_del_juego,
     obtener_logros_del_juego
 )
+from app.services.recomendaciones_service import obtener_para_ti, obtener_parecidos
 
 router = APIRouter(prefix="/content", tags=["Juegos (RAWG)"])
 
@@ -86,6 +87,25 @@ def logros_del_juego(game_id: int, id_usuario: str = Depends(id_usuario_actual))
         return responder(obtener_logros_del_juego(id_juego=game_id), 200)
     except Exception:
         return responder({"message": "Error al obtener logros"}, 500)
+
+
+# recomendaciones a partir de la galeria y las reseñas del jugador
+@router.get("/para-ti")
+@limiter.limit("20 per minute")
+def recomendaciones_para_ti(request: Request, id_usuario: str = Depends(id_usuario_actual)):
+    try:
+        return responder(obtener_para_ti(id_usuario=int(id_usuario)), 200)
+    except Exception:
+        return responder({"message": "Error al obtener las recomendaciones"}, 500)
+
+
+@router.get("/overview/{game_id}/parecidos")
+@limiter.limit("30 per minute")
+def juegos_parecidos(request: Request, game_id: int, id_usuario: str = Depends(id_usuario_actual)):
+    try:
+        return responder(obtener_parecidos(id_juego=game_id, id_usuario=int(id_usuario)), 200)
+    except Exception:
+        return responder({"message": "Error al obtener juegos parecidos"}, 500)
 
 
 @router.get("/hero-video")

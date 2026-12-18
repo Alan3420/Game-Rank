@@ -16,9 +16,10 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 - **Migración de Flask a FastAPI sin romper el frontend:** tests de contrato que comparan las respuestas de las 35 rutas con referencias grabadas desde la versión Flask.
 - **API REST con seguridad básica de producción:** autenticación JWT, roles de administrador, límite de peticiones con SlowAPI y saneado con DOMPurify del HTML que llega de RAWG antes de mostrarlo.
 - **Arquitectura por capas:** routers, servicios, repositorios y un cliente de RAWG con caché.
+- **Recomendaciones propias:** un perfil de gustos calculado con los géneros y etiquetas de RAWG de la galería, ponderado por estado y por las reseñas del jugador (las malas restan). Cada sugerencia explica a qué juego de la galería se parece y el reparto evita que un solo juego las explique todas. En la ficha, una sala de juegos parecidos que excluye la saga y lo que ya está en la galería.
 - **Despliegue real:** backend en Google Cloud Run, base de datos en Aiven MySQL, frontend en Cloudflare Pages y migraciones con Alembic.
 - **Sistema de diseño propio:** "Galería de coleccionista" documentado en `DESIGN.md`, con tema de noche y de día, animaciones ligadas al scroll con GSAP y versión estática completa para `prefers-reduced-motion`.
-- **Tests en CI:** 48 tests unitarios y 28 de contrato, ejecutados con GitHub Actions en cada push.
+- **Tests en CI:** 61 tests unitarios y 30 de contrato, ejecutados con GitHub Actions en cada push.
 
 ---
 
@@ -271,11 +272,11 @@ python -m coverage report
 python -m coverage html
 ```
 
-Los tests cubren los servicios principales: comentarios, favoritos y usuarios (48 tests en total).
+Los tests cubren los servicios principales: comentarios, favoritos, usuarios y recomendaciones (61 tests en total).
 
 ### Tests de contrato de la API
 
-`backend/tests_contrato/` recorre las 35 rutas con una base SQLite temporal y RAWG simulado, y compara cada respuesta (código, cuerpo y formato de fechas) con las referencias de `tests_contrato/referencias/`, grabadas desde la versión Flask antes de migrar a FastAPI. Garantizan que el frontend recibe exactamente lo mismo.
+`backend/tests_contrato/` recorre las rutas con una base SQLite temporal y RAWG simulado, y compara cada respuesta (código, cuerpo y formato de fechas) con las referencias de `tests_contrato/referencias/`. Las de las 35 rutas originales se grabaron desde la versión Flask antes de migrar a FastAPI y garantizan que el frontend recibe exactamente lo mismo; las de las rutas de recomendaciones (`/content/para-ti` y `/content/overview/{id}/parecidos`) se grabaron ya con FastAPI.
 
 ```bash
 # SQLite temporal (no toca ninguna base real)

@@ -35,3 +35,13 @@ def test_tendencias(api):
     api.post("/favorite/add", json={"id_game": 102, "status": "jugando"}, token=t1)
     api.post("/comment/create", json={"id_game": 102, "description": "Bien", "rating": 3}, token=t1)
     verificar("tendencias", *api.get("/tendencias/", token=t1)[:2])
+
+
+def test_recomendaciones(api):
+    t = api.usuario_con_token(1)
+    verificar("cont_para_ti_sin_galeria", *api.get("/content/para-ti", token=t)[:2])
+    api.post("/favorite/add", json={"id_game": 101, "status": "completado"}, token=t)
+    verificar("cont_para_ti", *api.get("/content/para-ti", token=t)[:2])
+    verificar("cont_parecidos", *api.get("/content/overview/102/parecidos", token=t)[:2])
+    verificar("cont_para_ti_sin_token", *api.get("/content/para-ti")[:2])
+

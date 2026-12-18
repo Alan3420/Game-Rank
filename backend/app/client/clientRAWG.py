@@ -203,3 +203,24 @@ def get_games_filtered(page=1, per_page=20, ordering=None, genres=None,
 
     resultado = _peticion_con_cache("/games", params)
     return resultado or {}
+
+
+def buscar_por_rasgos(generos=None, etiquetas=None, ordering="-added", per_page=40):
+    # candidatos para las recomendaciones: generos y etiquetas van separados
+    # por comas (RAWG los trata como "cualquiera de")
+    params = {
+        "page": 1,
+        "page_size": per_page,
+        "ordering": ordering,
+        "exclude_additions": "true"
+    }
+    if generos:
+        params["genres"] = generos
+    if etiquetas:
+        params["tags"] = etiquetas
+
+    resultado = _peticion_con_cache("/games", params)
+    if resultado:
+        return resultado.get("results", [])
+    return []
+

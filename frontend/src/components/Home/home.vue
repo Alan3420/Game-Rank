@@ -157,8 +157,8 @@
             <p class="hm-muted">Games that aren't in your gallery yet.</p>
           </div>
           <div class="hm-tabs" role="tablist" aria-label="Discover list"
-            @keydown="moverPestana($event, PESTANAS_DESCUBRIR.map(function (p) { return p.key; }), tabDescubrir, elegirDescubrir)">
-            <button v-for="p in PESTANAS_DESCUBRIR" :key="p.key" :id="'hm-disc-' + p.key" type="button" role="tab"
+            @keydown="moverPestana($event, pestanasDescubrir.map(function (p) { return p.key; }), tabDescubrir, elegirDescubrir)">
+            <button v-for="p in pestanasDescubrir" :key="p.key" :id="'hm-disc-' + p.key" type="button" role="tab"
               class="hm-tabs__btn" :aria-selected="tabDescubrir === p.key" :tabindex="tabDescubrir === p.key ? 0 : -1"
               aria-controls="hm-discover-panel" @click="elegirDescubrir(p.key)">{{ p.label }}</button>
           </div>
@@ -179,10 +179,14 @@
             <li v-for="juego in descubrir" :key="juego.id">
               <MiniCard :game="juego" :status="estadoPorJuego[juego.id] || null" :favorite="esFavorito(juego.id)"
                 show-favorite @toggle-favorite="alternarFavorito" />
+              <!-- el motivo: el juego de su galeria al que se parece -->
+              <p v-if="tabDescubrir === 'paraTi' && juego.reason && juego.reason.name" class="hm-why">
+                Like <router-link :to="'/game/' + juego.reason.id">{{ juego.reason.name }}</router-link>
+              </p>
             </li>
           </ul>
           <div class="hm-foot">
-            <button type="button" class="hm-btn hm-btn--line" :disabled="descubrirLoading" @click="masDescubrir">More picks</button>
+            <button v-if="tabDescubrir !== 'paraTi'" type="button" class="hm-btn hm-btn--line" :disabled="descubrirLoading" @click="masDescubrir">More picks</button>
             <router-link to="/content/overview" class="hm-link">
               Open the catalog
               <i aria-hidden="true" class="pi pi-arrow-right"></i>

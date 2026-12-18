@@ -37,6 +37,7 @@ Not confirmed. The product combines catalog discovery, personal backlog tracking
 - **Collection statuses:** `pendiente`, `jugando`, `pausado`, `completado` (stored in Spanish), shown as Pending, Playing, Paused, Completed.
 - **Comments:** text description (max 255 chars) plus an integer rating; editable (tracks update date); moderated by admins.
 - **Roles:** `user` and `admin`. The seed data has no admin account.
+- **Recommendations:** `GET /content/para-ti` builds a taste profile from the player's gallery (RAWG genres and tags, weighted by status; reviews of 4-5 add, 1-2 subtract) and returns up to 12 games not in the gallery, each with the gallery game it most resembles. `GET /content/overview/{id}/parecidos` returns up to 8 games sharing tags with a game, excluding its series and the player's gallery. Shown as the "For you" tab of Discover on Home (only when there are results) and as "More like this" on game detail.
 - **Community trends:** four rankings of up to 8 games (most collected, top rated, most reviewed, most favorited). Top rated requires at least 3 reviews (`MIN_RESENAS_VALORADOS`); ties share a place and are ordered deterministically.
 
 ## Brand Commitments
@@ -50,7 +51,7 @@ Not confirmed. The product combines catalog discovery, personal backlog tracking
 
 - Real game data via RAWG (covers, Metacritic scores, release dates, trailer wall on Home).
 - Seed data for local testing (`python -m app.cli seed`).
-- 48 backend unit tests covering comments, favorites and users, plus 28 API contract tests over the 35 routes.
+- 61 backend unit tests covering comments, favorites, users and recommendations, plus 30 API contract tests over the 37 routes.
 - Terms and Conditions page with content attribution.
 - No testimonials, user counts, press, or usage metrics exist. Do not fabricate them.
 

@@ -300,6 +300,25 @@
                 </ul>
             </section>
 
+            <!-- 7 · Parecidos: lo que comparte etiquetas con este juego -->
+            <section v-if="parecidos.length" class="gx-room" aria-labelledby="gd-like-title">
+                <header class="gx-room__head" data-reveal>
+                    <h2 id="gd-like-title" class="gx-h2">More like this</h2>
+                </header>
+                <ul class="gx-shelf" data-reveal-group>
+                    <li v-for="juego in parecidos" :key="juego.id">
+                        <router-link :to="'/game/' + juego.id" class="gx-shelf__item">
+                            <span class="gx-shelf__art">
+                                <GameImage v-if="juego.imge_url" :src="juego.imge_url" alt="" width="320" height="200" />
+                                <i aria-hidden="true" v-else class="pi pi-image"></i>
+                            </span>
+                            <span class="gx-shelf__name">{{ juego.name }}</span>
+                            <span v-if="juego.shared && juego.shared.length" class="gx-muted">{{ juego.shared.join(' · ') }}</span>
+                        </router-link>
+                    </li>
+                </ul>
+            </section>
+
             <!-- Barra fija: lo que el jugador viene a hacer, siempre a mano -->
             <aside class="gx-bar" :class="{ 'is-away': barraFuera }" aria-label="Your copy">
                 <span class="gx-bar__name" aria-hidden="true">{{ game.name }}</span>

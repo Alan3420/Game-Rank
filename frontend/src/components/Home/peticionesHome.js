@@ -3,6 +3,7 @@
 import { obtenerJuegosFiltrados } from '../../services/catalog_filters.js';
 import { obtenerTendencias } from '../../services/tendencias.js';
 import { obtenerListaDeFavoritos } from '../../services/favorites_area.js';
+import { obtenerParaTi } from '../../services/recomendaciones.js';
 
 // la pared tiene tres pantallas: el trailer principal y dos laterales
 export const TRAILERS_PARED = 3;
@@ -20,6 +21,10 @@ export const peticionesHome = {
 
   favoritos: function () {
     return obtenerListaDeFavoritos();
+  },
+
+  paraTi: function () {
+    return obtenerParaTi();
   },
 
   descubrir: function (pagina, ordering) {

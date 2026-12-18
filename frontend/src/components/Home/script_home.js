@@ -12,6 +12,8 @@ const TRAILERS = TRAILERS_PARED;
 const CARTAS_DESCUBRIR = 10;
 const EN_PARED = 6;
 
+// "For you" solo aparece, y va primera, cuando hay recomendaciones
+const PESTANA_PARA_TI = { key: 'paraTi', label: 'For you' };
 const PESTANAS_DESCUBRIR = [
   { key: 'popular', label: 'Popular', ordering: '-added' },
   { key: 'aclamados', label: 'Acclaimed', ordering: '-metacritic' }
@@ -48,6 +50,7 @@ export default {
       favoritos: [],
       favoritosCargados: false,
       descubrir: [],
+      paraTi: [],
       descubrirLoading: true,
       tabDescubrir: 'popular',
       paginaDescubrir: 1,
@@ -67,6 +70,10 @@ export default {
   },
 
   computed: {
+    pestanasDescubrir() {
+      return this.paraTi.length ? [PESTANA_PARA_TI].concat(PESTANAS_DESCUBRIR) : PESTANAS_DESCUBRIR;
+    },
+
     estadoAutenticacion() {
       return estadoAutenticacion;
     },
@@ -265,10 +272,22 @@ export default {
         this.favoritos = [];
       }
       this.favoritosCargados = true;
+
+      // con recomendaciones, Discover abre en "For you"
+      var recomendadas = await recoger(claveHome('paraTi'), peticionesHome.paraTi);
+      this.paraTi = (recomendadas && recomendadas.games) ? recomendadas.games : [];
+      if (this.paraTi.length) this.tabDescubrir = PESTANA_PARA_TI.key;
       this.cargarDescubrir(1);
     },
 
     async cargarDescubrir(pagina) {
+      if (this.tabDescubrir === PESTANA_PARA_TI.key) {
+        // ya llegan calculadas y sin lo que esta en la galeria
+        this.paginaDescubrir = 1;
+        this.descubrir = this.paraTi;
+        this.descubrirLoading = false;
+        return;
+      }
       this.descubrirLoading = true;
       this.paginaDescubrir = pagina;
       var pestana = PESTANAS_DESCUBRIR.find((p) => p.key === this.tabDescubrir) || PESTANAS_DESCUBRIR[0];

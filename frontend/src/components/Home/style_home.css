@@ -32,6 +32,28 @@
     color: var(--gd-ink-3);
 }
 
+/* el motivo de una recomendacion, bajo la pieza */
+.hm-why {
+    margin: 8px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--gd-ink-3);
+}
+
+.hm-why a {
+    color: var(--gd-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--gd-rule-strong);
+    text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+    .hm-why a:hover {
+        color: var(--gd-ink);
+        text-decoration-color: var(--gd-brass);
+    }
+}
+
 .hm-tabular {
     font-variant-numeric: tabular-nums;
 }

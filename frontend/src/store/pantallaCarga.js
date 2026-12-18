@@ -74,8 +74,12 @@ function tareasHome() {
             var primero = lista && lista[0];
             return precargarImagen(primero && primero.imge_url ? imagenRawg(primero.imge_url, 'wide') : null);
         }),
-        // "Discover" filtra lo que ya esta en la galeria: va detras de favoritos
+        // "Discover" va detras de favoritos: abre en "For you" si hay
+        // recomendaciones y, si no, en la pestaña popular
         reservar(claveHome('favoritos'), peticionesHome.favoritos).then(function () {
+            return reservar(claveHome('paraTi'), peticionesHome.paraTi);
+        }).then(function (recomendadas) {
+            if (recomendadas && recomendadas.games && recomendadas.games.length) return null;
             return reservar(claveHome('descubrir', 1, ORDEN_DESCUBRIR), function () {
                 return peticionesHome.descubrir(1, ORDEN_DESCUBRIR);
             });

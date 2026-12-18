@@ -1,4 +1,5 @@
 import { obtenerDetalleDeJuego, obtenerSagaDelJuego, obtenerAdiccionesJuego, obtenerLogrosJuego } from '../../services/gameDetail';
+import { obtenerParecidos } from '../../services/recomendaciones';
 import { obtenerComentariosDelJuego, crearComentario, eliminarComentario, actualizarComentario, obtenerPromedioDeCalificacion } from '../../services/comment_services';
 import { agregarAFavoritos, quitarDeFavoritos, consultarSiEsFavorito, obtenerEstadoDeJuego } from '../../services/favorites_area';
 import { estadoAutenticacion } from '../../store/autenticacion';
@@ -38,6 +39,7 @@ export default {
             showStatusModal: false,
             STATUS_META: STATUS_META,
             juegosSaga: [],
+            parecidos: [],
             adiciones: [],
             logros: [],
             externalLink: {
@@ -160,6 +162,7 @@ export default {
         });
         this.cargarAdiciones();
         this.cargarLogros();
+        this.cargarParecidos();
     },
 
     watch: {
@@ -183,6 +186,7 @@ export default {
             this.showStatusModal = false;
             this.juegosSaga = [];
             this.sagaFavoritos = new Set();
+            this.parecidos = [];
             this.adiciones = [];
             this.logros = [];
             this.comments = [];
@@ -200,6 +204,7 @@ export default {
                 });
                 self.cargarAdiciones(nuevoId);
                 self.cargarLogros(nuevoId);
+                self.cargarParecidos(nuevoId);
             });
         }
     },
@@ -601,6 +606,17 @@ export default {
                 this.adiciones = await obtenerAdiccionesJuego(gameId);
             } catch (error) {
                 this.adiciones = [];
+            }
+        },
+
+        // juegos con las mismas etiquetas que este, sin la saga ni lo que ya
+        // esta en la galeria (lo filtra el backend)
+        async cargarParecidos(id) {
+            var gameId = id || this.$route.params.id;
+            var lista = await obtenerParecidos(gameId);
+            // si mientras tanto se ha ido a otro juego, la respuesta ya no vale
+            if (String(gameId) === String(this.$route.params.id)) {
+                this.parecidos = lista;
             }
         },
 
