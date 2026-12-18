@@ -2,6 +2,7 @@ import { autenticarUsuario } from "../../services/user_service";
 import { estadoAutenticacion } from '../../store/autenticacion';
 import { notificaciones } from '../../store/notificaciones';
 import { mensajeDeError } from '../../utils/mensajeError.js';
+import { abrirCarga, entrarConCarga, rechazarCarga, cerrarCarga } from '../../store/pantallaCarga.js';
 
 
 export default {
@@ -72,22 +73,20 @@ export default {
       try {
         this.loading = true;
         this.errorMessage = "";
+        // la sala se abre al enviar: si entra, sigue cargando; si no, rechaza
+        abrirCarga();
 
         const response = await autenticarUsuario(this.email, this.password);
 
         estadoAutenticacion.iniciarSesion(response.user, response.token);
-
-        notificaciones.success(
-          'Welcome ' + response.user.name + ", you've signed in successfully.",
-          { title: "Welcome back!" }
-        );
 
         // vuelve a la pagina que pidio antes del login; solo rutas internas
         var destino = this.$route.query.redirect;
         if (typeof destino !== 'string' || destino.charAt(0) !== '/' || destino.charAt(1) === '/') {
           destino = '/';
         }
-        this.$router.push(destino);
+        // la pantalla de carga adelanta los datos de la vista y luego entra
+        await entrarConCarga(this.$router, destino);
 
       } catch (error) {
 
@@ -99,12 +98,13 @@ export default {
             setTimeout(resolve, 2000);
           });
 
+          // la sala rechaza la entrada y devuelve el foco a la contraseña; el
+          // aviso en linea (role="alert") ya lo anuncia, sin repetirlo en un toast
+          await rechazarCarga('passwd');
           this.errorMessage = mensajeDeError(error, 'Incorrect email or password.');
-          notificaciones.error(this.errorMessage, {
-            title: "Incorrect credentials"
-          });
 
         } else {
+          cerrarCarga('passwd');
           this.errorMessage = "We couldn't reach Game Rank. Check your connection and try again.";
           notificaciones.error("Server unreachable. Check your connection and try again in a few minutes.", {
             title: "Connection error"

@@ -220,13 +220,16 @@
     height: 100% !important;
 }
 
-/* marco y paspartu: --hm-frame va de 0 a 1 y los hace crecer hacia dentro */
+/* marco flotante fino: --hm-frame va de 0 a 1 y abre la separacion entre
+   el filete exterior y la obra, que parece retirarse dentro del marco */
 .hm-screen__frame {
+    --hm-gap: calc(clamp(3px, 0.32vw, 5px) * var(--hm-frame, 1));
     position: absolute;
     inset: 0;
-    border: calc(clamp(6px, 0.6vw, 10px) * var(--hm-frame, 1)) solid var(--gd-frame-wood);
+    border: 1px solid var(--gd-fillet);
     box-shadow:
-        inset 0 0 0 calc(clamp(8px, 1.2vw, 18px) * var(--hm-frame, 1)) var(--gd-mat),
+        inset 0 0 0 var(--hm-gap) var(--gd-fillet-gap),
+        inset 0 0 0 calc(var(--hm-gap) + 1px) var(--gd-fillet-inner),
         0 24px 48px -18px rgba(0, 0, 0, 0.6),
         0 6px 12px rgba(0, 0, 0, 0.25);
     pointer-events: none;
@@ -289,7 +292,8 @@
     position: absolute;
     inset: 0;
     opacity: 0;
-    background: radial-gradient(50% 55% at 50% 0%, var(--gd-wall-light), transparent 72%);
+    /* luz de sala: un baño desde el techo, sin foco */
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--gd-wall-light) 50%, transparent), transparent 34%);
     pointer-events: none;
 }
 
@@ -352,8 +356,30 @@
     color: rgba(237, 231, 221, 0.88);
 }
 
-.hm-intro__lead.is-waiting {
+.hm-intro__lead.is-waiting,
+.hm-intro__mine.is-waiting {
     visibility: hidden;
+}
+
+.hm-intro__mine {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+}
+
+.hm-intro__eyebrow {
+    margin: 0 0 -8px;
+    color: rgba(237, 231, 221, 0.78);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* el jugador ve el titulo de la obra en el hero: la cartela de la
+   esquina repetiria lo mismo hasta que la obra se cuelga */
+.hm-sala:not(.is-wall) .hm-screen__label--main.is-titled {
+    display: none;
 }
 
 .hm-intro__actions {

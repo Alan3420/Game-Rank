@@ -328,8 +328,7 @@
 .pf-empty__frame {
     aspect-ratio: 4 / 3;
     border: 1px dashed var(--gd-rule-strong);
-    background:
-        radial-gradient(60% 50% at 50% 0%, var(--gd-wall-light), transparent 75%);
+    background: linear-gradient(to bottom, var(--gd-wall-light), transparent 45%);
 }
 
 .pf-empty__title {

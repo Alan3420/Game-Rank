@@ -3,8 +3,7 @@
 
   <header class="sh-top cw-scope">
     <div class="sh-top__row">
-      <!-- logotipo provisional hasta la fase de logo -->
-      <router-link to="/" class="sh-mark" aria-label="Game Rank home">Game Rank</router-link>
+      <router-link to="/" class="sh-mark" aria-label="Game Rank home"><BrandMark class="sh-mark__symbol" /><span>Game Rank</span></router-link>
 
       <nav v-if="estadoAutenticacion.usuario" class="sh-nav" aria-label="Main">
         <router-link to="/content/overview" class="sh-nav__link">Catalog</router-link>
@@ -97,6 +96,7 @@
   </main>
 
   <NotificationToast />
+  <PantallaCarga />
   <ConfirmDialog />
 
   <Transition name="modal-fade">
@@ -131,7 +131,7 @@
   <footer class="sh-foot cw-scope">
     <div class="sh-foot__row">
       <div class="sh-foot__brand">
-        <span class="sh-mark sh-mark--foot">Game Rank</span>
+        <span class="sh-mark sh-mark--foot"><BrandMark class="sh-mark__symbol" /><span>Game Rank</span></span>
         <p>Discover, rate and keep the games you play.</p>
       </div>
 
@@ -166,10 +166,12 @@ import jsApp from "./script_app.js";
 import NotificationToast from '../components/Notifications/NotificationToast.vue';
 import Skeleton from '../components/Skeleton/Skeleton.vue';
 import ConfirmDialog from '../components/Confirm/ConfirmDialog.vue';
+import BrandMark from '../components/Brand/BrandMark.vue';
+import PantallaCarga from '../components/Carga/PantallaCarga.vue';
 
 export default {
   name: 'App',
-  components: { NotificationToast, Skeleton, ConfirmDialog },
+  components: { NotificationToast, Skeleton, ConfirmDialog, BrandMark, PantallaCarga },
   mixins: [jsApp]
 };
 </script>

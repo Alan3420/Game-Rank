@@ -18,7 +18,8 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#EEF0F4",
-  "background_color": "#EEF0F4",
-  "display": "standalone"
+  "theme_color": "#15120F",
+  "background_color": "#15120F",
+  "display": "standalone",
+  "short_name": "Game Rank"
 }

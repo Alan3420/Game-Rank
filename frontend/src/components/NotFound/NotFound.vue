@@ -17,8 +17,7 @@
       <div class="nf-text">
         <h1 class="nf-title">Nothing hangs here.</h1>
         <p class="nf-lead">
-          This address doesn't match any page in Game Rank. The link may have a typo,
-          or the page was moved.
+          The link may have a typo, or the page moved.
         </p>
         <p class="nf-path"><span class="sr-only">Requested address: </span><code>{{ $route.fullPath }}</code></p>
         <div class="nf-actions">

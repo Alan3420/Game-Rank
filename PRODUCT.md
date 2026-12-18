@@ -31,7 +31,7 @@ Not confirmed. The product combines catalog discovery, personal backlog tracking
 
 ## Capabilities and Constraints
 
-- **Stack:** Vue 3 + Vite + Vue Router + PrimeVue/PrimeIcons + Axios + DOMPurify (frontend); FastAPI + Pydantic + SQLAlchemy + Alembic + JWT (PyJWT) + MySQL (backend), interactive API docs at `/docs`.
+- **Stack:** Vue 3 + Vite + Vue Router + PrimeVue/PrimeIcons + Axios + DOMPurify + GSAP/ScrollTrigger (frontend); FastAPI + Pydantic + SQLAlchemy + Alembic + JWT (PyJWT) + MySQL (backend), interactive API docs at `/docs`.
 - **Game data is external.** There is no video game entity or table. Owned tables (`favorites`, `comments`) store only `id_game_api` as a reference attribute to RAWG. All titles, covers, genres, platforms, dates and Metacritic scores come from RAWG at request time.
 - **RAWG limits:** pagination is capped at 500 pages regardless of the reported count; images may be missing or invalid (a placeholder exists).
 - **Collection statuses:** `pendiente`, `jugando`, `pausado`, `completado` (stored in Spanish), shown as Pending, Playing, Paused, Completed.
@@ -41,14 +41,14 @@ Not confirmed. The product combines catalog discovery, personal backlog tracking
 
 ## Brand Commitments
 
-- **Name:** Game Rank. Logo "Card G" (single-ink letter-symbol and Barlow Condensed wordmark) in `frontend/src/assets/brand/`; favicon set in `frontend/public/`.
-- **Design system:** the visual identity is the "collectible card" world, documented in `DESIGN.md` (tokens in `frontend/src/styles/card-world.css`). `DESIGN.md` and the code are the source of truth; `Game-Rank-Guia-Estilos.pdf` is regenerated from them and must not diverge. The previous identity (indigo, Sora, neumorphic shell) is retired.
+- **Name:** Game Rank. Logo "Pasillo con raíl" (corridor with rail): three frames receding under a gallery rail, the first frame's work in brass, with a Gloock wordmark outlined to paths. Two-tone by default (ink structure, brass work), plus one-ink, reversed, brass, small cut, horizontal and stacked lockups and app icon in `frontend/src/assets/brand/`; inline in the shell via `components/Brand/BrandMark.vue`; favicon, web icons and `og-image.png` in `frontend/public/`.
+- **Design system:** the visual identity is "The Collector's Gallery" (night gallery by default, day gallery as the light theme; Gloock and Hanken Grotesk; brass as the only accent; thin floating frames), documented in `DESIGN.md` (tokens in `frontend/src/styles/card-world.css`). `DESIGN.md` and the code are the source of truth; `Game-Rank-Guia-Estilos.pdf` is regenerated from `.impeccable/guide/guia-estilos.html` and must not diverge. Earlier identities (the "collectible card" world with Barlow and the "Card G" logo; indigo, Sora and the neumorphic shell before it) are retired.
 - **UI language:** English only, across every view, label, message and ARIA string, even though documentation, code comments and stored values are in Spanish.
 - **RAWG attribution is mandatory** wherever RAWG data is presented as a product surface; it currently lives in the footer (`App.vue`) and in Terms section 06.
 
 ## Evidence on Hand
 
-- Real game data via RAWG (covers, Metacritic scores, release dates, background video on Home).
+- Real game data via RAWG (covers, Metacritic scores, release dates, trailer wall on Home).
 - Seed data for local testing (`python -m app.cli seed`).
 - 48 backend unit tests covering comments, favorites and users, plus 28 API contract tests over the 35 routes.
 - Terms and Conditions page with content attribution.

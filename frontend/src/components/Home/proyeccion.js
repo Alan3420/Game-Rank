@@ -61,8 +61,8 @@ function montarPared(raiz) {
   }
 
   if (marcos.length) {
-    tl.fromTo(marcos, { opacity: 0, '--hm-frame': 0 }, { opacity: 1, duration: 0.02 }, 0.42);
-    tl.to(marcos, { '--hm-frame': 1, duration: 0.46, ease: 'power2.out' }, 0.42);
+    tl.fromTo(marcos, { opacity: 0, '--hm-frame': 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' }, 0.4);
+    tl.to(marcos, { '--hm-frame': 1, duration: 0.5, ease: 'power2.out' }, 0.4);
   }
   tl.fromTo(parte(raiz, 'light'), { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.6);
   if (cartelas.length) {

@@ -28,7 +28,7 @@
             <Skeleton v-else-if="!trailersListos" class="hm-screen__skel" radius="0" />
           </div>
           <div class="hm-screen__frame" data-sala="frame" aria-hidden="true"></div>
-          <figcaption v-if="principal" class="hm-screen__label hm-screen__label--main" data-sala="label">
+          <figcaption v-if="principal" class="hm-screen__label hm-screen__label--main" :class="{ 'is-titled': esJugador }" data-sala="label">
             <router-link :to="'/game/' + principal.id" class="hm-screen__name">{{ principal.name }}</router-link>
             <span>{{ unirDatos(anioDe(principal.release_date), principal.metacritic ? 'Metacritic ' + principal.metacritic : '') }}</span>
           </figcaption>
@@ -61,18 +61,27 @@
             </div>
           </template>
           <template v-else>
-            <h1 id="hm-title" class="hm-intro__title">Welcome back, {{ nombreJugador }}.</h1>
-            <p class="hm-intro__lead" :class="{ 'is-waiting': !favoritosCargados }">{{ fraseGaleria || '\u00a0' }}</p>
-            <div class="hm-intro__actions">
-              <router-link to="/user/profile" class="hm-btn hm-btn--light">Open your gallery</router-link>
-              <router-link to="/content/overview" class="hm-btn hm-btn--outline-light">Browse the catalog</router-link>
+            <div class="hm-intro__mine" :class="{ 'is-waiting': !trailersListos }">
+              <template v-if="principal">
+                <p class="hm-intro__eyebrow">On view</p>
+                <h1 id="hm-title" class="hm-intro__title">{{ principal.name }}</h1>
+                <p class="hm-intro__lead">
+                  {{ unirDatos(anioDe(principal.release_date), principal.metacritic ? 'Metacritic ' + principal.metacritic : '') }}
+                </p>
+              </template>
+              <h1 v-else id="hm-title" class="hm-intro__title">Your gallery</h1>
+              <div class="hm-intro__actions">
+                <router-link v-if="principal" :to="'/game/' + principal.id" class="hm-btn hm-btn--light">View the game</router-link>
+                <router-link to="/user/profile" class="hm-btn"
+                  :class="principal ? 'hm-btn--outline-light' : 'hm-btn--light'">Open your gallery</router-link>
+              </div>
             </div>
           </template>
         </header>
 
         <div class="hm-sala__controls">
           <p class="hm-cue" data-sala="cue" aria-hidden="true">
-            <span>Scroll to hang the wall</span>
+            <span>Scroll</span>
             <i class="pi pi-arrow-down"></i>
           </p>
           <button v-if="principal" type="button" class="hm-play" @click="alternarVideos"

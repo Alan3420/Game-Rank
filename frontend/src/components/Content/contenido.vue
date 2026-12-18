@@ -11,7 +11,7 @@
       </p>
     </header>
 
-    <div class="cat-tools">
+    <div class="cat-tools" data-barra-fija>
       <div class="cat-shell">
         <FilterPanel :filters="filters" @apply="aplicarFiltros" @clear="limpiarFiltros">
           <div class="cat-switch" role="group" aria-label="View">

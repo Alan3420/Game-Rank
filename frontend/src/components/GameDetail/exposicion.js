@@ -49,9 +49,9 @@ function montarEntrada(raiz) {
 
   tl.fromTo(obra, { scale: function () { return escalaParaCubrir(obra, fijo); } }, { scale: 1, duration: 1 }, 0);
   if (imagen) tl.fromTo(imagen, { scale: 1.14 }, { scale: 1, duration: 1 }, 0);
-  // el marco se cierra desde los bordes; la opacidad solo evita el primer pixel
-  tl.fromTo(parte(raiz, 'frame'), { opacity: 0, '--gx-frame': 0 }, { opacity: 1, duration: 0.02 }, 0.42);
-  tl.to(parte(raiz, 'frame'), { '--gx-frame': 1, duration: 0.46, ease: 'power2.out' }, 0.42);
+  // el filete se funde mientras la separacion se abre: la obra se asienta
+  tl.fromTo(parte(raiz, 'frame'), { opacity: 0, '--gx-frame': 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' }, 0.4);
+  tl.to(parte(raiz, 'frame'), { '--gx-frame': 1, duration: 0.5, ease: 'power2.out' }, 0.4);
   tl.fromTo(parte(raiz, 'shade'), { opacity: 1 }, { opacity: 0, duration: 0.45 }, 0);
   tl.fromTo(parte(raiz, 'title'), { opacity: 1, y: 0 }, { opacity: 0, y: -48, duration: 0.3 }, 0.04);
   tl.fromTo(parte(raiz, 'cue'), { opacity: 1 }, { opacity: 0, duration: 0.08 }, 0);

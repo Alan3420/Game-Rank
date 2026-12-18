@@ -28,6 +28,10 @@
     --gd-brass: #86662B;
     --gd-mat: #ECE7DC;
     --gd-frame-wood: #1A1714;
+    /* marco flotante fino: filete exterior, sombra de separacion y filete interior */
+    --gd-fillet: #2A241E;
+    --gd-fillet-gap: #E4DED3;
+    --gd-fillet-inner: rgba(42, 36, 30, 0.28);
     --gd-wall-light: rgba(255, 214, 150, 0.22);
     --gd-focus: #86662B;
 
@@ -68,6 +72,9 @@
     --gd-brass: #C9A466;
     --gd-mat: #E6DFD2;
     --gd-frame-wood: #0A0806;
+    --gd-fillet: rgba(201, 164, 102, 0.62);
+    --gd-fillet-gap: #0D0B09;
+    --gd-fillet-inner: rgba(201, 164, 102, 0.22);
     --gd-wall-light: rgba(255, 222, 168, 0.16);
     --gd-focus: #C9A466;
 

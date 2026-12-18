@@ -1,526 +1,485 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <title>Game Rank · Guía de estilos</title>
-<!-- Fuente de Game-Rank-Guia-Estilos.pdf. Se regenera desde DESIGN.md y
-     card-world.css; las capturas salen de .impeccable/review/. -->
-<link rel="stylesheet" href="../../frontend/node_modules/primeicons/primeicons.css">
 <style>
-@font-face{font-family:'Barlow';font-weight:400;src:url(../../frontend/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Barlow';font-weight:500;src:url(../../frontend/node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:'Barlow';font-weight:600;src:url(../../frontend/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Barlow';font-weight:700;src:url(../../frontend/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:'Barlow Condensed';font-weight:700;src:url(../../frontend/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:'Barlow Condensed';font-weight:800;src:url(../../frontend/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Gloock';font-weight:400;src:url(../../frontend/node_modules/@fontsource/gloock/files/gloock-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Hanken';font-weight:100 900;src:url(../../frontend/node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2) format('woff2')}
 
 :root{
-  --ground:#EEF0F4;--face:#FFFFFF;--ink:#16141D;--ink2:#4B4858;--ink3:#64616F;--rule:#DCDFE7;--rule-s:#C3C7D2;
-  --neutral:#2A2733;--pending:#2563EB;--playing:#0E7A3F;--paused:#9A5B00;--completed:#6D3FD6;
-  --star:#C98A00;--danger:#B3261E;--mcg:#157347;--mcy:#8C5A00;--mcr:#B3261E;
-  --raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);
-  --c:'Barlow Condensed','Barlow',sans-serif;
+  --wall:#15120F;--face:#1C1814;--ink:#EDE7DD;--ink2:#AEA597;--ink3:#968D80;
+  --rule:#2F2923;--rule-s:#776C5D;--brass:#C9A466;--gap:#0D0B09;--fillet:rgba(201,164,102,.62);--inner:rgba(201,164,102,.22);
+  --d-wall:#F4F2EE;--d-face:#FFFFFF;--d-ink:#1A1714;--d-ink2:#544D45;--d-ink3:#6B6359;--d-rule:#E3DED6;--d-rule-s:#8A8276;--d-brass:#86662B;
 }
 @page{size:960px 540px;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#888}
-body{font-family:'Barlow',sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.slide{position:relative;width:960px;height:540px;overflow:hidden;background:var(--ground);padding:40px 48px;page-break-after:always;break-after:page}
-.slide:last-child{page-break-after:auto}
-.num{font-family:var(--c);font-weight:800;font-size:15px;color:var(--ink3);font-variant-numeric:tabular-nums}
-.kick{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
-.kick span:last-child{font-size:13px;font-weight:600;color:var(--ink3)}
-h1{font-family:var(--c);font-weight:800;font-size:40px;line-height:.98;letter-spacing:-.015em}
-h2{font-family:var(--c);font-weight:800;font-size:22px;line-height:1.05;margin-bottom:8px}
-p,li{font-size:13.5px;line-height:1.5;color:var(--ink2)}
-.lede{margin-top:8px;max-width:62ch}
-.foot{position:absolute;left:48px;right:48px;bottom:18px;display:flex;justify-content:space-between;border-top:1px solid var(--rule);padding-top:8px;font-size:11px;color:var(--ink3)}
-.foot b{font-family:var(--c);font-weight:700;font-size:12px;color:var(--ink2)}
-.row{display:flex;gap:18px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.panel{background:var(--face);border:1px solid var(--rule);border-radius:14px;padding:16px}
-.dark{background:#0E0F15;color:#F1F0F6}
-.mt{margin-top:22px}.mt-s{margin-top:12px}
-code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--ink2)}
-.tn{font-variant-numeric:tabular-nums}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#0A0908;font-family:'Hanken',system-ui,sans-serif;color:var(--ink);font-size:13px;line-height:1.5}
+.slide{width:960px;height:540px;position:relative;overflow:hidden;background:var(--wall);padding:52px 64px 44px;page-break-after:always;break-after:page;display:flex;flex-direction:column}
+.slide + .slide{margin-top:0}
+@media screen{body{padding:24px 0}.slide{margin:0 auto 24px}}
+.day{background:var(--d-wall);color:var(--d-ink)}
+.foot{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.day .foot{color:var(--d-ink3)}
+.foot b{font-weight:600}
+.k{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.day .k{color:var(--d-ink3)}
+h1,h2,h3,.disp{font-family:'Gloock',Georgia,serif;font-weight:400;letter-spacing:-.01em}
+h2{font-size:38px;line-height:1;margin:10px 0 0}
+h3{font-size:17px;line-height:1.2}
+.lead{color:var(--ink2);font-size:14px;max-width:46ch;margin-top:12px}
+.day .lead{color:var(--d-ink2)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+.day .hd{border-color:var(--d-rule)}
+.hd .lead{margin:0;max-width:40ch;text-align:left}
+.body{flex:1;padding-top:24px;min-height:0}
+.brass{color:var(--brass)}
+.day .brass{color:var(--d-brass)}
+p.s{color:var(--ink2);font-size:12px}
+.day p.s{color:var(--d-ink2)}
 
 /* portada */
-.cover{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;padding:48px 56px}
-.cover h1{font-size:76px}
-.cover .sub{font-family:var(--c);font-weight:700;font-size:26px;color:var(--ink2);margin-top:6px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.chip{border:1px solid var(--rule-s);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;background:var(--face)}
+.cover{justify-content:space-between;padding:64px}
+.cover .lock{height:58px;width:auto;display:block;align-self:flex-start}
+.cover h1{font-size:76px;line-height:.95;letter-spacing:-.02em;margin-top:auto}
+.cover .sub{display:flex;gap:28px;align-items:baseline;margin-top:22px;color:var(--ink2);font-size:14px}
+.cover .sub i{flex:0 0 72px;height:1px;background:var(--brass);align-self:center;font-style:normal}
+.cover .meta{display:flex;justify-content:space-between;margin-top:40px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.cover .glyph{position:absolute;right:-60px;top:70px;height:420px;opacity:.07}
 
-/* carta */
-.card{width:250px;padding:10px;border-radius:22px;background:var(--frame,var(--neutral));box-shadow:var(--raise)}
-.card .face{background:var(--face);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.card .band{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.card .name{font-family:var(--c);font-weight:800;font-size:24px;line-height:1}
-.art{border-radius:10px;aspect-ratio:4/3;overflow:hidden;background:var(--ground);box-shadow:inset 0 0 0 1px var(--rule)}
-.art img{width:100%;height:100%;object-fit:cover;display:block}
-.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.cell{border:1px solid var(--rule);border-radius:8px;padding:5px 7px}
-.cell small{display:block;font-size:10px;font-weight:600;color:var(--ink3)}
-.cell b{font-family:var(--c);font-weight:700;font-size:15px}
-.set{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding-top:8px;font-size:11px;color:var(--ink3)}
-.set b{font-family:var(--c);font-weight:700;font-size:13px;color:var(--ink2)}
-.mc{font-family:var(--c);font-weight:800;color:#fff;border-radius:6px;padding:2px 7px;font-size:15px;line-height:1.3}
-.stamp{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--frame,var(--neutral));color:#fff;font-size:11px;font-weight:700}
-.mini{width:150px;padding:6px;border-radius:16px;background:var(--frame,var(--neutral));box-shadow:var(--raise)}
-.mini .face{background:var(--face);border-radius:11px;padding:8px;display:flex;flex-direction:column;gap:6px}
-.mini .nm{font-family:var(--c);font-weight:800;font-size:14px;line-height:1.05;height:30px}
-.mini .art{border-radius:7px}
-.mini .ln{display:flex;justify-content:space-between;font-size:10px;color:var(--ink3)}
-.mini .ln b{font-family:var(--c);font-size:11.5px;color:var(--ink2)}
-.f-pending{--frame:var(--pending)}.f-playing{--frame:var(--playing)}.f-paused{--frame:var(--paused)}.f-completed{--frame:var(--completed)}
+/* principios */
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--rule)}
+.rules div{padding:20px 20px 0 0;border-right:1px solid var(--rule);margin-right:20px}
+.rules div:last-child{border:0;margin:0}
+.rules .n{font-family:'Gloock';font-size:30px;color:var(--brass);line-height:1}
+.rules h3{margin:14px 0 8px}
+.north{font-family:'Gloock';font-size:34px;line-height:1.1;max-width:20ch;margin:18px 0 34px}
 
-/* muestras de color */
-.sw{display:flex;flex-direction:column;gap:6px}
-.sw i{display:block;height:46px;border-radius:10px;border:1px solid rgba(0,0,0,.08)}
-.sw b{font-family:var(--c);font-weight:700;font-size:14px}
-.sw span{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
-.dark .sw span{color:#A09DB0}
-.dark .sw i{border-color:rgba(255,255,255,.14)}
+/* logo concepto */
+.concept{display:grid;grid-template-columns:290px 1fr;gap:56px;align-items:center;flex:1}
+.concept .mk{background:var(--d-wall);height:290px;display:flex;align-items:center;justify-content:center;position:relative}
+.concept .mk img{width:230px}
+.anat{list-style:none;border-top:1px solid var(--rule)}
+.anat li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.anat b{font-family:'Gloock';font-weight:400;color:var(--brass);font-size:15px}
+.anat span{color:var(--ink2);font-size:12.5px}
+.anat strong{color:var(--ink);font-weight:600;display:block;font-size:13px}
+.pin{position:absolute;font-family:'Gloock';font-size:13px;color:var(--d-brass)}
+
+/* variantes */
+.vgrid{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:150px 150px;gap:10px;flex:1}
+.cell{display:flex;flex-direction:column;justify-content:space-between;padding:14px;border:1px solid var(--rule)}
+.cell .art{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.cell .art img{max-height:100%;max-width:100%}
+.cell .cap{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-top:8px}
+.cell.light{background:var(--d-wall);border-color:var(--d-wall)}
+.cell.light .cap{color:var(--d-ink3)}
+.cell.brassbg{background:var(--brass);border-color:var(--brass)}
+.cell.brassbg .cap{color:#3A2E18}
+.s2{grid-column:span 2}.s3{grid-column:span 3}
+
+/* uso */
+.usage{display:grid;grid-template-columns:1fr 1fr;gap:48px;flex:1}
+.space{position:relative;height:200px;display:flex;align-items:center;justify-content:center;background:var(--d-wall)}
+.space .zone{position:relative;padding:34px;outline:1px dashed rgba(134,102,43,.7)}
+.space .zone img{height:62px;display:block}
+.space .x{position:absolute;font-family:'Gloock';font-size:12px;color:var(--d-brass)}
+.mins{display:flex;gap:28px;align-items:flex-end;margin-top:22px}
+.mins div{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.mins .t{font-size:11px;color:var(--ink3)}
+.misuse{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mis{height:96px;background:var(--d-wall);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.mis img{height:34px}
+.mis + .t,.mis-cap{font-size:11px;color:var(--ink2);margin-top:6px}
+.mis::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - .5px),rgba(168,53,42,.85) 50%,transparent calc(50% + .5px))}
+
+/* color */
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:24px;flex:1}
+.pal .col{display:flex;flex-direction:column;gap:0}
+.sw{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:14px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.sw i{height:30px;display:block;border:1px solid rgba(255,255,255,.06)}
+.sw b{font-weight:600;font-size:12.5px}
+.sw span{color:var(--ink3);font-size:11px}
+.sw code{font-family:'Hanken';font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--ink2)}
+.pal .day-col{background:var(--d-wall);color:var(--d-ink);padding:12px 18px;margin:-12px 0 0}
+.pal .day-col .sw{border-color:var(--d-rule)}
+.pal .day-col .sw span{color:var(--d-ink3)}
+.pal .day-col .sw code{color:var(--d-ink2)}
+.pal .day-col .sw i{border-color:rgba(0,0,0,.08)}
+.pal .night-col{padding:12px 0;margin:-12px 0 0}
+
+/* pigmentos */
+.pig{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pg .duo{display:grid;grid-template-rows:64px 64px}
+.pg .duo div{display:flex;align-items:flex-end;padding:8px 10px;font-size:11px;font-variant-numeric:tabular-nums}
+.pg h3{margin:12px 0 4px}
+.prop{margin-top:30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;border-top:1px solid var(--rule);padding-top:18px}
+.bar{height:58px;display:flex}
+.bar i{display:block;height:100%}
+
+/* tipografía */
+.type{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;flex:1}
+.spec{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--rule)}
+.spec div{display:grid;grid-template-columns:110px 1fr;align-items:baseline;gap:16px;padding:7px 0;border-bottom:1px solid var(--rule)}
+.spec .k{font-size:9.5px}
+.spec .m{font-size:10.5px;color:var(--ink3);display:block;margin-top:2px;font-family:'Hanken';letter-spacing:0}
+.big{font-family:'Gloock';font-size:120px;line-height:.85;letter-spacing:-.03em}
+.alpha{font-family:'Gloock';font-size:24px;color:var(--ink2);margin-top:14px;letter-spacing:.01em}
+.alpha.h{font-family:'Hanken';font-size:18px;font-weight:500;margin-top:8px}
+
+/* marco */
+.frames{display:grid;grid-template-columns:1.15fr 1fr;gap:52px;flex:1;align-items:center}
+.ff{position:relative;border:1px solid var(--fillet);box-shadow:inset 0 0 0 6px var(--gap),inset 0 0 0 7px var(--inner),0 24px 48px -16px rgba(0,0,0,.6)}
+.ff img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;position:relative;z-index:-1}
+.ffwrap{position:relative;isolation:isolate}
+.call{position:absolute;font-size:10px;color:var(--brass);letter-spacing:.04em;white-space:nowrap}
+.call::before{content:"";position:absolute;height:1px;background:var(--brass);width:30px;top:50%;}
+.call.r::before{right:calc(100% + 6px)}
+.legend{display:flex;gap:18px;margin-top:14px;font-size:10.5px;color:var(--ink3)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;display:block}
+.cap-demo{display:flex;align-items:baseline;gap:16px;margin-top:8px;font-variant-numeric:tabular-nums lining-nums}
+.cap-demo .n{font-family:'Gloock';font-size:24px}
+.cap-demo .r{flex:1;height:1px;background:var(--rule-s);opacity:.6}
+.cap-demo .t{color:var(--ink3);font-size:12px;letter-spacing:.06em}
+.list{list-style:none;border-top:1px solid var(--rule)}
+.list li{padding:11px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:120px 1fr;gap:14px;font-size:12.5px}
+.list li b{font-weight:600}
+.list li span{color:var(--ink2)}
+
+/* componentes */
+.comp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;flex:1}
+.comp .blk{display:flex;flex-direction:column;gap:12px}
+.btn{height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 18px;border-radius:2px;font-weight:600;font-size:13px;width:max-content}
+.btn.solid{background:var(--ink);color:var(--wall)}
+.btn.line{border:1px solid var(--rule-s);color:var(--ink)}
+.btn.text{padding:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--brass);text-underline-offset:5px}
+.field{border-bottom:1px solid var(--rule-s);height:40px;display:flex;align-items:center;gap:10px;color:var(--ink3);font-size:13px}
+.field.f{border-color:var(--brass);color:var(--ink)}
+.nav{display:flex;gap:22px;font-size:13px;color:var(--ink2);font-weight:500}
+.nav b{color:var(--ink);font-weight:500;border-bottom:1px solid var(--brass);padding-bottom:6px}
+.menu{background:var(--face);width:248px;border-radius:2px;padding:6px 0;box-shadow:0 18px 40px -12px rgba(0,0,0,.7),0 0 0 1px var(--rule)}
+.menu .c{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);padding:6px 16px 8px}
+.opt{display:grid;grid-template-columns:18px 1fr 12px;gap:12px;align-items:center;padding:8px 16px;position:relative}
+.opt svg{width:16px;height:16px}
+.opt b{font-weight:600;font-size:12.5px;display:block}
+.opt span{font-size:11px;color:var(--ink3)}
+.opt.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;background:#8DBB93}
+.toast{background:var(--face);border-radius:2px;padding:12px 16px;box-shadow:0 0 0 1px var(--rule),0 14px 30px -10px rgba(0,0,0,.6);border-left:2px solid var(--brass)}
+.toast b{display:block;font-weight:600;font-size:12.5px}
+.toast span{font-size:12px;color:var(--ink2)}
+
+/* movimiento */
+.motion{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;flex:1}
+.mv{border-top:1px solid var(--rule);padding-top:14px}
+.mv .stage{height:120px;margin:14px 0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--face);position:relative}
+.mv .stage .fr{border:1px solid var(--fillet);background:#3A2F22}
+.curve{width:100%;height:120px}
+.num{font-variant-numeric:tabular-nums}
 
 /* vistas */
-.views{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
-.view{background:var(--face);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
-.view .shot{height:104px;overflow:hidden;background:var(--ground);border-bottom:1px solid var(--rule)}
-.view .shot img{width:100%;display:block}
-.view .cap{padding:7px 10px}
-.view .cap b{font-family:var(--c);font-weight:800;font-size:15px;display:block}
-.view .cap span{font-size:11px;color:var(--ink3)}
-.view.nocap .shot{display:flex;align-items:center;justify-content:center;border-bottom:1px dashed var(--rule-s);font-size:11px;color:var(--ink3)}
+.views{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 12px;flex:1}
+.vw .shot{aspect-ratio:16/10;overflow:hidden;border:1px solid var(--rule)}
+.vw .shot img{width:100%;display:block}
+.vw .cp{display:flex;justify-content:space-between;align-items:baseline;margin-top:7px;font-size:11px}
+.vw .cp b{font-family:'Gloock';font-weight:400;font-size:14px}
+.vw .cp span{color:var(--ink3)}
 
-/* controles */
-.btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:10px;font-weight:600;font-size:13.5px;border:1px solid transparent}
-.btn.pri{background:var(--ink);color:#fff}.btn.gh{background:var(--face);border-color:var(--rule-s)}.btn.qt{color:var(--ink2)}
-.btn.sm{height:32px;padding:0 11px;font-size:12.5px}
-.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:10px;background:var(--face)}
-.seg span{height:30px;display:inline-flex;align-items:center;padding:0 12px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--ink2)}
-.seg span.on{background:var(--ink);color:#fff}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tab{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 7px 0 12px;border:1px solid var(--rule-s);border-radius:999px;background:var(--face);font-size:12.5px;font-weight:600}
-.tab .pi{color:var(--frame);font-size:11px}
-.tab em{font-style:normal;background:var(--ground);border-radius:999px;padding:0 6px;font-size:11px}
-.tab.on{background:var(--frame);border-color:var(--frame);color:#fff}.tab.on .pi{color:#fff}.tab.on em{background:rgba(255,255,255,.2)}
-.field{display:flex;flex-direction:column;gap:5px}
-.field label{font-size:12px;font-weight:600;color:var(--ink2)}
-.field .in{height:40px;border:1px solid var(--rule-s);border-radius:10px;background:var(--face);padding:0 12px;display:flex;align-items:center;font-size:13.5px;color:var(--ink3)}
-.field .in.focus{border-color:var(--ink);outline:2px solid var(--pending);outline-offset:2px;color:var(--ink)}
-.field .in.err{border-color:var(--danger);color:var(--ink)}
-.field small{font-size:11px;color:var(--ink3)}.field small.e{color:var(--danger)}
-.lbl{font-size:11px;font-weight:600;color:var(--ink3);margin-bottom:6px}
+/* do / don't */
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:40px;flex:1}
+.dd ul{list-style:none;border-top:1px solid var(--rule)}
+.dd li{padding:10px 0 10px 22px;border-bottom:1px solid var(--rule);position:relative;color:var(--ink2);font-size:12.5px}
+.dd li b{color:var(--ink);font-weight:600}
+.dd .yes li::before{content:"";position:absolute;left:2px;top:17px;width:9px;height:5px;border-left:1.5px solid var(--brass);border-bottom:1.5px solid var(--brass);transform:rotate(-45deg)}
+.dd .no li::before,.dd .no li::after{content:"";position:absolute;left:1px;top:19px;width:11px;height:1.5px;background:#E8907F;transform:rotate(45deg)}
+.dd .no li::after{transform:rotate(-45deg)}
 
-/* filas */
-.rows{background:var(--face);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
-.rr{display:grid;grid-template-columns:30px 54px 1fr 150px;gap:12px;align-items:center;padding:9px 14px}
-.rr+.rr{border-top:1px solid var(--rule)}
-.rr .rk{font-family:var(--c);font-weight:800;font-size:24px;text-align:center}
-.rr .th{width:54px;height:40px;border-radius:6px;overflow:hidden;background:var(--ground)}
-.rr .th img{width:100%;height:100%;object-fit:cover}
-.rr .nm{font-weight:700;font-size:13px}
-.rr .mt2{font-size:11px;color:var(--ink3);display:flex;gap:8px;align-items:center}
-.rr .mt2 b{font-family:var(--c);color:var(--ink2);font-size:12px}
-.rr .val{text-align:right;font-family:var(--c);font-weight:800;font-size:17px}
-.rr .val small{font-family:'Barlow';font-size:10.5px;color:var(--ink3);font-weight:600}
-.bar{height:5px;border-radius:999px;background:var(--ground);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink2);border-radius:inherit}
-.owned{background:color-mix(in srgb,var(--frame) 7%,var(--face))}
-
-/* overlays */
-.modal{background:var(--face);border:1px solid var(--rule);border-radius:18px;box-shadow:var(--raise);padding:18px;width:300px}
-.toast{display:flex;gap:10px;align-items:flex-start;background:var(--face);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--raise);padding:11px 12px;width:290px}
-.toast .ic{width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
-.toast b{font-family:var(--c);font-weight:800;font-size:15px;display:block}
-.menu{background:var(--face);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--raise);padding:6px;width:200px}
-.menu div{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;font-size:12.5px;font-weight:600}
-.menu div .pi{color:var(--frame);font-size:11px}
-.menu div.on{background:var(--frame);color:#fff}.menu div.on .pi{color:#fff}
-
-/* forma */
-.nest{display:flex;align-items:center;justify-content:center;background:var(--neutral);border-radius:22px;width:230px;height:170px;padding:10px}
-.nest>div{background:var(--face);border-radius:14px;width:100%;height:100%;padding:12px}
-.nest>div>div{background:var(--ground);border-radius:10px;height:100%;padding:12px;display:flex;align-items:flex-end}
-.nest>div>div>div{border:1px solid var(--rule-s);border-radius:8px;height:40px;width:70%;background:var(--face)}
-.rad{display:flex;gap:10px;align-items:flex-end}
-.rad div{width:52px;height:52px;border:2px solid var(--ink2);background:var(--face)}
-.rad span{display:block;text-align:center;font-family:var(--c);font-weight:700;font-size:13px;margin-top:4px}
-.rule-list li{list-style:none;padding:7px 0;border-top:1px solid var(--rule);font-size:12.5px}
-.rule-list li b{font-family:var(--c);font-weight:700;font-size:14px;color:var(--ink);margin-right:6px}
-table.t{width:100%;border-collapse:collapse;font-size:12.5px}
-table.t th{text-align:left;font-size:11px;font-weight:600;color:var(--ink3);padding:6px 8px;border-bottom:1px solid var(--rule-s)}
-table.t td{padding:6px 8px;border-top:1px solid var(--rule);color:var(--ink2)}
-table.t td:first-child{font-family:var(--c);font-weight:700;font-size:14px;color:var(--ink)}
-table.t td code{white-space:nowrap}
+/* cierre */
+.end{align-items:center;justify-content:center;text-align:center}
+.end img{height:150px}
+.end h2{margin-top:30px;font-size:30px}
+.files{margin-top:28px;display:flex;gap:26px;font-size:11px;color:var(--ink3);letter-spacing:.04em}
 </style>
 </head>
 <body>
 
-<!-- 1 · PORTADA -->
+<!-- 1 · Portada -->
 <section class="slide cover">
+  <img class="glyph" src="../../frontend/src/assets/brand/game-rank-symbol-white.svg" alt="">
+  <img class="lock" src="../../frontend/src/assets/brand/game-rank-lockup-night.svg" alt="Game Rank">
   <div>
-    <img src="../../frontend/src/assets/brand/game-rank-lockup.svg" alt="Game Rank" style="height:34px;display:block;margin-bottom:18px">
-    <div class="kick"><span>Identidad visual del frontend</span></div>
     <h1>Guía de estilos</h1>
-    <p class="sub">El mundo «carta coleccionable»</p>
-    <p class="lede">Cada juego es una carta: RAWG imprime los datos y el estado y la nota del jugador la hacen suya. Un sistema de tokens, una tipografía y un conjunto de componentes para todas las vistas, en tema claro y oscuro.</p>
-    <div class="chips"><span class="chip">10 vistas</span><span class="chip">Tokens <code>--gd-*</code></span><span class="chip">Barlow · Barlow Condensed</span><span class="chip">PrimeIcons</span><span class="chip">WCAG 2.1 AA</span></div>
+    <div class="sub"><i></i><span>Galería de coleccionista. Sistema visual, marca y componentes.</span></div>
+    <div class="meta"><span>Versión 2.0 · Diciembre 2026</span><span>Galería de noche · Galería de día</span></div>
   </div>
-  <div style="display:flex;justify-content:center">
-    <div class="card f-completed">
-      <div class="face">
-        <div class="band"><span class="name">The Witcher 3: Wild Hunt</span><span class="mc" style="background:var(--mcg)">92</span></div>
-        <div class="art"><img src="https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg" alt=""></div>
-        <div class="cells"><div class="cell"><small>Community</small><b>★ 4.81</b></div><div class="cell"><small>Release</small><b>2015</b></div><div class="cell"><small>Platforms</small><b>7</b></div></div>
-        <div class="set"><span><b>No. 3328</b> · Data by RAWG</span><span class="stamp"><i class="pi pi-check-circle"></i>Completed</span></div>
+</section>
+
+<!-- 2 · Principio -->
+<section class="slide">
+  <span class="k">01 · Principio</span>
+  <p class="north">Una galería privada que sigue abierta de noche.</p>
+  <div class="rules">
+    <div><span class="n">i</span><h3>El arte pone el color</h3><p class="s">Portadas, tráilers y capturas aportan todo el color. La interfaz se queda en tinta, latón y muro.</p></div>
+    <div><span class="n">ii</span><h3>Un solo acento</h3><p class="s">El latón marca lo que pertenece al jugador o merece la mirada. Si aparece demasiado, algo debería ser tinta.</p></div>
+    <div><span class="n">iii</span><h3>Sin palabras obvias</h3><p class="s">Si el contexto ya lo dice, sobra la etiqueta. «03 — 12» basta; «Screenshot 3 of 12» no.</p></div>
+    <div><span class="n">iv</span><h3>Marco flotante</h3><p class="s">Filete de 1px, aire oscuro y un segundo filete interior. Nunca un borde grueso.</p></div>
+  </div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>02</b></div>
+</section>
+
+<!-- 3 · Logo: concepto -->
+<section class="slide">
+  <div class="hd"><div><span class="k">02 · Marca</span><h2>Pasillo con raíl</h2></div><p class="lead">El símbolo es la sala vista desde la entrada: tres marcos que se alejan bajo el raíl del que cuelgan las obras.</p></div>
+  <div class="concept body">
+    <div class="mk">
+      <img src="../../frontend/src/assets/brand/game-rank-symbol.svg" alt="Símbolo de Game Rank">
+      <span class="pin" style="left:22px;top:150px">a</span>
+      <span class="pin" style="left:138px;top:58px">b</span>
+      <span class="pin" style="right:30px;top:118px">c</span>
+    </div>
+    <ul class="anat">
+      <li><b>a</b><div><strong>La obra</strong><span>El primer marco es el único lleno, en latón. Es el juego que el jugador tiene delante.</span></div></li>
+      <li><b>b</b><div><strong>El pasillo</strong><span>Los marcos se reducen al 60 % hacia un punto de fuga. Lectura de profundidad y de colección.</span></div></li>
+      <li><b>c</b><div><strong>El raíl</strong><span>Una cuña fina que termina en punta. Da dirección: la galería continúa.</span></div></li>
+      <li><b>·</b><div><strong>Palabra</strong><span>«Game Rank» en Gloock 400 convertido a trazos. Sin tipografía viva en los archivos finales.</span></div></li>
+    </ul>
+  </div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>03</b></div>
+</section>
+
+<!-- 4 · Logo: variantes -->
+<section class="slide">
+  <div class="hd"><div><span class="k">02 · Marca</span><h2>Versiones</h2></div><p class="lead">Dos tintas por defecto: estructura en tinta, obra en latón. Las versiones a una tinta existen para cuando el color no está disponible.</p></div>
+  <div class="vgrid body">
+    <div class="cell light s3"><div class="art"><img src="../../frontend/src/assets/brand/game-rank-lockup.svg" alt="" style="height:52px"></div><span class="cap">Horizontal · día</span></div>
+    <div class="cell s3"><div class="art"><img src="../../frontend/src/assets/brand/game-rank-lockup-night.svg" alt="" style="height:52px"></div><span class="cap">Horizontal · noche</span></div>
+    <div class="cell light"><div class="art"><img src="../../frontend/src/assets/brand/game-rank-stacked.svg" alt="" style="height:86px"></div><span class="cap">Apilado</span></div>
+    <div class="cell light"><div class="art"><img src="../../frontend/src/assets/brand/game-rank-symbol-black.svg" alt="" style="height:80px"></div><span class="cap">Una tinta</span></div>
+    <div class="cell"><div class="art"><img src="../../frontend/src/assets/brand/game-rank-symbol-white.svg" alt="" style="height:80px"></div><span class="cap">Invertido</span></div>
+    <div class="cell brassbg"><div class="art"><img src="../../frontend/src/assets/brand/game-rank-symbol-black.svg" alt="" style="height:80px"></div><span class="cap">Sobre latón</span></div>
+    <div class="cell"><div class="art" style="gap:14px"><img src="../../frontend/src/assets/brand/game-rank-symbol-small-night.svg" alt="" style="height:32px"><img src="../../frontend/src/assets/brand/game-rank-symbol-small-night.svg" alt="" style="height:20px"><img src="../../frontend/src/assets/brand/game-rank-symbol-small-night.svg" alt="" style="height:16px"></div><span class="cap">Corte pequeño</span></div>
+    <div class="cell"><div class="art"><img src="../../frontend/src/assets/brand/game-rank-app-icon.svg" alt="" style="height:84px"></div><span class="cap">Icono de app</span></div>
+  </div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>04</b></div>
+</section>
+
+<!-- 5 · Logo: uso -->
+<section class="slide">
+  <div class="hd"><div><span class="k">02 · Marca</span><h2>Uso</h2></div><p class="lead">El espacio libre mínimo es la anchura del primer marco (x). Por debajo de 24px se usa el corte pequeño, que conserva dos marcos y el raíl.</p></div>
+  <div class="usage body">
+    <div>
+      <div class="space"><div class="zone"><img src="../../frontend/src/assets/brand/game-rank-lockup.svg" alt=""><span class="x" style="left:12px;top:50%;transform:translateY(-50%)">x</span><span class="x" style="right:12px;top:50%;transform:translateY(-50%)">x</span><span class="x" style="left:50%;top:8px">x</span><span class="x" style="left:50%;bottom:8px">x</span></div></div>
+      <div class="mins">
+        <div><img src="../../frontend/src/assets/brand/game-rank-lockup-night.svg" alt="" style="height:22px"><span class="t">Horizontal · mín. 22px de alto</span></div>
+        <div><img src="../../frontend/src/assets/brand/game-rank-symbol-night.svg" alt="" style="height:24px"><span class="t">Símbolo · 24px</span></div>
+        <div><img src="../../frontend/src/assets/brand/game-rank-symbol-small-night.svg" alt="" style="height:16px"><span class="t">Corte pequeño · 16px</span></div>
+      </div>
+    </div>
+    <div>
+      <span class="k">No se hace</span>
+      <div class="misuse" style="margin-top:12px">
+        <div><div class="mis"><img src="../../frontend/src/assets/brand/game-rank-lockup.svg" alt="" style="transform:scaleX(1.3)"></div><p class="mis-cap">Deformar las proporciones</p></div>
+        <div><div class="mis"><img src="../../frontend/src/assets/brand/game-rank-lockup.svg" alt="" style="transform:rotate(-12deg)"></div><p class="mis-cap">Girar o inclinar</p></div>
+        <div><div class="mis"><img src="../../frontend/src/assets/brand/game-rank-lockup.svg" alt="" style="filter:hue-rotate(160deg) saturate(4)"></div><p class="mis-cap">Cambiar los colores</p></div>
+        <div><div class="mis" style="background:#2A241E"><img src="../../frontend/src/assets/brand/game-rank-lockup.svg" alt=""></div><p class="mis-cap">Versión de día sobre oscuro</p></div>
+        <div><div class="mis"><img src="../../frontend/src/assets/brand/game-rank-lockup.svg" alt="" style="filter:drop-shadow(3px 4px 3px rgba(0,0,0,.5))"></div><p class="mis-cap">Sombras o efectos</p></div>
+        <div><div class="mis"><img src="../../frontend/src/assets/brand/game-rank-symbol.svg" alt="" style="height:60px;transform:scaleX(-1)"></div><p class="mis-cap">Reflejar el pasillo</p></div>
       </div>
     </div>
   </div>
-  <div class="foot"><b>Game Rank · Guía de estilos</b><span>Fuente: DESIGN.md y frontend/src/styles/card-world.css · octubre 2026</span></div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>05</b></div>
 </section>
 
-<!-- 2 · PRINCIPIO -->
+<!-- 6 · Color -->
 <section class="slide">
-  <div class="kick"><span class="num">01</span><span>Principio</span></div>
-  <h1>La carta coleccionable</h1>
-  <p class="lede">El marco sólido de una carta rodea una cara blanca. Ese marco es el único campo grande de color y significa propiedad: neutro si el juego no es tuyo, en el tono de su estado si lo es. Los datos se imprimen en condensada, los números en cifras tabulares y solo las cartas flotan.</p>
-  <ul class="rule-list mt grid2" style="gap:0 28px">
-    <li><b>One Frame</b>En una carta, el marco es el único campo grande de color.</li>
-    <li><b>Frame Means Ownership</b>El tono de estado solo aparece si el jugador tiene el juego con ese estado.</li>
-    <li><b>Owned Row</b>En listas mixtas, la fila propia lleva un tinte del 7 % de su estado.</li>
-    <li><b>Ink Bars</b>Las barras de datos son de tinta, nunca de un tono de estado.</li>
-    <li><b>Condensed Prints Facts</b>Nombres, títulos y cifras en Barlow Condensed; la interfaz en Barlow.</li>
-    <li><b>Tabular Numbers</b>Toda cifra comparable usa cifras tabulares.</li>
-    <li><b>Only Cards Float</b>Paneles, tablas y bandas son planos con regla fina; solo las cartas tienen relieve.</li>
-    <li><b>Overlay Lift</b>Menús, toasts, modales y el panel lateral comparten el relieve de la carta.</li>
-    <li><b>Empty Slot</b>Lo vacío es una ranura discontinua, sin marco, sin tono y sin relieve.</li>
-    <li><b>Sentence case</b>Etiquetas y botones en minúscula de frase; nada en mayúsculas espaciadas.</li>
-  </ul>
-  <div class="foot"><b>01 · Principio</b><span>Reglas con nombre en DESIGN.md</span></div>
-</section>
-
-<!-- 3 · MARCA -->
-<section class="slide">
-  <div class="kick"><span class="num">02</span><span>Marca</span></div>
-  <h1>Logo «Card G»</h1>
-  <p class="lede">El propio marco de la carta dibuja la G: la abertura arriba a la derecha y el travesaño entra hacia la cara. Una sola tinta, sin tonos de estado. Wordmark «GAME RANK» en Barlow Condensed 800 convertido a trazos, tracking 0.02em.</p>
-  <div class="grid3 mt" style="grid-template-columns:1.4fr 1fr 1fr">
-    <div class="panel" style="display:flex;align-items:center;justify-content:center;height:112px"><img src="../../frontend/src/assets/brand/game-rank-lockup.svg" alt="" style="height:44px"></div>
-    <div class="panel dark" style="background:#181922;border-color:#2A2B38;display:flex;align-items:center;justify-content:center;height:112px"><img src="../../frontend/src/assets/brand/game-rank-lockup-white.svg" alt="" style="height:40px"></div>
-    <div class="panel" style="display:flex;align-items:center;justify-content:center;gap:18px;height:112px"><img src="../../frontend/src/assets/brand/game-rank-symbol.svg" alt="" style="height:64px"><img src="../../frontend/src/assets/brand/game-rank-symbol-small.svg" alt="" style="height:24px"><img src="../../frontend/src/assets/brand/game-rank-symbol-app-icon.svg" alt="" style="height:56px"></div>
+  <div class="hd"><div><span class="k">03 · Color</span><h2>Noche y día</h2></div><p class="lead">Tonos cálidos de baja saturación. La galería de noche es el tema por defecto; la de día es un tema completo, no un modo invertido.</p></div>
+  <div class="pal body">
+    <div class="col night-col">
+      <span class="k" style="margin-bottom:6px">Noche</span>
+      <div class="sw"><i style="background:#15120F"></i><div><b>Muro</b> <span>fondo, cabecera</span></div><code>#15120F</code></div>
+      <div class="sw"><i style="background:#1C1814"></i><div><b>Cara</b> <span>menús, avisos, diálogos</span></div><code>#1C1814</code></div>
+      <div class="sw"><i style="background:#EDE7DD"></i><div><b>Tinta</b> <span>títulos, texto</span></div><code>#EDE7DD</code></div>
+      <div class="sw"><i style="background:#AEA597"></i><div><b>Tinta 2 · 3</b> <span>secundario, metadatos</span></div><code>#AEA597 · #968D80</code></div>
+      <div class="sw"><i style="background:#776C5D"></i><div><b>Filete</b> <span>reglas, subrayados</span></div><code>#2F2923 · #776C5D</code></div>
+      <div class="sw"><i style="background:#C9A466"></i><div><b>Latón</b> <span>único acento</span></div><code>#C9A466</code></div>
+    </div>
+    <div class="col day-col">
+      <span class="k" style="margin-bottom:6px">Día</span>
+      <div class="sw"><i style="background:#F4F2EE"></i><div><b>Muro</b> <span>fondo, cabecera</span></div><code>#F4F2EE</code></div>
+      <div class="sw"><i style="background:#FFFFFF"></i><div><b>Cara</b> <span>menús, avisos, diálogos</span></div><code>#FFFFFF</code></div>
+      <div class="sw"><i style="background:#1A1714"></i><div><b>Tinta</b> <span>títulos, texto</span></div><code>#1A1714</code></div>
+      <div class="sw"><i style="background:#544D45"></i><div><b>Tinta 2 · 3</b> <span>secundario, metadatos</span></div><code>#544D45 · #6B6359</code></div>
+      <div class="sw"><i style="background:#8A8276"></i><div><b>Filete</b> <span>reglas, subrayados</span></div><code>#E3DED6 · #8A8276</code></div>
+      <div class="sw"><i style="background:#86662B"></i><div><b>Latón</b> <span>único acento</span></div><code>#86662B</code></div>
+    </div>
   </div>
-  <ul class="rule-list mt-s grid2" style="gap:0 28px">
-    <li><b>Color</b>currentColor en tinta: #16141D en claro, #F1F0F6 en oscuro. Versiones blancas solo sobre fondos oscuros sin tokens.</li>
-    <li><b>Geometría</b>viewBox 256: carta 172×236, radios 32 / 8, trazos 36 vertical y 34 horizontal (corrección óptica).</li>
-    <li><b>Header</b>Lockup de 40px (38px en ≤ 480px); el wordmark se oculta en ≤ 599px y entre 641 y 840px.</li>
-    <li><b>Mínimos</b>Lockup 24px de alto; símbolo 16px con el corte pequeño (trazos 44/42), también en el favicon.</li>
-    <li><b>Zona de respeto</b>El grosor del marco vertical (36/256 del alto) a cada lado.</li>
-    <li><b>Archivos</b>frontend/src/assets/brand/ y el juego de favicons en frontend/public/.</li>
-  </ul>
-  <div class="foot"><b>02 · Marca</b><span>Accesible: aria-label «Game Rank home» en el enlace del logo</span></div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>06</b></div>
 </section>
 
-<!-- 3 · ARQUITECTURA -->
+<!-- 7 · Pigmentos -->
 <section class="slide">
-  <div class="kick"><span class="num">03</span><span>Arquitectura visual</span></div>
-  <h1>Una composición por vista, un mismo mundo</h1>
-  <div class="views">
-    <div class="view"><div class="shot"><img src="../review/home/desktop-viewport.png" alt=""></div><div class="cap"><b>Home</b><span>Discover y resumen del álbum</span></div></div>
-    <div class="view"><div class="shot"><img src="../review/cleanup/detail.png" alt=""></div><div class="cap"><b>Detalle</b><span>Carta principal y «Your copy»</span></div></div>
-    <div class="view"><div class="shot"><img src="../review/catalog/desktop-grid.png" alt=""></div><div class="cap"><b>Catálogo</b><span>Filtros, rejilla o checklist</span></div></div>
-    <div class="view"><div class="shot"><img src="../review/profile/desktop-viewport.png" alt=""></div><div class="cap"><b>Perfil</b><span>Vitrina de trofeos</span></div></div>
-    <div class="view"><div class="shot"><img src="../review/trends/rated.png" alt=""></div><div class="cap"><b>Tendencias</b><span>Tabla de clasificación</span></div></div>
-    <div class="view"><div class="shot"><img src="../review/auth/login.png" alt=""></div><div class="cap"><b>Acceso</b><span>Carta de socio</span></div></div>
-    <div class="view"><div class="shot"><img src="../review/rest/terms.png" alt=""></div><div class="cap"><b>Términos</b><span>Reglamento con índice</span></div></div>
-    <div class="view"><div class="shot"><img src="../review/rest/404.png" alt=""></div><div class="cap"><b>404</b><span>La carta que falta</span></div></div>
+  <div class="hd"><div><span class="k">03 · Color</span><h2>Pigmentos de estado</h2></div><p class="lead">El estado de cada juego en la galería del jugador se marca con un pigmento apagado, nunca con un color de alarma.</p></div>
+  <div class="body">
+    <div class="pig">
+      <div class="pg"><div class="duo"><div style="background:#3B5B92;color:#fff">#3B5B92 · día</div><div style="background:#8FA8CF;color:#15120F">#8FA8CF · noche</div></div><h3>Pending</h3><p class="s">Índigo. Pendiente de jugar.</p></div>
+      <div class="pg"><div class="duo"><div style="background:#2E6A44;color:#fff">#2E6A44 · día</div><div style="background:#8DBB93;color:#15120F">#8DBB93 · noche</div></div><h3>Playing</h3><p class="s">Musgo. En curso.</p></div>
+      <div class="pg"><div class="duo"><div style="background:#875B12;color:#fff">#875B12 · día</div><div style="background:#D9AE62;color:#15120F">#D9AE62 · noche</div></div><h3>Paused</h3><p class="s">Ocre. En pausa.</p></div>
+      <div class="pg"><div class="duo"><div style="background:#6A4899;color:#fff">#6A4899 · día</div><div style="background:#C2A8E0;color:#15120F">#C2A8E0 · noche</div></div><h3>Completed</h3><p class="s">Violeta. Terminado.</p></div>
+    </div>
+    <div class="prop">
+      <div><span class="k">Proporción en pantalla</span><div class="bar" style="margin-top:10px"><i style="flex:70;background:#15120F;outline:1px solid var(--rule)"></i><i style="flex:18;background:#1C1814"></i><i style="flex:9;background:#EDE7DD"></i><i style="flex:3;background:#C9A466"></i></div></div>
+      <p class="s" style="grid-column:span 2;align-self:end">Muro 70 · cara 18 · tinta 9 · latón 3. Los pigmentos solo aparecen en el marcador de 2px del menú de estado, en el icono y en la etiqueta de la pieza: nunca como relleno de superficie.</p>
+    </div>
   </div>
-  <p class="mt-s" style="font-size:12px">Administración (Users y Comments) usa el formato «libro de registro»: sin cartas ni tonos de estado. Se omite aquí porque sus tablas muestran datos personales de usuarios; capturas en .impeccable/review/admin/.</p>
-  <div class="foot"><b>03 · Arquitectura visual</b><span>Capturas reales de .impeccable/review/</span></div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>07</b></div>
 </section>
 
-<!-- 4 · TEMAS -->
+<!-- 8 · Tipografía -->
 <section class="slide">
-  <div class="kick"><span class="num">04</span><span>Sistema de temas</span></div>
-  <h1>Superficie: claro y oscuro</h1>
-  <p class="lede">Fondo de cartulina fría, caras blancas, tinta casi negra en tres pasos y dos grises de regla. El tema oscuro reasigna cada token; nunca se escribe un color fuera de ellos.</p>
-  <div class="grid2 mt">
-    <div class="panel"><div class="lbl">Tema claro · :root</div>
-      <div class="grid4">
-        <div class="sw"><i style="background:#EEF0F4"></i><b>ground</b><span>#EEF0F4</span></div>
-        <div class="sw"><i style="background:#FFFFFF"></i><b>face</b><span>#FFFFFF</span></div>
-        <div class="sw"><i style="background:#16141D"></i><b>ink</b><span>#16141D</span></div>
-        <div class="sw"><i style="background:#4B4858"></i><b>ink-2</b><span>#4B4858</span></div>
-        <div class="sw"><i style="background:#64616F"></i><b>ink-3</b><span>#64616F</span></div>
-        <div class="sw"><i style="background:#DCDFE7"></i><b>rule</b><span>#DCDFE7</span></div>
-        <div class="sw"><i style="background:#C3C7D2"></i><b>rule-strong</b><span>#C3C7D2</span></div>
-        <div class="sw"><i style="background:#2A2733"></i><b>frame</b><span>#2A2733</span></div>
+  <div class="hd"><div><span class="k">04 · Tipografía</span><h2>Dos voces</h2></div><p class="lead">Gloock, serif de alto contraste, solo en peso 400 y solo para títulos. Hanken Grotesk para todo lo que se lee o se toca.</p></div>
+  <div class="type body">
+    <div>
+      <div class="big">Aa</div>
+      <div class="alpha">Gloock 400 · ABCDEFGHIJ abcdefghij 0123456789</div>
+      <div class="alpha h">Hanken Grotesk · ABCDEFGHIJ abcdefghij 0123456789</div>
+    </div>
+    <div class="spec">
+      <div><span class="k">Display<span class="m">clamp 44–80px · 0.95</span></span><span class="disp" style="font-size:34px;line-height:1">Subnautica</span></div>
+      <div><span class="k">Titular<span class="m">clamp 32–48px · 1.05</span></span><span class="disp" style="font-size:24px;line-height:1.1">Most collected</span></div>
+      <div><span class="k">Título<span class="m">17px · 1.25</span></span><span class="disp" style="font-size:17px">The Witcher 3: Wild Hunt</span></div>
+      <div><span class="k">Cuerpo<span class="m">16px · 1.5</span></span><span style="font-size:14px;color:var(--ink2)">The games hanging in the most galleries.</span></div>
+      <div><span class="k">Etiqueta<span class="m">13px · 600</span></span><span style="font-size:13px;font-weight:600">Open your gallery</span></div>
+      <div><span class="k">Rótulo<span class="m">12px · 600 · +0.08em</span></span><span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)">On view</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>08</b></div>
+</section>
+
+<!-- 9 · Marco flotante -->
+<section class="slide">
+  <div class="hd"><div><span class="k">05 · Superficies</span><h2>El marco flotante</h2></div><p class="lead">Cada obra cuelga en un marco fino: filete exterior, aire oscuro y filete interior. Al hacer scroll el aire se abre de 0 a su valor final.</p></div>
+  <div class="frames body">
+    <div>
+      <div class="ffwrap">
+        <div class="ff"><img src="https://media.rawg.io/media/games/618/618c2031a07bbff6b4f611f10b6bcdbc.jpg" alt=""></div>
+      </div>
+      <div class="legend"><span><i style="border:1px solid var(--fillet)"></i>Filete 1px · latón 62 %</span><span><i style="background:var(--gap);border:1px solid var(--rule)"></i>Aire 3–6px</span><span><i style="border:1px solid var(--inner)"></i>Filete interior 22 %</span></div>
+      <div class="cap-demo"><span class="n">03</span><span class="r"></span><span class="t">12</span></div>
+    </div>
+    <ul class="list">
+      <li><b>Esquinas</b><span>2px en todo: marcos, botones, menús, diálogos. Solo los avatares son redondos.</span></li>
+      <li><b>Estructura</b><span>Reglas de 1px. Nada de bordes gruesos ni tarjetas con fondo.</span></li>
+      <li><b>Elevación</b><span>Solo superficies que flotan sobre el contenido (menús, avisos, diálogos) llevan sombra.</span></li>
+      <li><b>Luz</b><span>Un lavado lineal desde arriba, al 50 % y hasta el 34 %. Sin focos radiales.</span></li>
+      <li><b>Numeración</b><span>Cifras Gloock tabulares, regla y total. Sin «Screenshot» ni «of».</span></li>
+    </ul>
+  </div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>09</b></div>
+</section>
+
+<!-- 10 · Componentes -->
+<section class="slide">
+  <div class="hd"><div><span class="k">06 · Componentes</span><h2>Lo que se toca</h2></div><p class="lead">Objetivos táctiles de 44px. Foco con anillo de latón. El estado activo se marca con una línea, no con un relleno.</p></div>
+  <div class="comp body">
+    <div class="blk">
+      <span class="k">Botones</span>
+      <span class="btn solid">View the game</span>
+      <span class="btn line">Open your gallery</span>
+      <span class="btn text">Read more</span>
+      <span class="k" style="margin-top:14px">Navegación</span>
+      <div class="nav"><b>Catalog</b><span>Trends</span></div>
+    </div>
+    <div class="blk">
+      <span class="k">Campos</span>
+      <div class="field">Search the catalog</div>
+      <div class="field f">labtester8d1d</div>
+      <span class="k" style="margin-top:14px">Aviso</span>
+      <div class="toast"><b>Status saved</b><span>Marked as playing.</span></div>
+    </div>
+    <div class="blk">
+      <span class="k">Menú de estado</span>
+      <div class="menu">
+        <div class="c">Status</div>
+        <div class="opt"><svg viewBox="0 0 24 24" fill="none" stroke="#8FA8CF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/></svg><div><b>Pending</b><span>Not started yet</span></div><i></i></div>
+        <div class="opt on"><svg viewBox="0 0 24 24" fill="none" stroke="#8DBB93" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg><div><b>Playing</b><span>In progress</span></div><svg viewBox="0 0 24 24" fill="none" stroke="#EDE7DD" stroke-width="2" style="width:12px"><path d="M5 12l5 5 9-10"/></svg></div>
+        <div class="opt"><svg viewBox="0 0 24 24" fill="none" stroke="#D9AE62" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg><div><b>Paused</b><span>On hold for now</span></div><i></i></div>
+        <div class="opt"><svg viewBox="0 0 24 24" fill="none" stroke="#C2A8E0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><div><b>Completed</b><span>Finished</span></div><i></i></div>
       </div>
     </div>
-    <div class="panel dark" style="border-color:#2A2B38;background:#181922"><div class="lbl" style="color:#A09DB0">Tema oscuro · [data-theme="dark"]</div>
-      <div class="grid4">
-        <div class="sw"><i style="background:#0E0F15"></i><b>ground</b><span>#0E0F15</span></div>
-        <div class="sw"><i style="background:#181922"></i><b>face</b><span>#181922</span></div>
-        <div class="sw"><i style="background:#F1F0F6"></i><b>ink</b><span>#F1F0F6</span></div>
-        <div class="sw"><i style="background:#BCB9CA"></i><b>ink-2</b><span>#BCB9CA</span></div>
-        <div class="sw"><i style="background:#A09DB0"></i><b>ink-3</b><span>#A09DB0</span></div>
-        <div class="sw"><i style="background:#2A2B38"></i><b>rule</b><span>#2A2B38</span></div>
-        <div class="sw"><i style="background:#3B3C4C"></i><b>rule-strong</b><span>#3B3C4C</span></div>
-        <div class="sw"><i style="background:#4A4757"></i><b>frame</b><span>#4A4757</span></div>
-      </div>
-    </div>
   </div>
-  <div class="foot"><b>04 · Sistema de temas</b><span>Tokens <code>--gd-*</code> en frontend/src/styles/card-world.css</span></div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>10</b></div>
 </section>
 
-<!-- 5 · ESTADOS -->
+<!-- 11 · Movimiento -->
 <section class="slide">
-  <div class="kick"><span class="num">05</span><span>Paleta de estado</span></div>
-  <h1>El color significa propiedad</h1>
-  <p class="lede">Los cuatro estados de colección son los únicos tonos que pueden llenar un marco. Se usan solo cuando el jugador tiene el juego en ese estado; en oscuro se aclaran y el texto sobre el marco pasa al fondo oscuro.</p>
-  <div class="grid4 mt">
-    <div class="sw"><i style="background:#2563EB"></i><b>Pending</b><span>#2563EB · oscuro #7AA2FF</span></div>
-    <div class="sw"><i style="background:#0E7A3F"></i><b>Playing</b><span>#0E7A3F · oscuro #3DD68C</span></div>
-    <div class="sw"><i style="background:#9A5B00"></i><b>Paused</b><span>#9A5B00 · oscuro #F2B544</span></div>
-    <div class="sw"><i style="background:#6D3FD6"></i><b>Completed</b><span>#6D3FD6 · oscuro #B096FF</span></div>
+  <div class="hd"><div><span class="k">07 · Movimiento</span><h2>Colgar, no rebotar</h2></div><p class="lead">El movimiento va ligado al scroll. Las obras se cuelgan ampliándose hacia su marco; nada salta ni entra volando.</p></div>
+  <div class="motion body">
+    <div class="mv">
+      <h3>Exposición</h3>
+      <div class="stage"><div class="fr" style="width:46px;height:28px;opacity:.35"></div><div class="fr" style="width:78px;height:46px;opacity:.65"></div><div class="fr" style="width:118px;height:68px"></div></div>
+      <p class="s">Detalle de juego y muro de tráilers de la portada. GSAP ScrollTrigger con línea de tiempo ligada al scroll.</p>
+    </div>
+    <div class="mv">
+      <h3>Curvas</h3>
+      <svg class="curve" viewBox="0 0 240 120"><line x1="10" y1="110" x2="230" y2="110" stroke="#2F2923"/><line x1="10" y1="10" x2="10" y2="110" stroke="#2F2923"/><path d="M10 110 C 60 30, 120 10, 230 10" fill="none" stroke="#C9A466" stroke-width="1.5"/><path d="M10 110 C 90 110, 120 10, 230 10" fill="none" stroke="#776C5D" stroke-width="1" stroke-dasharray="3 3"/></svg>
+      <p class="s"><span class="brass">power2.out</span> para el marco (0.5s). <span style="color:var(--ink)">power1.out</span> para la opacidad (0.3s). Sin rebotes ni elásticos.</p>
+    </div>
+    <div class="mv">
+      <h3>Movimiento reducido</h3>
+      <div class="stage"><div class="fr" style="width:150px;height:86px;box-shadow:inset 0 0 0 5px #0D0B09,inset 0 0 0 6px rgba(201,164,102,.22)"></div></div>
+      <p class="s">Con <span class="num">prefers-reduced-motion</span> todo aparece en su estado final, estático y completo. El vídeo se detiene y se puede reanudar.</p>
+    </div>
   </div>
-  <div class="row mt" style="align-items:flex-end">
-    <div class="mini"><div class="face"><div class="nm">Portal</div><div class="art"><img src="https://media.rawg.io/media/games/7fa/7fa0b586293c5861ee32490e953a4996.jpg" alt=""></div><div class="ln"><b>No. 13536</b><span>2007</span></div></div></div>
-    <div class="mini f-pending"><div class="face"><div class="nm">Cyberpunk 2077</div><div class="art"><img src="https://media.rawg.io/media/games/26d/26d4437715bee60138dab4a7c8c59c92.jpg" alt=""></div><div class="ln"><span class="stamp"><i class="pi pi-clock"></i>Pending</span></div></div></div>
-    <div class="mini f-playing"><div class="face"><div class="nm">Elden Ring</div><div class="art"><img src="https://media.rawg.io/media/games/b29/b294fdd866dcdb643e7bab370a552855.jpg" alt=""></div><div class="ln"><span class="stamp"><i class="pi pi-play"></i>Playing</span></div></div></div>
-    <div class="mini f-paused"><div class="face"><div class="nm">Skyrim</div><div class="art"><img src="https://media.rawg.io/media/games/7cf/7cfc9220b401b7a300e409e539c9afd5.jpg" alt=""></div><div class="ln"><span class="stamp"><i class="pi pi-pause"></i>Paused</span></div></div></div>
-    <div class="mini f-completed"><div class="face"><div class="nm">God of War</div><div class="art"><img src="https://media.rawg.io/media/games/4be/4be6a6ad0364751a96229c56bf69be59.jpg" alt=""></div><div class="ln"><span class="stamp"><i class="pi pi-check-circle"></i>Completed</span></div></div></div>
-  </div>
-  <div class="foot"><b>05 · Paleta de estado</b><span>Clases <code>cw-frame</code> y <code>cw-frame--pendiente|jugando|pausado|completado</code></span></div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>11</b></div>
 </section>
 
-<!-- 6 · ACENTOS -->
+<!-- 12 · Vistas -->
 <section class="slide">
-  <div class="kick"><span class="num">06</span><span>Acentos</span></div>
-  <h1>Los únicos colores pequeños</h1>
-  <p class="lede">Fuera del marco, el color solo aparece en piezas pequeñas: el sello de Metacritic, las estrellas, la rareza de los logros y el peligro. Nunca ocupan una superficie grande.</p>
-  <div class="grid3 mt">
-    <div class="panel"><div class="lbl">Sello de Metacritic</div>
-      <div class="row" style="gap:10px;align-items:center"><span class="mc" style="background:var(--mcg)">92</span><span class="mc" style="background:var(--mcy)">68</span><span class="mc" style="background:var(--mcr)">41</span><span class="mc" style="background:var(--ground);color:var(--ink2);border:1px solid var(--rule)">—</span></div>
-      <p class="mt-s" style="font-size:12px">≥ 80 #157347 · ≥ 50 #8C5A00 · menos #B3261E · sin nota: sello vacío o se omite.</p>
-    </div>
-    <div class="panel"><div class="lbl">Estrella y rareza</div>
-      <div class="row" style="gap:14px;align-items:center;font-family:var(--c);font-weight:800;font-size:22px"><span><span style="color:var(--star)">★</span> 4.8</span></div>
-      <p class="mt-s" style="font-size:12px">star #C98A00 (oscuro #F2B544) · rare #B45309 · uncommon #2563EB · common #8A8796.</p>
-    </div>
-    <div class="panel"><div class="lbl">Peligro</div>
-      <span class="btn sm" style="border-color:color-mix(in srgb,#B3261E 40%,#DCDFE7);color:#B3261E"><i class="pi pi-trash"></i>Delete account</span>
-      <p class="mt-s" style="font-size:12px">danger #B3261E (oscuro #F07A72): solo acciones destructivas y errores de validación.</p>
-    </div>
+  <div class="hd"><div><span class="k">08 · Aplicación</span><h2>El sistema en la web</h2></div><p class="lead">Galería de noche, 1440px. Contenedor de 1320px con margen lateral de 16 a 48px.</p></div>
+  <div class="views body">
+    <div class="vw"><div class="shot"><img src="vistas/inicio.jpg" alt=""></div><div class="cp"><b>Inicio</b><span>Tráiler en exposición</span></div></div>
+    <div class="vw"><div class="shot"><img src="vistas/detalle.jpg" alt=""></div><div class="cp"><b>Detalle</b><span>Pasillo de la obra</span></div></div>
+    <div class="vw"><div class="shot"><img src="vistas/catalogo.jpg" alt=""></div><div class="cp"><b>Catálogo</b><span>Filtros y rejilla</span></div></div>
+    <div class="vw"><div class="shot"><img src="vistas/perfil.jpg" alt=""></div><div class="cp"><b>Perfil</b><span>Galería vacía</span></div></div>
+    <div class="vw"><div class="shot"><img src="vistas/tendencias.jpg" alt=""></div><div class="cp"><b>Tendencias</b><span>Cuatro clasificaciones</span></div></div>
+    <div class="vw"><div class="shot"><img src="vistas/terminos.jpg" alt=""></div><div class="cp"><b>Términos</b><span>Lectura con índice</span></div></div>
+    <div class="vw"><div class="shot"><img src="vistas/404.jpg" alt=""></div><div class="cp"><b>404</b><span>El marco vacío</span></div></div>
+    <div class="vw"><div class="shot" style="background:#15120F;display:flex;align-items:center;justify-content:center"><img src="../../frontend/public/og-image.png" alt="" style="width:100%"></div><div class="cp"><b>Vista previa</b><span>og-image 1200×627</span></div></div>
   </div>
-  <div class="foot"><b>06 · Acentos</b><span>utils/metacritic.js · claseMetacritic(score)</span></div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>12</b></div>
 </section>
 
-<!-- 7 · TIPOGRAFÍA -->
+<!-- 13 · Sí / No -->
 <section class="slide">
-  <div class="kick"><span class="num">07</span><span>Tipografía</span></div>
-  <h1>Barlow Condensed imprime los hechos</h1>
-  <div class="grid2 mt">
-    <div class="panel">
-      <div class="lbl">Barlow Condensed · 700 / 800</div>
-      <div style="font-family:var(--c);font-weight:800;font-size:46px;line-height:.9">Aa 0123</div>
-      <p class="mt-s" style="font-size:12.5px">Nombres de juego, títulos, cifras, sellos y números de set; cifras tabulares en datos comparables.</p>
-    </div>
-    <div class="panel">
-      <div class="lbl">Barlow · 400 / 500 / 600 / 700</div>
-      <div style="font-weight:600;font-size:38px;line-height:.95">Aa 0123</div>
-      <p class="mt-s" style="font-size:12.5px">Texto, etiquetas, botones y controles, en minúscula de frase. Ambas con @fontsource en main.js.</p>
-    </div>
-  </div>
-  <table class="t mt-s">
-    <tr><th>Rol</th><th>Familia</th><th>Tamaño</th><th>Peso</th><th>Uso</th></tr>
-    <tr><td>Título de página</td><td>Condensed</td><td class="tn">2.75–3.4rem</td><td>800</td><td>h1 de cada vista</td></tr>
-    <tr><td>Sección</td><td>Condensed</td><td class="tn">2rem</td><td>800</td><td>.cw-h2</td></tr>
-    <tr><td>Dato</td><td>Condensed</td><td class="tn">1.2rem</td><td>700</td><td>celdas de estadística, «No. {id}»</td></tr>
-    <tr><td>Cuerpo / prosa</td><td>Barlow</td><td class="tn">1rem · 1.5 / 1.65</td><td>400</td><td>texto y lectura larga</td></tr>
-    <tr><td>Etiqueta / botón</td><td>Barlow</td><td class="tn">0.875 / 0.95rem</td><td>600</td><td>labels, botones, chips</td></tr>
-  </table>
-  <div class="foot"><b>07 · Tipografía</b><span>Sora queda retirada del proyecto</span></div>
-</section>
-
-<!-- 8 · ICONOGRAFÍA -->
-<section class="slide">
-  <div class="kick"><span class="num">08</span><span>Iconografía</span></div>
-  <h1>Iconos de estado propios</h1>
-  <p class="lede">Los cuatro estados usan una familia propia de iconos sólidos (StatusIcon.vue, retícula de 24, currentColor); el resto de la interfaz usa PrimeIcons. Siempre con <code>aria-hidden="true"</code> y el nombre en el texto o en un <code>aria-label</code>.</p>
-  <div class="grid4 mt" style="font-size:13px">
-    <div class="panel" style="text-align:center"><i class="pi pi-clock" style="font-size:26px;color:var(--pending)"></i><p class="mt-s"><b>Pending</b><br><code>pendiente</code> · reloj de arena</p></div>
-    <div class="panel" style="text-align:center"><i class="pi pi-play" style="font-size:26px;color:var(--playing)"></i><p class="mt-s"><b>Playing</b><br><code>jugando</code> · mando</p></div>
-    <div class="panel" style="text-align:center"><i class="pi pi-pause" style="font-size:26px;color:var(--paused)"></i><p class="mt-s"><b>Paused</b><br><code>pausado</code> · dos barras</p></div>
-    <div class="panel" style="text-align:center"><i class="pi pi-check-circle" style="font-size:26px;color:var(--completed)"></i><p class="mt-s"><b>Completed</b><br><code>completado</code> · check</p></div>
-  </div>
-  <div class="row mt" style="gap:26px;font-size:22px;color:var(--ink2)">
-    <span title="bookmark"><i class="pi pi-bookmark"></i></span><span><i class="pi pi-heart"></i></span><span><i class="pi pi-comments"></i></span><span><i class="pi pi-star"></i></span><span><i class="pi pi-trash"></i></span><span><i class="pi pi-search"></i></span><span><i class="pi pi-user"></i></span>
-  </div>
-  <p class="mt-s" style="font-size:12px">Colección (bookmark) · favorito (heart) · reseñas (comments) · nota (star) · eliminar (trash) · buscar (search) · usuario (user).</p>
-  <div class="foot"><b>08 · Iconografía</b><span>components/CardWorld/StatusIcon.vue</span></div>
-</section>
-
-<!-- 9 · CARTA -->
-<section class="slide">
-  <div class="kick"><span class="num">09</span><span>Componente · Carta</span></div>
-  <h1>Anatomía de la carta</h1>
-  <div class="row mt" style="gap:36px;align-items:flex-start">
-    <div class="card f-playing">
-      <div class="face">
-        <div class="band"><span class="name">Elden Ring</span><span class="mc" style="background:var(--mcg)">95</span></div>
-        <div class="art"><img src="https://media.rawg.io/media/games/b29/b294fdd866dcdb643e7bab370a552855.jpg" alt=""></div>
-        <div class="cells"><div class="cell"><small>Community</small><b>★ 4.8</b></div><div class="cell"><small>Release</small><b>2022</b></div><div class="cell"><small>Platforms</small><b>4</b></div></div>
-        <div class="set"><span><b>No. 326243</b> · Data by RAWG</span><span class="stamp"><i class="pi pi-play"></i>Playing</span></div>
-      </div>
-    </div>
-    <ul class="rule-list" style="flex:1">
-      <li><b>Marco</b>22px de radio, 10px de canto, color neutro o del estado. Relieve de carta.</li>
-      <li><b>Cara</b>Blanca, 14px de radio. Banda de nombre en Condensed 800 con el sello de Metacritic.</li>
-      <li><b>Arte</b>4:3, 10px de radio, regla interior de 1px.</li>
-      <li><b>Celdas</b>Datos con regla fina y 8px de radio; cifras tabulares.</li>
-      <li><b>Pie de set</b>«No. {id}» como número de set, crédito «Data by RAWG» y el sello del estado.</li>
-      <li><b>Mini carta</b>MiniCard.vue: 16 / 11 / 7px, pie de set de dos líneas, sello solo icono en ≤ 480px.</li>
-      <li><b>Variantes</b>Carta campeona (Tendencias), carta de socio (Acceso), placa de trofeo (Perfil).</li>
+  <div class="hd"><div><span class="k">09 · Criterio</span><h2>Sí y no</h2></div><p class="lead">Direcciones descartadas: el mundo de cartas coleccionables, el neumorfismo índigo, el neón y la estética esports.</p></div>
+  <div class="dd body">
+    <ul class="yes">
+      <li><b>Dejar que el arte lleve el color</b> y mantener la interfaz en tinta y latón.</li>
+      <li><b>Gloock 400 para títulos</b>, Hanken Grotesk para todo lo demás.</li>
+      <li><b>Reglas de 1px y esquinas de 2px</b> en toda la web.</li>
+      <li><b>Cifras solas</b> cuando el contexto ya explica qué son.</li>
+      <li><b>Probar ambos temas</b> y el movimiento reducido antes de dar algo por terminado.</li>
+      <li><b>Mensajes cortos y concretos</b>: «Status saved», no «¡Genial! Tu estado se ha guardado».</li>
+    </ul>
+    <ul class="no">
+      <li><b>Bordes gruesos</b> o marcos de color alrededor de las obras.</li>
+      <li><b>Focos radiales</b>, degradados en el texto o cristal esmerilado.</li>
+      <li><b>Gloock en negrita</b> o en párrafos de lectura.</li>
+      <li><b>Pigmentos de estado como relleno</b> de tarjetas o botones.</li>
+      <li><b>Etiquetas redundantes</b>: «Screenshot», «Welcome back», «Click here».</li>
+      <li><b>Animaciones con rebote</b>, entradas volando o movimiento sin relación con el scroll.</li>
     </ul>
   </div>
-  <div class="foot"><b>09 · Carta</b><span>GameDetail y components/CardWorld/MiniCard.vue</span></div>
+  <div class="foot"><span>Game Rank · Guía de estilos</span><b>13</b></div>
 </section>
 
-<!-- 10 · FILAS Y SELLOS -->
-<section class="slide">
-  <div class="kick"><span class="num">10</span><span>Componente · Listas</span></div>
-  <h1>Checklists y clasificaciones</h1>
-  <p class="lede">Las listas son páginas planas con reglas finas. El puesto en Condensed, el número de set, el sello del estado si el juego es tuyo y la barra del dato en tinta.</p>
-  <div class="rows mt">
-    <div class="rr f-playing owned"><span class="rk">1</span><span class="th"><img src="https://media.rawg.io/media/games/b29/b294fdd866dcdb643e7bab370a552855.jpg" alt=""></span><div><div class="nm">Elden Ring</div><div class="mt2"><b>No. 326243</b>2022<span class="stamp"><i class="pi pi-play"></i>Playing</span></div></div><div class="val">4.8 <small>/ 5 · 5 reviews</small><div class="bar"><i style="width:96%"></i></div></div></div>
-    <div class="rr"><span class="rk">3</span><span class="th"><img src="https://media.rawg.io/media/games/fc1/fc1307a2774506b5bd65d7e8424664a7.jpg" alt=""></span><div><div class="nm">BioShock Infinite</div><div class="mt2"><b>No. 4062</b>2013</div></div><div class="val">4.7 <small>/ 5 · 3 reviews</small><div class="bar"><i style="width:94%"></i></div></div></div>
-    <div class="rr f-completed owned"><span class="rk">3</span><span class="th"><img src="https://media.rawg.io/media/games/4be/4be6a6ad0364751a96229c56bf69be59.jpg" alt=""></span><div><div class="nm">God of War (2018)</div><div class="mt2"><b>No. 58175</b>2018<span class="stamp"><i class="pi pi-check-circle"></i>Completed</span></div></div><div class="val">4.7 <small>/ 5 · 7 reviews</small><div class="bar"><i style="width:94%"></i></div></div></div>
-  </div>
-  <p class="mt-s" style="font-size:12px">Empates: los valores iguales comparten puesto y el siguiente salta (1, 3, 3, 5). Fila propia: tinte del 7 % de su estado; al pasar, 13 %.</p>
-  <div class="foot"><b>10 · Listas</b><span>Owned Row Rule · Ink Bars Rule</span></div>
+<!-- 14 · Cierre -->
+<section class="slide end">
+  <img src="../../frontend/src/assets/brand/game-rank-stacked-night.svg" alt="Game Rank">
+  <h2>La galería continúa.</h2>
+  <div class="files"><span>DESIGN.md</span><span>frontend/src/assets/brand/</span><span>frontend/src/styles/card-world.css</span></div>
 </section>
 
-<!-- 11 · CONTROLES -->
-<section class="slide">
-  <div class="kick"><span class="num">11</span><span>Componente · Controles</span></div>
-  <h1>Botones, pestañas y selectores</h1>
-  <div class="grid2 mt">
-    <div class="panel"><div class="lbl">Botones · 42px · 10px de radio</div>
-      <div class="row" style="gap:10px;flex-wrap:wrap"><span class="btn pri"><i class="pi pi-check"></i>Save changes</span><span class="btn gh"><i class="pi pi-cog"></i>Account settings</span><span class="btn qt"><i class="pi pi-arrow-left"></i>Go back</span></div>
-      <p class="mt-s" style="font-size:12px">Primario en tinta (hover ink-2), fantasma en cara con regla fuerte, discreto sin borde. Pulsado: escala 0.97 en 160ms.</p>
-    </div>
-    <div class="panel"><div class="lbl">Control segmentado · 10 / 3 / 32 / 7px</div>
-      <span class="seg"><span class="on">Users</span><span>Comments</span></span>
-      <span class="seg" style="margin-left:8px"><span class="on">Grid</span><span>Checklist</span></span>
-      <p class="mt-s" style="font-size:12px">Para cambiar de vista o de tabla. Selección en tinta; aria-current o aria-pressed según el caso.</p>
-    </div>
-    <div class="panel" style="grid-column:1/-1"><div class="lbl">Pestañas de estado · pill · flechas, Inicio y Fin</div>
-      <div class="tabs"><span class="tab on" style="--frame:var(--ink)">All <em>6</em></span><span class="tab f-pending"><i class="pi pi-clock"></i>Pending <em>0</em></span><span class="tab f-playing on"><i class="pi pi-play"></i>Playing <em>1</em></span><span class="tab f-paused"><i class="pi pi-pause"></i>Paused <em>0</em></span><span class="tab f-completed"><i class="pi pi-check-circle"></i>Completed <em>5</em></span></div>
-      <p class="mt-s" style="font-size:12px">En reposo el icono lleva el tono; seleccionada, la pestaña se llena del marco. Roving tabindex y aria-selected.</p>
-    </div>
-  </div>
-  <div class="foot"><b>11 · Controles</b><span>Foco visible: anillo de 2px en azul Pending con 2px de separación</span></div>
-</section>
-
-<!-- 12 · FORMULARIOS -->
-<section class="slide">
-  <div class="kick"><span class="num">12</span><span>Componente · Formularios</span></div>
-  <h1>Campos y validación</h1>
-  <div class="grid3 mt">
-    <div class="field"><label>Email</label><div class="in">your@email.com</div><small>Reposo: regla fuerte, marcador ink-3.</small></div>
-    <div class="field"><label>Nickname</label><div class="in focus">@pixel_hunter</div><small>Foco: borde de tinta y anillo del sistema.</small></div>
-    <div class="field"><label>Password</label><div class="in err">••••</div><small class="e">Use at least 8 characters.</small></div>
-  </div>
-  <div class="grid2 mt">
-    <ul class="rule-list">
-      <li><b>Altura</b>42px (40px en los años del filtro), 10px de radio, relleno 0 12px.</li>
-      <li><b>Validación</b>Al enviar se nombra cada error en su campo y el foco va al primero; nunca un botón deshabilitado sin motivo.</li>
-      <li><b>Accesibilidad</b>aria-invalid y aria-describedby siempre apuntan a una pista existente.</li>
-    </ul>
-    <div class="card" style="width:auto"><div class="face" style="gap:8px"><div class="band" style="border-bottom:1px solid var(--rule);padding-bottom:8px;align-items:baseline"><span class="name" style="font-size:20px">Create account</span><span style="font-family:var(--c);font-weight:700;font-size:13px;color:var(--ink3)">New member</span></div><div class="field"><div class="in" style="height:34px">@pixel_hunter</div></div><div class="set"><b>@pixel_hunter</b><span>Member since 2026</span></div></div></div>
-  </div>
-  <div class="foot"><b>12 · Formularios</b><span>Carta de socio: LoginRegister/style_auth.css</span></div>
-</section>
-
-<!-- 13 · OVERLAYS -->
-<section class="slide">
-  <div class="kick"><span class="num">13</span><span>Componente · Capas</span></div>
-  <h1>Modales, menús, toasts y panel</h1>
-  <div class="row mt" style="gap:22px;align-items:flex-start">
-    <div class="modal"><h2>Remove from favorites?</h2><p>Portal will leave your favorites. You can add it again from the catalog.</p><div class="row mt-s" style="justify-content:flex-end;gap:8px"><span class="btn gh sm">Cancel</span><span class="btn sm" style="background:#B3261E;color:#fff">Remove</span></div></div>
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <div class="toast"><span class="ic"><i class="pi pi-check"></i></span><div><b>Favorite added</b><p style="font-size:12px">Game added to your favorites.</p></div></div>
-      <div class="menu"><div class="f-pending"><i class="pi pi-clock"></i>Pending</div><div class="f-playing on"><i class="pi pi-play"></i>Playing</div><div class="f-paused"><i class="pi pi-pause"></i>Paused</div><div class="f-completed"><i class="pi pi-check-circle"></i>Completed</div></div>
-    </div>
-    <ul class="rule-list" style="flex:1">
-      <li><b>Modal</b>18px de radio, regla fina, relieve de capa, velo rgba(14,15,21,.55) sin desenfoque.</li>
-      <li><b>Toast</b>Chip de tinta; solo los errores usan el tono de peligro.</li>
-      <li><b>Menú de estado</b>role="menu", opciones menuitemradio; la activa se llena de su estado.</li>
-      <li><b>Panel lateral</b>Ajustes de cuenta: entra por la derecha en 260ms; editar y contraseña son pasos dentro del panel.</li>
-    </ul>
-  </div>
-  <div class="foot"><b>13 · Capas</b><span>Overlay Lift Rule</span></div>
-</section>
-
-<!-- 14 · FORMA -->
-<section class="slide">
-  <div class="kick"><span class="num">14</span><span>Tokens de forma</span></div>
-  <h1>Radios anidados y relieve</h1>
-  <div class="row mt" style="gap:40px;align-items:flex-start">
-    <div><div class="nest"><div><div><div></div></div></div></div><p class="mt-s" style="font-size:12px">22 → 14 → 10 → 8px: cada radio, menor que su contenedor.</p></div>
-    <div style="flex:1">
-      <div class="rad"><div style="border-radius:22px"></div><div style="border-radius:18px"></div><div style="border-radius:16px"></div><div style="border-radius:14px"></div><div style="border-radius:10px"></div><div style="border-radius:8px"></div><div style="border-radius:6px"></div><div style="border-radius:26px;width:70px"></div></div>
-      <div class="rad" style="margin-top:2px"><span style="width:52px">22</span><span style="width:52px">18</span><span style="width:52px">16</span><span style="width:52px">14</span><span style="width:52px">10</span><span style="width:52px">8</span><span style="width:52px">6</span><span style="width:70px">999</span></div>
-      <table class="t mt-s">
-        <tr><td>card 22</td><td>carta principal, campeona, socio</td><td>album 18</td><td>álbum, páginas, modales</td></tr>
-        <tr><td>mini 16</td><td>mini carta, ranuras</td><td>panel 14</td><td>paneles, tablas, vacíos</td></tr>
-        <tr><td>control 10</td><td>botones, campos</td><td>cell 8 · seal 6</td><td>celdas, sello Metacritic</td></tr>
-      </table>
-      <p class="mt-s" style="font-size:12px">Relieve <code>--gd-raise</code>: 0 1px 2px / 0 10px 28px en tinta al 6 % y 10 %; solo cartas y capas. Espaciado: 6 · 10 · 16 · 28 · 72px; márgenes 24px (14px en móvil).</p>
-    </div>
-  </div>
-  <div class="foot"><b>14 · Tokens de forma</b><span>Only Cards Float Rule</span></div>
-</section>
-
-<!-- 15 · MOVIMIENTO Y ACCESIBILIDAD -->
-<section class="slide">
-  <div class="kick"><span class="num">15</span><span>Movimiento y accesibilidad</span></div>
-  <h1>Movimiento con propósito, AA en ambos temas</h1>
-  <div class="grid2 mt">
-    <table class="t">
-      <tr><th>Curva</th><th>Valor</th><th>Uso</th></tr>
-      <tr><td><code style="font-size:12px;color:var(--ink)">--ease-out</code></td><td><code>cubic-bezier(.23,1,.32,1)</code></td><td>recolor de marco 320ms, menús 160ms, elevación 200ms</td></tr>
-      <tr><td><code style="font-size:12px;color:var(--ink)">--ease-in-out</code></td><td><code>cubic-bezier(.77,0,.175,1)</code></td><td>barrido holográfico 900ms</td></tr>
-      <tr><td><code style="font-size:12px;color:var(--ink)">--ease-drawer</code></td><td><code>cubic-bezier(.32,.72,0,1)</code></td><td>panel de cuenta 260ms</td></tr>
-    </table>
-    <ul class="rule-list">
-      <li><b>Firma</b>Un único movimiento de firma: el barrido holográfico al cambiar el estado de una carta.</li>
-      <li><b>Reduced motion</b>Se elimina el barrido, el crecimiento de barras y las elevaciones; solo quedan opacidad y color.</li>
-      <li><b>Contraste</b>WCAG 2.1 AA en claro y oscuro; el texto sobre el marco neutro oscuro llega a 7.95:1.</li>
-      <li><b>Teclado</b>Foco visible, skip link al contenido, pestañas con flechas, Escape cierra capas y devuelve el foco.</li>
-      <li><b>Idioma</b>Interfaz en inglés en todas las vistas y etiquetas ARIA.</li>
-    </ul>
-  </div>
-  <div class="foot"><b>15 · Movimiento y accesibilidad</b><span>Curvas en frontend/src/style.css</span></div>
-</section>
-
-<!-- 16 · FIN -->
-<section class="slide cover" style="grid-template-columns:1fr">
-  <div>
-    <div class="kick"><span class="num">FIN</span><span>Game Rank</span></div>
-    <h1 style="font-size:64px">Un mundo, dos temas,<br>diez vistas.</h1>
-    <p class="lede">Los mismos tokens, la misma carta y las mismas reglas mantienen Game Rank coherente de extremo a extremo. Cuando el código y esta guía difieren, se corrige la guía desde DESIGN.md.</p>
-    <div class="chips"><span class="chip">Vue 3 · Vite</span><span class="chip">Barlow · Barlow Condensed</span><span class="chip">PrimeIcons</span><span class="chip">Datos de juegos: RAWG</span><span class="chip">Logo «Card G»</span></div>
-  </div>
-  <div class="foot"><b>Game Rank · Guía de estilos</b><span>Generada desde .impeccable/guide/guia-estilos.html</span></div>
-</section>
-
-<script>
-// Sustituye los glifos de estado por los iconos propios (StatusIcon.vue)
-(function(){var F={"pendiente": "M5.5 2h13a1 1 0 0 1 0 2H18v2.4a5 5 0 0 1-2.3 4.2L13.6 12l2.1 1.4a5 5 0 0 1 2.3 4.2V20h.5a1 1 0 0 1 0 2h-13a1 1 0 0 1 0-2H6v-2.4a5 5 0 0 1 2.3-4.2l2.1-1.4-2.1-1.4A5 5 0 0 1 6 6.4V4h-.5a1 1 0 0 1 0-2zM8 4v2.4a3 3 0 0 0 1.4 2.5L12 10.6l2.6-1.7A3 3 0 0 0 16 6.4V4z", "jugando": "M7 5h10a5 5 0 0 1 4.9 4l1.1 5.6a3.3 3.3 0 0 1-5.7 2.8L15.3 15.2H8.7l-2 2.2a3.3 3.3 0 0 1-5.7-2.8L2.1 9A5 5 0 0 1 7 5zM6.9 8v1.5H5.4v1.8h1.5v1.5h1.8v-1.5h1.5V9.5H8.7V8zm9.5 0a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 0 0 0-2.4zm2.2 2.6a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 0 0 0-2.4z", "pausado": "M7.2 4h2.6A1.2 1.2 0 0 1 11 5.2v13.6a1.2 1.2 0 0 1-1.2 1.2H7.2A1.2 1.2 0 0 1 6 18.8V5.2A1.2 1.2 0 0 1 7.2 4zm7 0h2.6A1.2 1.2 0 0 1 18 5.2v13.6a1.2 1.2 0 0 1-1.2 1.2h-2.6a1.2 1.2 0 0 1-1.2-1.2V5.2A1.2 1.2 0 0 1 14.2 4z", "completado": "M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zm4.3 6.2l-5.6 5.6-2.9-2.9-1.5 1.5 4.4 4.4 7.1-7.1z"};var M={'pi-clock':'pendiente','pi-play':'jugando','pi-pause':'pausado','pi-check-circle':'completado'};
-document.querySelectorAll('i.pi').forEach(function(i){for(var c in M){if(i.classList.contains(c)){var k=M[c];var sz=i.style.fontSize?'width:calc('+i.style.fontSize+' * 1.3);height:calc('+i.style.fontSize+' * 1.3)':'width:1.3em;height:1.3em';i.outerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="display:inline-block;vertical-align:-0.28em;margin:-0.15em 0;'+sz+';'+(i.style.color?'color:'+i.style.color:'')+'"><path fill="currentColor" fill-rule="evenodd" d="'+F[k]+'"/></svg>';}}});})();
-</script>
 </body>
 </html>

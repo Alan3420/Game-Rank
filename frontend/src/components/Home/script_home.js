@@ -1,16 +1,14 @@
 import { recogerTrailers, trailerLigero } from '../../services/trailers.js';
-import { obtenerJuegosFiltrados } from '../../services/catalog_filters.js';
-import { obtenerTendencias } from '../../services/tendencias.js';
-import { obtenerListaDeFavoritos, agregarAFavoritos, quitarDeFavoritos } from '../../services/favorites_area.js';
+import { agregarAFavoritos, quitarDeFavoritos } from '../../services/favorites_area.js';
+import { peticionesHome, claveHome, POR_PAGINA_PROXIMOS, TRAILERS_PARED } from './peticionesHome.js';
+import { recoger } from '../../store/precarga.js';
 import { estadoAutenticacion } from '../../store/autenticacion.js';
 import { notificaciones } from '../../store/notificaciones.js';
 import { STATUS_META, STATUS_LIST } from '../../utils/statusMeta.js';
 import { claseMetacritic } from '../../utils/metacritic.js';
 import { imagenRawg } from '../../utils/rawgImagen.js';
 
-// la pared tiene tres pantallas: el trailer principal y dos laterales
-const TRAILERS = 3;
-const POR_PAGINA_PROXIMOS = 5;
+const TRAILERS = TRAILERS_PARED;
 const CARTAS_DESCUBRIR = 10;
 const EN_PARED = 6;
 
@@ -22,21 +20,8 @@ const PESTANAS_DESCUBRIR = [
 // orden en que se ensenan las salas del jugador en la Home
 const ORDEN_SALAS = ['jugando', 'pendiente', 'pausado', 'completado'];
 
-// Fecha local AAAA-MM-DD (RAWG filtra por dias, no por horas)
-function fechaISO(fecha) {
-  var mes = String(fecha.getMonth() + 1).padStart(2, '0');
-  var dia = String(fecha.getDate()).padStart(2, '0');
-  return fecha.getFullYear() + '-' + mes + '-' + dia;
-}
-
 function sinMovimiento() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-// "Portal", "Portal and Hades", "Portal, Hades and Celeste"
-function enumerar(nombres) {
-  if (nombres.length < 2) return nombres.join('');
-  return nombres.slice(0, -1).join(', ') + ' and ' + nombres[nombres.length - 1];
 }
 
 
@@ -90,11 +75,6 @@ export default {
       return Boolean(estadoAutenticacion.usuario);
     },
 
-    nombreJugador() {
-      var usuario = estadoAutenticacion.usuario;
-      return usuario && usuario.name ? usuario.name : 'player';
-    },
-
     anioActual() {
       return new Date().getFullYear();
     },
@@ -136,19 +116,6 @@ export default {
       return lista.slice(0, EN_PARED);
     },
 
-    // Una frase sobre su galeria para el hero del jugador
-    fraseGaleria() {
-      if (!this.favoritosCargados) return '';
-      var total = this.favoritos.length;
-      if (!total) return 'Your walls are bare. Hang the first game from the wall below.';
-      var jugando = this.favoritos.filter(function (j) { return j.status === 'jugando'; })
-        .map(function (j) { return j.name; });
-      var frase = total + (total === 1 ? ' game hangs' : ' games hang') + ' in your gallery.';
-      if (jugando.length === 1) frase += ' You\'re playing ' + jugando[0] + '.';
-      else if (jugando.length > 1 && jugando.length <= 3) frase += ' You\'re playing ' + enumerar(jugando) + '.';
-      else if (jugando.length > 3) frase += ' You\'re playing ' + jugando.length + ' of them.';
-      return frase;
-    },
 
     totalPaginasProximos() {
       if (!this.totalProximos) return 1;
@@ -292,7 +259,7 @@ export default {
     // ── jugador ──
     async cargarFavoritosYDescubrir() {
       try {
-        var datos = await obtenerListaDeFavoritos();
+        var datos = await recoger(claveHome('favoritos'), peticionesHome.favoritos);
         this.favoritos = (datos && datos.favorites) ? datos.favorites : [];
       } catch (error) {
         this.favoritos = [];
@@ -306,7 +273,9 @@ export default {
       this.paginaDescubrir = pagina;
       var pestana = PESTANAS_DESCUBRIR.find((p) => p.key === this.tabDescubrir) || PESTANAS_DESCUBRIR[0];
       try {
-        var datos = await obtenerJuegosFiltrados(pagina, 20, { ordering: pestana.ordering });
+        var datos = await recoger(claveHome('descubrir', pagina, pestana.ordering), function () {
+          return peticionesHome.descubrir(pagina, pestana.ordering);
+        });
         var propios = this.idsPropios;
         this.descubrir = ((datos && datos.games) || []).filter(function (j) {
           return j.imge_url && !propios.has(j.id);
@@ -371,12 +340,7 @@ export default {
     async cargarMejoresDelAnio() {
       this.mejoresLoading = true;
       try {
-        // RAWG casi no tiene Metacritic de lo reciente: el ranking del año
-        // usa la valoracion de sus jugadores (0-5)
-        var datos = await obtenerJuegosFiltrados(1, 10, {
-          ordering: '-rating',
-          dates: this.anioActual + '-01-01,' + fechaISO(new Date())
-        });
+        var datos = await recoger(claveHome('mejoresDelAnio'), peticionesHome.mejoresDelAnio);
         this.mejoresAnio = ((datos && datos.games) || []).filter(function (j) { return j.rating > 0; }).slice(0, 5);
       } catch (error) {
         console.error('Error cargando lo mejor del año:', error);
@@ -389,12 +353,7 @@ export default {
     async cargarNovedadesDelMes() {
       this.novedadesLoading = true;
       try {
-        var hoy = new Date();
-        var inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-        var datos = await obtenerJuegosFiltrados(1, 5, {
-          ordering: '-added',
-          dates: fechaISO(inicioMes) + ',' + fechaISO(hoy)
-        });
+        var datos = await recoger(claveHome('novedades'), peticionesHome.novedades);
         this.novedades = ((datos && datos.games) || []).slice(0, 5);
       } catch (error) {
         console.error('Error cargando novedades del mes:', error);
@@ -408,7 +367,7 @@ export default {
     async cargarTendencias() {
       this.tendenciasLoading = true;
       try {
-        var datos = await obtenerTendencias();
+        var datos = await recoger(claveHome('tendencias'), peticionesHome.tendencias);
         var claves = ['mas_coleccion', 'mas_favoritos', 'mejor_valorados', 'mas_comentados'];
         var lista = [];
         for (var i = 0; i < claves.length && !lista.length; i++) {
@@ -444,15 +403,8 @@ export default {
       this.proximosLoading = true;
       this.paginaProximos = pagina;
       try {
-        // /content/release solo mira hasta el 31 de diciembre del año en
-        // curso (a final de año se queda vacio): pedimos los mas esperados
-        // de los proximos doce meses al catalogo
-        var manana = new Date();
-        manana.setDate(manana.getDate() + 1);
-        var dentroDeUnAnio = new Date(manana.getFullYear() + 1, manana.getMonth(), manana.getDate());
-        var datos = await obtenerJuegosFiltrados(pagina, POR_PAGINA_PROXIMOS, {
-          ordering: '-added',
-          dates: fechaISO(manana) + ',' + fechaISO(dentroDeUnAnio)
+        var datos = await recoger(claveHome('proximos', pagina), function () {
+          return peticionesHome.proximos(pagina);
         });
         // los mas esperados, y dentro de la pagina por fecha de salida
         this.proximos = ((datos && datos.games) || []).slice().sort(function (a, b) {

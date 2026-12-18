@@ -54,7 +54,7 @@
                     </header>
 
                     <p class="gx-cue" data-expo="cue" aria-hidden="true">
-                        <span>Scroll to hang it</span>
+                        <span>Scroll</span>
                         <i class="pi pi-arrow-down"></i>
                     </p>
                 </div>
@@ -107,7 +107,7 @@
                     <button v-if="descripcionLarga" type="button" class="gx-text-btn"
                         aria-controls="gd-about-text" :aria-expanded="descripcionAbierta"
                         @click="descripcionAbierta = !descripcionAbierta">
-                        {{ descripcionAbierta ? 'Show less' : 'Read the full description' }}
+                        {{ descripcionAbierta ? 'Show less' : 'Read more' }}
                     </button>
 
                     <div v-if="game.team?.length" class="gx-credits">
@@ -139,7 +139,7 @@
             <section v-if="mediaItems.length" class="gx-corridor" data-expo="corridor" aria-labelledby="gd-media-title">
                 <header class="gx-corridor__head">
                     <h2 id="gd-media-title" class="gx-h2">Trailers and screenshots</h2>
-                    <p class="gx-muted">{{ mediaItems.length }} {{ mediaItems.length === 1 ? 'piece' : 'pieces' }} from RAWG</p>
+                    <p class="gx-muted">via RAWG</p>
                 </header>
                 <ul class="gx-corridor__track" data-expo="track">
                     <li v-for="(item, i) in mediaItems" :key="i" class="gx-piece">
@@ -150,8 +150,10 @@
                                 loading="lazy" decoding="async" />
                         </div>
                         <p class="gx-piece__cap">
-                            {{ item.type === 'video' ? 'Trailer' : 'Screenshot' }}
-                            <span class="gx-muted">{{ i + 1 }} of {{ mediaItems.length }}</span>
+                            <span class="sr-only">{{ item.type === 'video' ? 'Trailer' : 'Screenshot' }} {{ i + 1 }} of {{ mediaItems.length }}</span>
+                            <span class="gx-piece__n" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
+                            <span class="gx-piece__rule" aria-hidden="true"></span>
+                            <span class="gx-piece__total" aria-hidden="true">{{ String(mediaItems.length).padStart(2, '0') }}</span>
                         </p>
                     </li>
                 </ul>
@@ -230,7 +232,7 @@
                     </div>
 
                     <div class="gx-reviews__list">
-                        <p v-if="comments.length === 0" class="gx-empty">No reviews yet. Rate it and write the first one.</p>
+                        <p v-if="comments.length === 0" class="gx-empty">No reviews yet.</p>
 
                         <TransitionGroup v-else tag="ul" name="gx-review" class="gx-review-list">
                             <li v-for="comment in comments" :key="comment.id_comment" class="gx-review">
@@ -324,9 +326,7 @@
                         </div>
                     </Transition>
                 </div>
-                <span v-else class="gx-bar__hint">
-                    {{ isFavorite ? 'Status opens once the game is out.' : 'Add it to track it as pending, playing, paused or completed.' }}
-                </span>
+                <span v-else-if="isFavorite" class="gx-bar__hint">Status opens once it's out.</span>
 
                 <a href="#gd-reviews" class="gx-bar__btn">
                     <i aria-hidden="true" class="pi pi-star"></i>

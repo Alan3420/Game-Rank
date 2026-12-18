@@ -46,7 +46,7 @@
 
       <template v-else>
         <!-- indice de salas: salta a cada una -->
-        <nav class="pf-rooms-nav" aria-label="Rooms">
+        <nav class="pf-rooms-nav" aria-label="Rooms" data-barra-fija>
           <a v-for="sala in salas" :key="sala.clave" :href="'#pf-room-' + sala.clave" class="pf-rooms-nav__link cw-frame"
             :class="sala.estado ? 'cw-frame--' + sala.estado : ''" @click.prevent="irASala(sala.clave)">
             <StatusIcon v-if="sala.estado" :status="sala.estado" />
@@ -104,7 +104,6 @@
             Your reviews
             <span class="pf-room__n">{{ resenasLoading ? '' : misResenas.length }}</span>
           </h2>
-          <p class="pf-room__desc">What you've said about the games you've played.</p>
         </header>
 
         <div class="pf-room__body">

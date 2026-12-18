@@ -1,9 +1,29 @@
 <template>
-  <!-- Iconos propios de los estados: una sola familia solida sobre la
-       misma reticula de 24. Se escala con la fuente y usa currentColor, asi que hereda
-       tamaño y color de cada vista igual que un icono de PrimeIcons. -->
-  <svg class="status-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path fill="currentColor" fill-rule="evenodd" :d="FORMAS[status] || FORMAS.pendiente" />
+  <!-- Iconos propios de los estados, en trazo fino sobre una reticula de 24
+       para convivir con los iconos de linea de PrimeIcons. Usan currentColor
+       y se escalan con la fuente, asi que heredan tamaño y color de la vista. -->
+  <svg class="status-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+    fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <template v-if="status === 'jugando'">
+      <path d="M7.5 6.5h9a4.5 4.5 0 0 1 4.4 3.6l.9 4.6a2.6 2.6 0 0 1-4.5 2.2L15.6 15H8.4l-1.7 1.9a2.6 2.6 0 0 1-4.5-2.2l.9-4.6a4.5 4.5 0 0 1 4.4-3.6z" />
+      <path d="M8 9.5v3M6.5 11h3" />
+      <path d="M15.6 10h.01M17.6 12h.01" stroke-width="2.4" />
+    </template>
+    <template v-else-if="status === 'pausado'">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M10 8.8v6.4M14 8.8v6.4" />
+    </template>
+    <template v-else-if="status === 'completado'">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8.2 12.3l2.6 2.6 5-5.2" />
+    </template>
+    <template v-else>
+      <!-- reloj de arena con la arena abajo: por jugar -->
+      <path d="M6.5 3h11M6.5 21h11" />
+      <path d="M7.5 3v2.6a4 4 0 0 0 1.8 3.3L12 10.8l2.7-1.9a4 4 0 0 0 1.8-3.3V3" />
+      <path d="M7.5 21v-2.6a4 4 0 0 1 1.8-3.3L12 13.2l2.7 1.9a4 4 0 0 1 1.8 3.3V21" />
+      <path d="M9.6 19.2h4.8" />
+    </template>
   </svg>
 </template>
 
@@ -11,22 +31,10 @@
 defineProps({
   status: { type: String, required: true }
 });
-
-const FORMAS = {
-  // reloj de arena con la arena abajo: por jugar
-  pendiente: 'M5.5 2h13a1 1 0 0 1 0 2H18v2.4a5 5 0 0 1-2.3 4.2L13.6 12l2.1 1.4a5 5 0 0 1 2.3 4.2V20h.5a1 1 0 0 1 0 2h-13a1 1 0 0 1 0-2H6v-2.4a5 5 0 0 1 2.3-4.2l2.1-1.4-2.1-1.4A5 5 0 0 1 6 6.4V4h-.5a1 1 0 0 1 0-2zM8 4v2.4a3 3 0 0 0 1.4 2.5L12 10.6l2.6-1.7A3 3 0 0 0 16 6.4V4z',
-  // mando: jugando
-  jugando: 'M7 5h10a5 5 0 0 1 4.9 4l1.1 5.6a3.3 3.3 0 0 1-5.7 2.8L15.3 15.2H8.7l-2 2.2a3.3 3.3 0 0 1-5.7-2.8L2.1 9A5 5 0 0 1 7 5zM6.9 8v1.5H5.4v1.8h1.5v1.5h1.8v-1.5h1.5V9.5H8.7V8zm9.5 0a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 0 0 0-2.4zm2.2 2.6a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 0 0 0-2.4z',
-  // dos barras: en pausa
-  pausado: 'M7.2 4h2.6A1.2 1.2 0 0 1 11 5.2v13.6a1.2 1.2 0 0 1-1.2 1.2H7.2A1.2 1.2 0 0 1 6 18.8V5.2A1.2 1.2 0 0 1 7.2 4zm7 0h2.6A1.2 1.2 0 0 1 18 5.2v13.6a1.2 1.2 0 0 1-1.2 1.2h-2.6a1.2 1.2 0 0 1-1.2-1.2V5.2A1.2 1.2 0 0 1 14.2 4z',
-  // circulo con check calado: completado
-  completado: 'M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zm4.3 6.2l-5.6 5.6-2.9-2.9-1.5 1.5 4.4 4.4 7.1-7.1z'
-};
 </script>
 
 <style scoped>
-/* los tamaños de cada vista estan pensados para los glifos de PrimeIcons,
-   que llenan mas su caja: a 1.3em el icono pesa lo mismo que el texto */
+/* a 1.3em el trazo pesa lo mismo que un glifo de PrimeIcons junto al texto */
 .status-icon {
   display: inline-block;
   flex-shrink: 0;

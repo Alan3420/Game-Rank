@@ -29,7 +29,7 @@
           aria-haspopup="menu"
           :aria-expanded="menuAbierto"
           :aria-label="'Change status of ' + game.name"
-          @click="menuAbierto = !menuAbierto"
+          @click="alternarMenu"
         >
           <i aria-hidden="true" class="pi pi-bookmark"></i>
         </button>
@@ -47,7 +47,7 @@
     </div>
 
     <Transition name="gsd">
-      <div v-if="menuAbierto" class="pz__menu">
+      <div v-if="menuAbierto" class="pz__menu" :class="{ 'pz__menu--abajo': menuAbajo, 'pz__menu--izq': menuIzquierda }">
         <GameStatusDropdown
           :game-id="game.id"
           :current-status="status"
@@ -87,10 +87,35 @@ defineEmits(['toggle-favorite', 'update:status']);
 const raiz = ref(null);
 const botonEstado = ref(null);
 const menuAbierto = ref(false);
+const menuAbajo = ref(false);
+const menuIzquierda = ref(false);
 
 const anio = computed(function () {
   return props.game.release_date ? String(props.game.release_date).slice(0, 4) : '';
 });
+
+// El menu se abre hacia arriba; si no cabe bajo la cabecera y las barras
+// fijas de la vista (marcadas con data-barra-fija), se abre hacia abajo. Alineado a la derecha de la
+// pieza; si asi se saldria por la izquierda, se alinea a la izquierda
+var ALTO_MENU = 330;
+var ANCHO_MENU = 248;
+
+function alternarMenu() {
+  if (!menuAbierto.value && botonEstado.value) {
+    var cabecera = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sh-head')) || 72;
+    var alto = botonEstado.value.getBoundingClientRect().top;
+    var techo = cabecera;
+    document.querySelectorAll('[data-barra-fija]').forEach(function (barra) {
+      var borde = barra.getBoundingClientRect().bottom;
+      if (borde <= alto) techo = Math.max(techo, borde);
+    });
+    var arriba = alto - techo - 12;
+    menuAbajo.value = arriba < ALTO_MENU;
+    var caja = raiz.value.getBoundingClientRect();
+    menuIzquierda.value = caja.right - ANCHO_MENU < 8;
+  }
+  menuAbierto.value = !menuAbierto.value;
+}
 
 function cerrarMenu() {
   if (!menuAbierto.value) return;
@@ -272,6 +297,21 @@ onBeforeUnmount(function () {
   bottom: 44px;
   z-index: 40;
   transform-origin: bottom right;
+}
+
+.pz__menu--izq {
+  right: auto;
+  left: 0;
+}
+
+.pz__menu--abajo.pz__menu--izq {
+  transform-origin: top left;
+}
+
+.pz__menu--abajo {
+  top: calc(100% + 4px);
+  bottom: auto;
+  transform-origin: top right;
 }
 
 .gsd-enter-active {

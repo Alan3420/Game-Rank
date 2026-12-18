@@ -1,852 +1,814 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-06T17:40:00+02:00",
+  "generatedAt": "2026-12-18T23:54:23+01:00",
   "title": "Design System: Game Rank",
   "extensions": {
-    "scope": "All views run the card world: the shared app shell (frontend/src/base/App.vue + style_app.css: header, user menu, footer, delete-account modal; global .ext-modal confirm/external-link modal and themed scrollbar in frontend/src/style.css; toasts in components/Notifications/; status menu in components/Cards/GameStatusDropdown.vue) and every view: game detail (components/GameDetail/), Home (components/Home/), catalog (components/Content/ + Filters/ + Pagination/), profile (components/User/), Trends (components/Tendencias/), sign in and register (components/LoginRegister/, style_auth.css), admin users and comments (components/Admin/, style_admin.css), terms (components/Legal/) and 404 (components/NotFound/). The previous system (Sora, --color-* tokens) is gone from the source; style.css sets Barlow on the body. Tokens are global --gd-* custom properties in frontend/src/styles/card-world.css: :root (light) and [data-theme=\"dark\"] (dark). .card-world is the page base of every view (min-height, ground, ink, Barlow, neutral frame default); .cw-scope is the Barlow typography scope with selection and focus ring for loose pieces outside a view root (header, footer, toasts, status menu, delete-account modal, account drawer). Shared classes: .cw-frame / .cw-frame--{pendiente|jugando|pausado|completado}, .cw-h2, .cw-count, .cw-mc. Shared parts: mini card (components/CardWorld/MiniCard.vue; props game, status, favorite, showFavorite, canChangeStatus), Metacritic thresholds (utils/metacritic.js, claseMetacritic), status labels and icons (utils/statusMeta.js), pagination (components/Pagination/). Visual evidence in .impeccable/review/ (catalog, profile, trends, auth, rest); admin is not captured and is documented from code only; profile captures other than desktop-viewport.png predate the last profile stylesheet change.",
+    "scope": "Every view runs the Collector's Gallery: the shell (frontend/src/base/App.vue + style_app.css, BrandMark), game detail with the scrubbed exposition, the Home trailer wall, catalog, profile rooms, trends, login, register, terms, 404, admin, toasts, dialogs and the status menu. Tokens live in frontend/src/styles/card-world.css (prefix --gd-).",
     "colorMeta": {
-      "ground": {
+      "wall-night": {
         "role": "neutral",
-        "displayName": "Card Stock",
-        "canonical": "#EEF0F4",
-        "oklch": "oklch(95.5% 0.006 264.5)",
+        "displayName": "Wall (night)",
+        "canonical": "oklch(18.5% 0.008 67.3)",
+        "hex": "#15120F",
+        "purpose": "Page ground and header. Used in the night gallery.",
         "tonalRamp": [
-          "oklch(15% 0.006 264.5)",
-          "oklch(26% 0.006 264.5)",
-          "oklch(38% 0.006 264.5)",
-          "oklch(50% 0.006 264.5)",
-          "oklch(62% 0.006 264.5)",
-          "oklch(74% 0.006 264.5)",
-          "oklch(85% 0.006 264.5)",
-          "oklch(95% 0.006 264.5)"
-        ],
-        "darkValue": "#0E0F15"
+          "oklch(15.0% 0.004 67.3)",
+          "oklch(27.0% 0.005 67.3)",
+          "oklch(39.0% 0.006 67.3)",
+          "oklch(51.0% 0.007 67.3)",
+          "oklch(63.0% 0.007 67.3)",
+          "oklch(75.0% 0.006 67.3)",
+          "oklch(86.0% 0.005 67.3)",
+          "oklch(95.0% 0.004 67.3)"
+        ]
       },
-      "face": {
+      "face-night": {
         "role": "neutral",
-        "displayName": "Card Face",
-        "canonical": "#FFFFFF",
-        "oklch": "oklch(100.0% 0.0 89.9)",
+        "displayName": "Face (night)",
+        "canonical": "oklch(21.2% 0.010 67.2)",
+        "hex": "#1C1814",
+        "purpose": "Raised surfaces: menus, toasts, dialogs, the detail bar. Used in the night gallery.",
         "tonalRamp": [
-          "oklch(15% 0.0 89.9)",
-          "oklch(26% 0.0 89.9)",
-          "oklch(38% 0.0 89.9)",
-          "oklch(50% 0.0 89.9)",
-          "oklch(62% 0.0 89.9)",
-          "oklch(74% 0.0 89.9)",
-          "oklch(85% 0.0 89.9)",
-          "oklch(95% 0.0 89.9)"
-        ],
-        "darkValue": "#181922"
+          "oklch(15.0% 0.005 67.2)",
+          "oklch(27.0% 0.007 67.2)",
+          "oklch(39.0% 0.008 67.2)",
+          "oklch(51.0% 0.009 67.2)",
+          "oklch(63.0% 0.009 67.2)",
+          "oklch(75.0% 0.008 67.2)",
+          "oklch(86.0% 0.006 67.2)",
+          "oklch(95.0% 0.005 67.2)"
+        ]
       },
-      "ink": {
+      "ink-night": {
         "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "#16141D",
-        "oklch": "oklch(19.8% 0.018 294.9)",
+        "displayName": "Ink (night)",
+        "canonical": "oklch(93.0% 0.015 80.7)",
+        "hex": "#EDE7DD",
+        "purpose": "Titles, body text, solid buttons. Used in the night gallery.",
         "tonalRamp": [
-          "oklch(15% 0.018 294.9)",
-          "oklch(26% 0.018 294.9)",
-          "oklch(38% 0.018 294.9)",
-          "oklch(50% 0.018 294.9)",
-          "oklch(62% 0.018 294.9)",
-          "oklch(74% 0.018 294.9)",
-          "oklch(85% 0.018 294.9)",
-          "oklch(95% 0.018 294.9)"
-        ],
-        "darkValue": "#F1F0F6"
+          "oklch(15.0% 0.008 80.7)",
+          "oklch(27.0% 0.010 80.7)",
+          "oklch(39.0% 0.012 80.7)",
+          "oklch(51.0% 0.014 80.7)",
+          "oklch(63.0% 0.013 80.7)",
+          "oklch(75.0% 0.011 80.7)",
+          "oklch(86.0% 0.009 80.7)",
+          "oklch(95.0% 0.008 80.7)"
+        ]
       },
-      "ink-2": {
+      "ink-2-night": {
         "role": "neutral",
-        "displayName": "Ink 2",
-        "canonical": "#4B4858",
-        "oklch": "oklch(41.1% 0.027 293.8)",
+        "displayName": "Ink 2 (night)",
+        "canonical": "oklch(72.6% 0.022 79.1)",
+        "hex": "#AEA597",
+        "purpose": "Secondary text. Used in the night gallery.",
         "tonalRamp": [
-          "oklch(15% 0.027 293.8)",
-          "oklch(26% 0.027 293.8)",
-          "oklch(38% 0.027 293.8)",
-          "oklch(50% 0.027 293.8)",
-          "oklch(62% 0.027 293.8)",
-          "oklch(74% 0.027 293.8)",
-          "oklch(85% 0.027 293.8)",
-          "oklch(95% 0.027 293.8)"
-        ],
-        "darkValue": "#BCB9CA"
+          "oklch(15.0% 0.012 79.1)",
+          "oklch(27.0% 0.015 79.1)",
+          "oklch(39.0% 0.018 79.1)",
+          "oklch(51.0% 0.021 79.1)",
+          "oklch(63.0% 0.020 79.1)",
+          "oklch(75.0% 0.017 79.1)",
+          "oklch(86.0% 0.014 79.1)",
+          "oklch(95.0% 0.012 79.1)"
+        ]
       },
-      "ink-3": {
+      "ink-3-night": {
         "role": "neutral",
-        "displayName": "Ink 3",
-        "canonical": "#64616F",
-        "oklch": "oklch(50.0% 0.022 295.4)",
+        "displayName": "Ink 3 (night)",
+        "canonical": "oklch(64.7% 0.022 77.2)",
+        "hex": "#968D80",
+        "purpose": "Metadata and captions. Used in the night gallery.",
         "tonalRamp": [
-          "oklch(15% 0.022 295.4)",
-          "oklch(26% 0.022 295.4)",
-          "oklch(38% 0.022 295.4)",
-          "oklch(50% 0.022 295.4)",
-          "oklch(62% 0.022 295.4)",
-          "oklch(74% 0.022 295.4)",
-          "oklch(85% 0.022 295.4)",
-          "oklch(95% 0.022 295.4)"
-        ],
-        "darkValue": "#A09DB0"
+          "oklch(15.0% 0.011 77.2)",
+          "oklch(27.0% 0.015 77.2)",
+          "oklch(39.0% 0.018 77.2)",
+          "oklch(51.0% 0.021 77.2)",
+          "oklch(63.0% 0.020 77.2)",
+          "oklch(75.0% 0.017 77.2)",
+          "oklch(86.0% 0.014 77.2)",
+          "oklch(95.0% 0.011 77.2)"
+        ]
       },
-      "rule": {
+      "rule-night": {
         "role": "neutral",
-        "displayName": "Rule",
-        "canonical": "#DCDFE7",
-        "oklch": "oklch(90.4% 0.011 269.5)",
+        "displayName": "Rule (night)",
+        "canonical": "oklch(28.5% 0.014 67.2)",
+        "hex": "#2F2923",
+        "purpose": "Hairlines between rows and sections. Used in the night gallery.",
         "tonalRamp": [
-          "oklch(15% 0.011 269.5)",
-          "oklch(26% 0.011 269.5)",
-          "oklch(38% 0.011 269.5)",
-          "oklch(50% 0.011 269.5)",
-          "oklch(62% 0.011 269.5)",
-          "oklch(74% 0.011 269.5)",
-          "oklch(85% 0.011 269.5)",
-          "oklch(95% 0.011 269.5)"
-        ],
-        "darkValue": "#2A2B38"
+          "oklch(15.0% 0.007 67.2)",
+          "oklch(27.0% 0.009 67.2)",
+          "oklch(39.0% 0.011 67.2)",
+          "oklch(51.0% 0.013 67.2)",
+          "oklch(63.0% 0.013 67.2)",
+          "oklch(75.0% 0.011 67.2)",
+          "oklch(86.0% 0.009 67.2)",
+          "oklch(95.0% 0.007 67.2)"
+        ]
       },
-      "rule-strong": {
+      "rule-strong-night": {
         "role": "neutral",
-        "displayName": "Strong Rule",
-        "canonical": "#C3C7D2",
-        "oklch": "oklch(83.0% 0.016 270.0)",
+        "displayName": "Rule strong (night)",
+        "canonical": "oklch(53.7% 0.027 75.6)",
+        "hex": "#776C5D",
+        "purpose": "Input underlines, outline buttons, table heads. Used in the night gallery.",
         "tonalRamp": [
-          "oklch(15% 0.016 270.0)",
-          "oklch(26% 0.016 270.0)",
-          "oklch(38% 0.016 270.0)",
-          "oklch(50% 0.016 270.0)",
-          "oklch(62% 0.016 270.0)",
-          "oklch(74% 0.016 270.0)",
-          "oklch(85% 0.016 270.0)",
-          "oklch(95% 0.016 270.0)"
-        ],
-        "darkValue": "#3B3C4C"
+          "oklch(15.0% 0.014 75.6)",
+          "oklch(27.0% 0.018 75.6)",
+          "oklch(39.0% 0.022 75.6)",
+          "oklch(51.0% 0.025 75.6)",
+          "oklch(63.0% 0.024 75.6)",
+          "oklch(75.0% 0.020 75.6)",
+          "oklch(86.0% 0.017 75.6)",
+          "oklch(95.0% 0.014 75.6)"
+        ]
       },
-      "frame-neutral": {
+      "brass-night": {
         "role": "primary",
-        "displayName": "Unowned Frame",
-        "canonical": "#2A2733",
-        "oklch": "oklch(28.1% 0.022 296.4)",
+        "displayName": "Brass (night)",
+        "canonical": "oklch(73.9% 0.091 79.5)",
+        "hex": "#C9A466",
+        "purpose": "The only accent: active navigation, focus ring, favourites, fillet, stars. Used in the night gallery.",
         "tonalRamp": [
-          "oklch(15% 0.022 296.4)",
-          "oklch(26% 0.022 296.4)",
-          "oklch(38% 0.022 296.4)",
-          "oklch(50% 0.022 296.4)",
-          "oklch(62% 0.022 296.4)",
-          "oklch(74% 0.022 296.4)",
-          "oklch(85% 0.022 296.4)",
-          "oklch(95% 0.022 296.4)"
-        ],
-        "darkValue": "#4A4757"
+          "oklch(15.0% 0.048 79.5)",
+          "oklch(27.0% 0.061 79.5)",
+          "oklch(39.0% 0.074 79.5)",
+          "oklch(51.0% 0.087 79.5)",
+          "oklch(63.0% 0.083 79.5)",
+          "oklch(75.0% 0.070 79.5)",
+          "oklch(86.0% 0.058 79.5)",
+          "oklch(95.0% 0.048 79.5)"
+        ]
       },
-      "status-pending": {
+      "fillet-gap-night": {
+        "role": "neutral",
+        "displayName": "Fillet gap (night)",
+        "canonical": "oklch(15.1% 0.005 67.8)",
+        "hex": "#0D0B09",
+        "purpose": "Shadow gap of the floating frame. Used in the night gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 67.8)",
+          "oklch(27.0% 0.004 67.8)",
+          "oklch(39.0% 0.004 67.8)",
+          "oklch(51.0% 0.005 67.8)",
+          "oklch(63.0% 0.005 67.8)",
+          "oklch(75.0% 0.004 67.8)",
+          "oklch(86.0% 0.003 67.8)",
+          "oklch(95.0% 0.003 67.8)"
+        ]
+      },
+      "danger-night": {
+        "role": "error",
+        "displayName": "Danger (night)",
+        "canonical": "oklch(74.0% 0.111 31.6)",
+        "hex": "#E8907F",
+        "purpose": "Destructive actions and errors. Used in the night gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.058 31.6)",
+          "oklch(27.0% 0.074 31.6)",
+          "oklch(39.0% 0.090 31.6)",
+          "oklch(51.0% 0.105 31.6)",
+          "oklch(63.0% 0.100 31.6)",
+          "oklch(75.0% 0.084 31.6)",
+          "oklch(86.0% 0.070 31.6)",
+          "oklch(95.0% 0.058 31.6)"
+        ]
+      },
+      "wall-day": {
+        "role": "neutral",
+        "displayName": "Wall (day)",
+        "canonical": "oklch(96.2% 0.006 84.6)",
+        "hex": "#F4F2EE",
+        "purpose": "Page ground and header. Used in the day gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 84.6)",
+          "oklch(27.0% 0.004 84.6)",
+          "oklch(39.0% 0.005 84.6)",
+          "oklch(51.0% 0.005 84.6)",
+          "oklch(63.0% 0.005 84.6)",
+          "oklch(75.0% 0.004 84.6)",
+          "oklch(86.0% 0.004 84.6)",
+          "oklch(95.0% 0.003 84.6)"
+        ]
+      },
+      "face-day": {
+        "role": "neutral",
+        "displayName": "Face (day)",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "hex": "#FFFFFF",
+        "purpose": "Raised surfaces: menus, toasts, dialogs, the detail bar. Used in the day gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 89.9)",
+          "oklch(27.0% 0.000 89.9)",
+          "oklch(39.0% 0.000 89.9)",
+          "oklch(51.0% 0.000 89.9)",
+          "oklch(63.0% 0.000 89.9)",
+          "oklch(75.0% 0.000 89.9)",
+          "oklch(86.0% 0.000 89.9)",
+          "oklch(95.0% 0.000 89.9)"
+        ]
+      },
+      "ink-day": {
+        "role": "neutral",
+        "displayName": "Ink (day)",
+        "canonical": "oklch(20.7% 0.008 67.4)",
+        "hex": "#1A1714",
+        "purpose": "Titles, body text, solid buttons. Used in the day gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 67.4)",
+          "oklch(27.0% 0.005 67.4)",
+          "oklch(39.0% 0.006 67.4)",
+          "oklch(51.0% 0.007 67.4)",
+          "oklch(63.0% 0.007 67.4)",
+          "oklch(75.0% 0.006 67.4)",
+          "oklch(86.0% 0.005 67.4)",
+          "oklch(95.0% 0.004 67.4)"
+        ]
+      },
+      "ink-2-day": {
+        "role": "neutral",
+        "displayName": "Ink 2 (day)",
+        "canonical": "oklch(42.5% 0.016 71.1)",
+        "hex": "#544D45",
+        "purpose": "Secondary text. Used in the day gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 71.1)",
+          "oklch(27.0% 0.011 71.1)",
+          "oklch(39.0% 0.013 71.1)",
+          "oklch(51.0% 0.015 71.1)",
+          "oklch(63.0% 0.014 71.1)",
+          "oklch(75.0% 0.012 71.1)",
+          "oklch(86.0% 0.010 71.1)",
+          "oklch(95.0% 0.008 71.1)"
+        ]
+      },
+      "ink-3-day": {
+        "role": "neutral",
+        "displayName": "Ink 3 (day)",
+        "canonical": "oklch(50.4% 0.019 73.5)",
+        "hex": "#6B6359",
+        "purpose": "Metadata and captions. Used in the day gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 73.5)",
+          "oklch(27.0% 0.012 73.5)",
+          "oklch(39.0% 0.015 73.5)",
+          "oklch(51.0% 0.018 73.5)",
+          "oklch(63.0% 0.017 73.5)",
+          "oklch(75.0% 0.014 73.5)",
+          "oklch(86.0% 0.012 73.5)",
+          "oklch(95.0% 0.010 73.5)"
+        ]
+      },
+      "rule-day": {
+        "role": "neutral",
+        "displayName": "Rule (day)",
+        "canonical": "oklch(90.2% 0.012 79.8)",
+        "hex": "#E3DED6",
+        "purpose": "Hairlines between rows and sections. Used in the day gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 79.8)",
+          "oklch(27.0% 0.008 79.8)",
+          "oklch(39.0% 0.010 79.8)",
+          "oklch(51.0% 0.012 79.8)",
+          "oklch(63.0% 0.011 79.8)",
+          "oklch(75.0% 0.009 79.8)",
+          "oklch(86.0% 0.008 79.8)",
+          "oklch(95.0% 0.006 79.8)"
+        ]
+      },
+      "rule-strong-day": {
+        "role": "neutral",
+        "displayName": "Rule strong (day)",
+        "canonical": "oklch(61.0% 0.020 78.2)",
+        "hex": "#8A8276",
+        "purpose": "Input underlines, outline buttons, table heads. Used in the day gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.011 78.2)",
+          "oklch(27.0% 0.014 78.2)",
+          "oklch(39.0% 0.016 78.2)",
+          "oklch(51.0% 0.019 78.2)",
+          "oklch(63.0% 0.018 78.2)",
+          "oklch(75.0% 0.015 78.2)",
+          "oklch(86.0% 0.013 78.2)",
+          "oklch(95.0% 0.011 78.2)"
+        ]
+      },
+      "brass-day": {
         "role": "primary",
-        "displayName": "Pending Blue",
-        "canonical": "#2563EB",
-        "oklch": "oklch(54.6% 0.215 262.9)",
+        "displayName": "Brass (day)",
+        "canonical": "oklch(53.1% 0.086 80.2)",
+        "hex": "#86662B",
+        "purpose": "The only accent: active navigation, focus ring, favourites, fillet, stars. Used in the day gallery.",
         "tonalRamp": [
-          "oklch(15% 0.18 262.9)",
-          "oklch(26% 0.18 262.9)",
-          "oklch(38% 0.18 262.9)",
-          "oklch(50% 0.18 262.9)",
-          "oklch(62% 0.18 262.9)",
-          "oklch(74% 0.18 262.9)",
-          "oklch(85% 0.18 262.9)",
-          "oklch(95% 0.18 262.9)"
-        ],
-        "darkValue": "#7AA2FF"
+          "oklch(15.0% 0.046 80.2)",
+          "oklch(27.0% 0.058 80.2)",
+          "oklch(39.0% 0.070 80.2)",
+          "oklch(51.0% 0.082 80.2)",
+          "oklch(63.0% 0.078 80.2)",
+          "oklch(75.0% 0.066 80.2)",
+          "oklch(86.0% 0.055 80.2)",
+          "oklch(95.0% 0.046 80.2)"
+        ]
       },
-      "status-playing": {
-        "role": "primary",
-        "displayName": "Playing Green",
-        "canonical": "#0E7A3F",
-        "oklch": "oklch(51.0% 0.129 152.2)",
+      "fillet-day": {
+        "role": "neutral",
+        "displayName": "Fillet (day)",
+        "canonical": "oklch(26.5% 0.014 67.2)",
+        "hex": "#2A241E",
+        "purpose": "Outer line of the floating frame. Used in the day gallery.",
         "tonalRamp": [
-          "oklch(15% 0.129 152.2)",
-          "oklch(26% 0.129 152.2)",
-          "oklch(38% 0.129 152.2)",
-          "oklch(50% 0.129 152.2)",
-          "oklch(62% 0.129 152.2)",
-          "oklch(74% 0.129 152.2)",
-          "oklch(85% 0.129 152.2)",
-          "oklch(95% 0.129 152.2)"
-        ],
-        "darkValue": "#3DD68C"
+          "oklch(15.0% 0.007 67.2)",
+          "oklch(27.0% 0.009 67.2)",
+          "oklch(39.0% 0.011 67.2)",
+          "oklch(51.0% 0.013 67.2)",
+          "oklch(63.0% 0.013 67.2)",
+          "oklch(75.0% 0.011 67.2)",
+          "oklch(86.0% 0.009 67.2)",
+          "oklch(95.0% 0.007 67.2)"
+        ]
       },
-      "status-paused": {
-        "role": "primary",
-        "displayName": "Paused Amber",
-        "canonical": "#9A5B00",
-        "oklch": "oklch(53.1% 0.119 65.1)",
+      "fillet-gap-day": {
+        "role": "neutral",
+        "displayName": "Fillet gap (day)",
+        "canonical": "oklch(90.2% 0.016 82.8)",
+        "hex": "#E4DED3",
+        "purpose": "Shadow gap of the floating frame. Used in the day gallery.",
         "tonalRamp": [
-          "oklch(15% 0.119 65.1)",
-          "oklch(26% 0.119 65.1)",
-          "oklch(38% 0.119 65.1)",
-          "oklch(50% 0.119 65.1)",
-          "oklch(62% 0.119 65.1)",
-          "oklch(74% 0.119 65.1)",
-          "oklch(85% 0.119 65.1)",
-          "oklch(95% 0.119 65.1)"
-        ],
-        "darkValue": "#F2B544"
+          "oklch(15.0% 0.009 82.8)",
+          "oklch(27.0% 0.011 82.8)",
+          "oklch(39.0% 0.013 82.8)",
+          "oklch(51.0% 0.015 82.8)",
+          "oklch(63.0% 0.015 82.8)",
+          "oklch(75.0% 0.012 82.8)",
+          "oklch(86.0% 0.010 82.8)",
+          "oklch(95.0% 0.009 82.8)"
+        ]
       },
-      "status-completed": {
-        "role": "primary",
-        "displayName": "Completed Violet",
-        "canonical": "#6D3FD6",
-        "oklch": "oklch(51.2% 0.216 290.7)",
+      "danger-day": {
+        "role": "error",
+        "displayName": "Danger (day)",
+        "canonical": "oklch(49.8% 0.153 29.1)",
+        "hex": "#A8352A",
+        "purpose": "Destructive actions and errors. Used in the day gallery.",
         "tonalRamp": [
-          "oklch(15% 0.18 290.7)",
-          "oklch(26% 0.18 290.7)",
-          "oklch(38% 0.18 290.7)",
-          "oklch(50% 0.18 290.7)",
-          "oklch(62% 0.18 290.7)",
-          "oklch(74% 0.18 290.7)",
-          "oklch(85% 0.18 290.7)",
-          "oklch(95% 0.18 290.7)"
-        ],
-        "darkValue": "#B096FF"
+          "oklch(15.0% 0.080 29.1)",
+          "oklch(27.0% 0.102 29.1)",
+          "oklch(39.0% 0.124 29.1)",
+          "oklch(51.0% 0.145 29.1)",
+          "oklch(63.0% 0.138 29.1)",
+          "oklch(75.0% 0.117 29.1)",
+          "oklch(86.0% 0.097 29.1)",
+          "oklch(95.0% 0.080 29.1)"
+        ]
       },
-      "star": {
-        "role": "secondary",
-        "displayName": "Star Gold",
-        "canonical": "#C98A00",
-        "oklch": "oklch(67.9% 0.142 76.5)",
+      "mat": {
+        "role": "neutral",
+        "displayName": "Mat",
+        "canonical": "oklch(92.9% 0.016 86.4)",
+        "hex": "#ECE7DC",
+        "purpose": "Day-gallery placeholder behind missing art. Used in the both galleries.",
         "tonalRamp": [
-          "oklch(15% 0.142 76.5)",
-          "oklch(26% 0.142 76.5)",
-          "oklch(38% 0.142 76.5)",
-          "oklch(50% 0.142 76.5)",
-          "oklch(62% 0.142 76.5)",
-          "oklch(74% 0.142 76.5)",
-          "oklch(85% 0.142 76.5)",
-          "oklch(95% 0.142 76.5)"
-        ],
-        "darkValue": "#F2B544"
+          "oklch(15.0% 0.008 86.4)",
+          "oklch(27.0% 0.010 86.4)",
+          "oklch(39.0% 0.013 86.4)",
+          "oklch(51.0% 0.015 86.4)",
+          "oklch(63.0% 0.014 86.4)",
+          "oklch(75.0% 0.012 86.4)",
+          "oklch(86.0% 0.010 86.4)",
+          "oklch(95.0% 0.008 86.4)"
+        ]
       },
-      "rarity-rare": {
-        "role": "tertiary",
-        "displayName": "Rare Burnt Amber",
-        "canonical": "#B45309",
-        "oklch": "oklch(55.5% 0.146 49.0)",
+      "status-pending-day": {
+        "role": "status",
+        "displayName": "Pending pigment (day)",
+        "canonical": "oklch(47.3% 0.097 260.6)",
+        "hex": "#3B5B92",
+        "purpose": "Muted indigo for games not started. Used in the day gallery.",
         "tonalRamp": [
-          "oklch(15% 0.146 49.0)",
-          "oklch(26% 0.146 49.0)",
-          "oklch(38% 0.146 49.0)",
-          "oklch(50% 0.146 49.0)",
-          "oklch(62% 0.146 49.0)",
-          "oklch(74% 0.146 49.0)",
-          "oklch(85% 0.146 49.0)",
-          "oklch(95% 0.146 49.0)"
-        ],
-        "darkValue": "#F59E0B"
+          "oklch(15.0% 0.051 260.6)",
+          "oklch(27.0% 0.065 260.6)",
+          "oklch(39.0% 0.079 260.6)",
+          "oklch(51.0% 0.093 260.6)",
+          "oklch(63.0% 0.088 260.6)",
+          "oklch(75.0% 0.074 260.6)",
+          "oklch(86.0% 0.062 260.6)",
+          "oklch(95.0% 0.051 260.6)"
+        ]
       },
-      "rarity-uncommon": {
-        "role": "tertiary",
-        "displayName": "Uncommon Blue",
-        "canonical": "#2563EB",
-        "oklch": "oklch(54.6% 0.215 262.9)",
+      "status-playing-day": {
+        "role": "status",
+        "displayName": "Playing pigment (day)",
+        "canonical": "oklch(47.3% 0.088 153.6)",
+        "hex": "#2E6A44",
+        "purpose": "Moss for games in progress. Used in the day gallery.",
         "tonalRamp": [
-          "oklch(15% 0.18 262.9)",
-          "oklch(26% 0.18 262.9)",
-          "oklch(38% 0.18 262.9)",
-          "oklch(50% 0.18 262.9)",
-          "oklch(62% 0.18 262.9)",
-          "oklch(74% 0.18 262.9)",
-          "oklch(85% 0.18 262.9)",
-          "oklch(95% 0.18 262.9)"
-        ],
-        "darkValue": "#7AA2FF"
+          "oklch(15.0% 0.046 153.6)",
+          "oklch(27.0% 0.059 153.6)",
+          "oklch(39.0% 0.071 153.6)",
+          "oklch(51.0% 0.084 153.6)",
+          "oklch(63.0% 0.080 153.6)",
+          "oklch(75.0% 0.067 153.6)",
+          "oklch(86.0% 0.056 153.6)",
+          "oklch(95.0% 0.046 153.6)"
+        ]
       },
-      "rarity-common": {
-        "role": "tertiary",
-        "displayName": "Common Grey",
-        "canonical": "#8A8796",
-        "oklch": "oklch(63.1% 0.022 294.9)",
+      "status-paused-day": {
+        "role": "status",
+        "displayName": "Paused pigment (day)",
+        "canonical": "oklch(50.7% 0.101 73.8)",
+        "hex": "#875B12",
+        "purpose": "Ochre for games on hold. Used in the day gallery.",
         "tonalRamp": [
-          "oklch(15% 0.022 294.9)",
-          "oklch(26% 0.022 294.9)",
-          "oklch(38% 0.022 294.9)",
-          "oklch(50% 0.022 294.9)",
-          "oklch(62% 0.022 294.9)",
-          "oklch(74% 0.022 294.9)",
-          "oklch(85% 0.022 294.9)",
-          "oklch(95% 0.022 294.9)"
-        ],
-        "darkValue": "#8E8BA0"
+          "oklch(15.0% 0.053 73.8)",
+          "oklch(27.0% 0.067 73.8)",
+          "oklch(39.0% 0.082 73.8)",
+          "oklch(51.0% 0.096 73.8)",
+          "oklch(63.0% 0.091 73.8)",
+          "oklch(75.0% 0.077 73.8)",
+          "oklch(86.0% 0.064 73.8)",
+          "oklch(95.0% 0.053 73.8)"
+        ]
+      },
+      "status-completed-day": {
+        "role": "status",
+        "displayName": "Completed pigment (day)",
+        "canonical": "oklch(47.7% 0.129 301.0)",
+        "hex": "#6A4899",
+        "purpose": "Violet for finished games. Used in the day gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.068 301.0)",
+          "oklch(27.0% 0.086 301.0)",
+          "oklch(39.0% 0.105 301.0)",
+          "oklch(51.0% 0.123 301.0)",
+          "oklch(63.0% 0.117 301.0)",
+          "oklch(75.0% 0.098 301.0)",
+          "oklch(86.0% 0.082 301.0)",
+          "oklch(95.0% 0.068 301.0)"
+        ]
+      },
+      "status-pending-night": {
+        "role": "status",
+        "displayName": "Pending pigment (night)",
+        "canonical": "oklch(72.6% 0.063 259.2)",
+        "hex": "#8FA8CF",
+        "purpose": "Muted indigo for games not started. Used in the night gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.033 259.2)",
+          "oklch(27.0% 0.042 259.2)",
+          "oklch(39.0% 0.051 259.2)",
+          "oklch(51.0% 0.060 259.2)",
+          "oklch(63.0% 0.057 259.2)",
+          "oklch(75.0% 0.048 259.2)",
+          "oklch(86.0% 0.040 259.2)",
+          "oklch(95.0% 0.033 259.2)"
+        ]
+      },
+      "status-playing-night": {
+        "role": "status",
+        "displayName": "Playing pigment (night)",
+        "canonical": "oklch(74.8% 0.075 148.3)",
+        "hex": "#8DBB93",
+        "purpose": "Moss for games in progress. Used in the night gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.040 148.3)",
+          "oklch(27.0% 0.050 148.3)",
+          "oklch(39.0% 0.061 148.3)",
+          "oklch(51.0% 0.072 148.3)",
+          "oklch(63.0% 0.068 148.3)",
+          "oklch(75.0% 0.057 148.3)",
+          "oklch(86.0% 0.048 148.3)",
+          "oklch(95.0% 0.040 148.3)"
+        ]
+      },
+      "status-paused-night": {
+        "role": "status",
+        "displayName": "Paused pigment (night)",
+        "canonical": "oklch(77.4% 0.107 80.4)",
+        "hex": "#D9AE62",
+        "purpose": "Ochre for games on hold. Used in the night gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.056 80.4)",
+          "oklch(27.0% 0.072 80.4)",
+          "oklch(39.0% 0.087 80.4)",
+          "oklch(51.0% 0.102 80.4)",
+          "oklch(63.0% 0.097 80.4)",
+          "oklch(75.0% 0.082 80.4)",
+          "oklch(86.0% 0.068 80.4)",
+          "oklch(95.0% 0.056 80.4)"
+        ]
+      },
+      "status-completed-night": {
+        "role": "status",
+        "displayName": "Completed pigment (night)",
+        "canonical": "oklch(77.3% 0.083 305.7)",
+        "hex": "#C2A8E0",
+        "purpose": "Violet for finished games. Used in the night gallery.",
+        "tonalRamp": [
+          "oklch(15.0% 0.044 305.7)",
+          "oklch(27.0% 0.056 305.7)",
+          "oklch(39.0% 0.067 305.7)",
+          "oklch(51.0% 0.079 305.7)",
+          "oklch(63.0% 0.075 305.7)",
+          "oklch(75.0% 0.063 305.7)",
+          "oklch(86.0% 0.053 305.7)",
+          "oklch(95.0% 0.044 305.7)"
+        ]
       },
       "metacritic-high": {
-        "role": "secondary",
-        "displayName": "Metacritic Green",
-        "canonical": "#157347",
-        "oklch": "oklch(49.2% 0.109 157.0)",
+        "role": "data",
+        "displayName": "Metacritic high",
+        "canonical": "oklch(47.7% 0.088 153.6)",
+        "hex": "#2F6B45",
+        "purpose": "Scores 75 and above. Used in the both galleries.",
         "tonalRamp": [
-          "oklch(15% 0.109 157.0)",
-          "oklch(26% 0.109 157.0)",
-          "oklch(38% 0.109 157.0)",
-          "oklch(50% 0.109 157.0)",
-          "oklch(62% 0.109 157.0)",
-          "oklch(74% 0.109 157.0)",
-          "oklch(85% 0.109 157.0)",
-          "oklch(95% 0.109 157.0)"
+          "oklch(15.0% 0.046 153.6)",
+          "oklch(27.0% 0.059 153.6)",
+          "oklch(39.0% 0.071 153.6)",
+          "oklch(51.0% 0.084 153.6)",
+          "oklch(63.0% 0.080 153.6)",
+          "oklch(75.0% 0.067 153.6)",
+          "oklch(86.0% 0.056 153.6)",
+          "oklch(95.0% 0.046 153.6)"
         ]
       },
       "metacritic-mid": {
-        "role": "secondary",
-        "displayName": "Metacritic Amber",
-        "canonical": "#8C5A00",
-        "oklch": "oklch(51.0% 0.109 72.1)",
+        "role": "data",
+        "displayName": "Metacritic mid",
+        "canonical": "oklch(51.5% 0.102 73.8)",
+        "hex": "#8A5D12",
+        "purpose": "Scores 50 to 74. Used in the both galleries.",
         "tonalRamp": [
-          "oklch(15% 0.109 72.1)",
-          "oklch(26% 0.109 72.1)",
-          "oklch(38% 0.109 72.1)",
-          "oklch(50% 0.109 72.1)",
-          "oklch(62% 0.109 72.1)",
-          "oklch(74% 0.109 72.1)",
-          "oklch(85% 0.109 72.1)",
-          "oklch(95% 0.109 72.1)"
+          "oklch(15.0% 0.054 73.8)",
+          "oklch(27.0% 0.069 73.8)",
+          "oklch(39.0% 0.083 73.8)",
+          "oklch(51.0% 0.098 73.8)",
+          "oklch(63.0% 0.093 73.8)",
+          "oklch(75.0% 0.078 73.8)",
+          "oklch(86.0% 0.065 73.8)",
+          "oklch(95.0% 0.054 73.8)"
         ]
       },
       "metacritic-low": {
-        "role": "secondary",
-        "displayName": "Metacritic Red",
-        "canonical": "#B3261E",
-        "oklch": "oklch(50.1% 0.178 28.7)",
+        "role": "data",
+        "displayName": "Metacritic low",
+        "canonical": "oklch(49.6% 0.141 29.5)",
+        "hex": "#A33A2E",
+        "purpose": "Scores below 50. Used in the both galleries.",
         "tonalRamp": [
-          "oklch(15% 0.178 28.7)",
-          "oklch(26% 0.178 28.7)",
-          "oklch(38% 0.178 28.7)",
-          "oklch(50% 0.178 28.7)",
-          "oklch(62% 0.178 28.7)",
-          "oklch(74% 0.178 28.7)",
-          "oklch(85% 0.178 28.7)",
-          "oklch(95% 0.178 28.7)"
-        ]
-      },
-      "danger": {
-        "role": "neutral",
-        "displayName": "Danger",
-        "canonical": "#B3261E",
-        "tonalRamp": [
-          "oklch(15% 0.178 28.7)",
-          "oklch(26% 0.178 28.7)",
-          "oklch(38% 0.178 28.7)",
-          "oklch(50% 0.178 28.7)",
-          "oklch(62% 0.178 28.7)",
-          "oklch(74% 0.178 28.7)",
-          "oklch(85% 0.178 28.7)",
-          "oklch(95% 0.178 28.7)"
-        ],
-        "darkValue": "#F07A72"
-      },
-      "on-frame": {
-        "role": "primary",
-        "displayName": "On Frame",
-        "canonical": "#FFFFFF",
-        "darkValue": "#0E0F15",
-        "tonalRamp": [
-          "oklch(15% 0.0 89.9)",
-          "oklch(26% 0.0 89.9)",
-          "oklch(38% 0.0 89.9)",
-          "oklch(50% 0.0 89.9)",
-          "oklch(62% 0.0 89.9)",
-          "oklch(74% 0.0 89.9)",
-          "oklch(85% 0.0 89.9)",
-          "oklch(95% 0.0 89.9)"
-        ]
-      },
-      "on-frame-neutral": {
-        "role": "primary",
-        "displayName": "On Neutral Frame",
-        "canonical": "#FFFFFF",
-        "darkValue": "#F1F0F6",
-        "tonalRamp": [
-          "oklch(15% 0.0 89.9)",
-          "oklch(26% 0.0 89.9)",
-          "oklch(38% 0.0 89.9)",
-          "oklch(50% 0.0 89.9)",
-          "oklch(62% 0.0 89.9)",
-          "oklch(74% 0.0 89.9)",
-          "oklch(85% 0.0 89.9)",
-          "oklch(95% 0.0 89.9)"
+          "oklch(15.0% 0.075 29.5)",
+          "oklch(27.0% 0.095 29.5)",
+          "oklch(39.0% 0.115 29.5)",
+          "oklch(51.0% 0.135 29.5)",
+          "oklch(63.0% 0.128 29.5)",
+          "oklch(75.0% 0.108 29.5)",
+          "oklch(86.0% 0.090 29.5)",
+          "oklch(95.0% 0.075 29.5)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Card Name",
-        "purpose": "Card name in the name band."
+        "displayName": "Display",
+        "purpose": "One per page: Catalog, Trends, the game title, the gallery owner."
       },
       "headline": {
-        "displayName": "Section Heading",
-        "purpose": "Full-width section headings (shared .cw-h2); 1.6rem on Home checklists."
+        "displayName": "Headline",
+        "purpose": "Section and room titles, optionally followed by a small superscript count."
       },
       "title": {
-        "displayName": "Panel Heading",
-        "purpose": "Panel headings: Your copy, About, Details, the catalog Filters rail, the profile Favorites panel."
-      },
-      "stat-value": {
-        "displayName": "Stat Value",
-        "purpose": "Stat cells; same face for scores, ratings, set numbers, ranks, totals, dates and page numbers. Big figures go larger: plate values 2.4rem/800, champion value 3.6rem/800, standings ranks 2.1rem/800, terms numerals 1.8rem/800."
+        "displayName": "Title",
+        "purpose": "Piece names under a cover, toast titles, dialog titles."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Default text."
-      },
-      "prose": {
-        "displayName": "Prose",
-        "purpose": "About description and review bodies, max 68ch."
+        "purpose": "Prose and descriptions."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Definition terms, rating label, form labels, filter legends and table headers; sentence case."
+        "purpose": "Buttons, metadata, table cells."
       },
-      "label-sm": {
-        "displayName": "Small Label",
-        "purpose": "Stat-cell terms, row metadata and field hints."
-      },
-      "button": {
-        "displayName": "Button",
-        "purpose": "Button text."
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Menu captions such as \"Status\" and the \"On view\" eyebrow. Use sparingly."
       }
     },
     "shadows": [
       {
-        "name": "card-lift",
-        "value": "0 1px 2px rgba(22, 20, 29, 0.06), 0 10px 28px rgba(22, 20, 29, 0.10)",
-        "purpose": "Token --gd-raise (light). Main card, mini cards, guest trailer card, trophy plates (not empty ones), the Trends champion card, the member card, and the Home album spread as one object (removed when the spread stacks at 1024px)."
+        "name": "raise-night",
+        "value": "0 24px 48px -12px rgba(0,0,0,0.7), 0 6px 12px rgba(0,0,0,0.4)",
+        "purpose": "Menus, toasts, dialogs and the detail bar in the night gallery."
       },
       {
-        "name": "card-lift-dark",
-        "value": "0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45)",
-        "purpose": "Token --gd-raise in dark theme."
+        "name": "raise-day",
+        "value": "0 18px 40px -14px rgba(40,30,20,0.28), 0 4px 10px rgba(40,30,20,0.08)",
+        "purpose": "Menus, toasts, dialogs and the detail bar in the day gallery."
       },
       {
-        "name": "art-inset-rule",
-        "value": "inset 0 0 0 1px var(--gd-rule)",
-        "purpose": "Edge of the main card's and the champion card's art box; also rings the active terms contents item."
+        "name": "hang",
+        "value": "0 32px 64px -20px rgba(0,0,0,0.7), 0 8px 16px rgba(0,0,0,0.3)",
+        "purpose": "Framed art on the detail stage and the Home wall."
       },
       {
-        "name": "seal-on-art",
-        "value": "0 1px 3px rgba(0, 0, 0, 0.3)",
-        "purpose": "Small Metacritic seal placed over mini card art at 480px and below."
-      },
-      {
-        "name": "overlay-lift",
-        "value": "var(--gd-raise)",
-        "purpose": "Overlay-elevation exception to The Only Cards Float Rule: user menu, status menu, toasts, delete-account modal, the confirm / external-link modal and the profile account drawer."
-      },
-      {
-        "name": "modal-scrim",
-        "value": "background: rgba(14, 15, 21, 0.55); no backdrop blur",
-        "purpose": "Plain scrim behind every modal and the profile account drawer."
+        "name": "floating-frame",
+        "value": "inset 0 0 0 var(--gap) var(--gd-fillet-gap), inset 0 0 0 calc(var(--gap) + 1px) var(--gd-fillet-inner)",
+        "purpose": "Gap and inner fillet of the floating frame; --gap runs 3 to 6px and opens from 0 on scroll."
       }
     ],
     "motion": [
       {
-        "name": "ease-out",
-        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
-        "purpose": "Default curve: frame recolor (320ms), menu enter (160ms), button press (160ms), review enter (200ms), mini-card lift (200ms)."
+        "name": "frame-open",
+        "value": "power2.out 0.5s",
+        "purpose": "The floating-frame gap opening from 0 to its final width (GSAP, scrubbed)."
       },
       {
-        "name": "ease-in-out",
-        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
-        "purpose": "Holo sweep (900ms), the one signature motion."
+        "name": "frame-fade",
+        "value": "power1.out 0.3s",
+        "purpose": "The outer fillet fading in as the art settles."
       },
       {
-        "name": "ease-drawer",
-        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
-        "purpose": "Account drawer slide on the profile (260ms)."
-      },
-      {
-        "name": "frame-recolor",
-        "value": "320ms var(--ease-out)",
-        "purpose": "Frame, stamps, Your copy panel, Home album page and mini card frames recolor on status or tab change."
-      },
-      {
-        "name": "holo-sweep",
-        "value": "900ms var(--ease-in-out); translateX(-110%) to translateX(110%); fades over the last 20%",
-        "purpose": "Runs once per player-made status change; display:none under prefers-reduced-motion."
-      },
-      {
-        "name": "hover-color",
-        "value": "150ms ease",
-        "purpose": "Hover color and border changes, fine pointers only."
+        "name": "hang",
+        "value": "scrubbed to scroll (GSAP ScrollTrigger)",
+        "purpose": "Full-bleed art scaling down into its frame on game detail and the Home wall."
       },
       {
         "name": "press",
-        "value": "scale(0.97) 160ms var(--ease-out)",
-        "purpose": "Button press; rating stars press to scale(0.9)."
+        "value": "scale(0.98) 120ms ease-out",
+        "purpose": "Button press feedback."
       },
       {
-        "name": "tab-recolor",
-        "value": "200ms var(--ease-out)",
-        "purpose": "Home status tab fill, border and text changes."
-      },
-      {
-        "name": "menu-enter",
-        "value": "opacity + scale(0.96) 160ms var(--ease-out); leave opacity 100ms",
-        "purpose": "User menu (top-right origin) and status menu (top-left on the detail, top-right from the catalog checklist, bottom-right from a mini card)."
-      },
-      {
-        "name": "toast",
-        "value": "enter 220ms, leave 160ms var(--ease-out); translateX(16px), translateY(16px) at 640px and below; reflow 220ms",
-        "purpose": "Toasts enter and leave through the same edge."
-      },
-      {
-        "name": "modal",
-        "value": "enter 220ms (panel translateY(8px) scale(0.97)), leave 150ms (scale(0.97)) var(--ease-out)",
-        "purpose": "Delete-account modal and the shared .ext-modal."
-      },
-      {
-        "name": "account-drawer",
-        "value": "drawer translateX(100%) 260ms var(--ease-drawer); scrim opacity 220ms var(--ease-out); leaves the same way",
-        "purpose": "Profile account settings drawer enters and leaves through its right edge."
-      },
-      {
-        "name": "board-swap",
-        "value": "enter opacity + translateY(6px) 220ms var(--ease-out); leave opacity 120ms",
-        "purpose": "Trends board change; translate removed under reduced motion."
-      },
-      {
-        "name": "data-bar-grow",
-        "value": "scaleX(0) to 1, 420ms var(--ease-out), left origin, once",
-        "purpose": "Trends data bars; static under reduced motion."
-      },
-      {
-        "name": "card-hover-lift",
-        "value": "translateY(-3px) 200ms var(--ease-out), fine pointers only",
-        "purpose": "Mini cards and the Trends champion card."
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Every scroll animation renders in its final hung state; video pauses and can be resumed."
       }
     ],
     "breakpoints": [
       {
-        "name": "profile-shelf-stack",
-        "value": "1100px"
+        "name": "xs",
+        "value": "380px"
       },
       {
-        "name": "compact-desktop",
-        "value": "1024px"
+        "name": "sm",
+        "value": "480px"
       },
       {
-        "name": "terms-single-column",
-        "value": "960px"
-      },
-      {
-        "name": "shell-search-narrow",
-        "value": "900px"
-      },
-      {
-        "name": "single-column",
-        "value": "860px"
-      },
-      {
-        "name": "shell-header-tight",
-        "value": "768px"
-      },
-      {
-        "name": "not-found-stack",
-        "value": "760px"
-      },
-      {
-        "name": "two-column-grids",
+        "name": "toasts-top",
         "value": "640px"
       },
       {
-        "name": "mobile",
-        "value": "480px"
+        "name": "mobile-header",
+        "value": "760px"
+      },
+      {
+        "name": "md",
+        "value": "860px"
+      },
+      {
+        "name": "lg",
+        "value": "960px"
+      },
+      {
+        "name": "xl",
+        "value": "1100px"
+      },
+      {
+        "name": "shell",
+        "value": "1320px"
       }
     ],
-    "openDecisions": [],
     "brand": {
-      "logo": {
-        "name": "Card G",
-        "description": "Single-ink letter-symbol: the card frame draws the G (opening top right, crossbar stepping toward the face) plus a GAME RANK wordmark in Barlow Condensed 800 outlined, tracking 0.02em. Inline SVG in App.vue, currentColor = ink (#16141D light, #F1F0F6 dark); never a status hue.",
-        "files": "frontend/src/assets/brand/*.svg; favicon set in frontend/public/ (favicon.svg/.ico, apple-touch, 192/512/maskable, site.webmanifest)",
-        "sizes": "header lockup 40px (38px at <=480px); wordmark hidden at <=599px and 641-840px; minimum lockup 24px, symbol 16px (small cut); clear space 36/256 of height"
-      }
+      "name": "Pasillo con raíl (corridor with rail)",
+      "idea": "The room seen from its entrance: three frames receding under the rail the works hang from; only the first frame holds a work, in brass.",
+      "files": "frontend/src/assets/brand/ (symbol day/night/black/white/brass, small cut, horizontal and stacked lockups day/night, app icon); components/Brand/BrandMark.vue inline in the shell; favicon, web icons and og-image.png in frontend/public/.",
+      "minimumSizes": {
+        "lockup": "22px high",
+        "symbol": "24px",
+        "smallCut": "16px"
+      },
+      "clearSpace": "The width of the first frame on every side."
     }
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Solid Button",
       "kind": "button",
-      "refersTo": "button-primary",
-      "description": "Single main action in a group (Add to favorites, Publish review).",
-      "html": "<button class=\"ds-btn ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z\"/></svg>Add to favorites</button>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-on-frame:#FFFFFF;--gd-star:#C98A00;--gd-rare:#B45309;--gd-uncommon:#2563EB;--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:10px;border:1px solid transparent;font:600 0.95rem/1 Barlow,system-ui,sans-serif;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,transform 160ms var(--ease-out)} .ds-btn:active{transform:scale(0.97)} .ds-btn:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-btn-primary{background:var(--gd-ink);color:var(--gd-face)} .ds-btn-primary:hover{background:var(--gd-ink-2)}"
+      "refersTo": "button-solid",
+      "description": "Primary action: ink fill, wall text.",
+      "html": "<button class=\"ds-btn ds-btn-solid\">View the game</button>",
+      "css": ":host{--gd-wall:#15120F;--gd-face:#1C1814;--gd-ink:#EDE7DD;--gd-ink-2:#AEA597;--gd-ink-3:#968D80;--gd-rule:#2F2923;--gd-rule-strong:#776C5D;--gd-brass:#C9A466;--gd-fillet:rgba(201,164,102,0.62);--gd-fillet-gap:#0D0B09;--gd-fillet-inner:rgba(201,164,102,0.22);--gd-danger:#E8907F;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;color:var(--gd-ink)} .ds-btn{height:44px;padding:0 20px;border-radius:2px;font:600 0.875rem/1 inherit;font-family:inherit;cursor:pointer;transition:transform 120ms ease-out,background 160ms} .ds-btn-solid{background:var(--gd-ink);color:var(--gd-wall);border:1px solid var(--gd-ink)} .ds-btn-solid:hover{background:#fff} .ds-btn:focus-visible{outline:2px solid var(--gd-brass);outline-offset:3px;} .ds-btn:active{transform:scale(0.98)}"
     },
     {
-      "name": "Ghost Button",
+      "name": "Line Button",
       "kind": "button",
-      "refersTo": "button-ghost",
-      "description": "Every secondary action (Back, Rate & review, Read more, Load more, Cancel).",
-      "html": "<button class=\"ds-btn ds-btn-ghost\">Rate &amp; review</button>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-on-frame:#FFFFFF;--gd-star:#C98A00;--gd-rare:#B45309;--gd-uncommon:#2563EB;--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:10px;border:1px solid transparent;font:600 0.95rem/1 Barlow,system-ui,sans-serif;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,transform 160ms var(--ease-out)} .ds-btn:active{transform:scale(0.97)} .ds-btn:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-btn-ghost{background:var(--gd-face);border-color:var(--gd-rule-strong);color:var(--gd-ink)} .ds-btn-ghost:hover{background:var(--gd-ground);border-color:var(--gd-ink-3)}"
+      "refersTo": "button-line",
+      "description": "Secondary action: 1px strong rule, ink text.",
+      "html": "<button class=\"ds-btn ds-btn-line\">Open your gallery</button>",
+      "css": ":host{--gd-wall:#15120F;--gd-face:#1C1814;--gd-ink:#EDE7DD;--gd-ink-2:#AEA597;--gd-ink-3:#968D80;--gd-rule:#2F2923;--gd-rule-strong:#776C5D;--gd-brass:#C9A466;--gd-fillet:rgba(201,164,102,0.62);--gd-fillet-gap:#0D0B09;--gd-fillet-inner:rgba(201,164,102,0.22);--gd-danger:#E8907F;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;color:var(--gd-ink)} .ds-btn{height:44px;padding:0 20px;border-radius:2px;font-weight:600;font-size:0.875rem;font-family:inherit;cursor:pointer;transition:transform 120ms ease-out,border-color 160ms} .ds-btn-line{background:transparent;color:var(--gd-ink);border:1px solid var(--gd-rule-strong)} .ds-btn-line:hover{border-color:var(--gd-ink)} .ds-btn:focus-visible{outline:2px solid var(--gd-brass);outline-offset:3px;} .ds-btn:active{transform:scale(0.98)}"
     },
     {
-      "name": "Status Button",
-      "kind": "button",
-      "refersTo": "button-ghost",
-      "description": "Ghost button outlined and inked in the current status hue; opens the status menu.",
-      "html": "<button class=\"ds-btn ds-status\">Playing <svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-on-frame:#FFFFFF;--gd-star:#C98A00;--gd-rare:#B45309;--gd-uncommon:#2563EB;--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:10px;border:1px solid transparent;font:600 0.95rem/1 Barlow,system-ui,sans-serif;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,transform 160ms var(--ease-out)} .ds-btn:active{transform:scale(0.97)} .ds-btn:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-status{background:var(--gd-face);border-color:var(--gd-playing);color:var(--gd-playing)} .ds-status:hover{background:var(--gd-ground)}"
-    },
-    {
-      "name": "Review Textarea",
+      "name": "Underline Input",
       "kind": "input",
-      "refersTo": "textarea",
-      "description": "Review text field, max 255 characters.",
-      "html": "<textarea class=\"ds-textarea\" rows=\"4\" placeholder=\"What did you think of this game?…\"></textarea>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-on-frame:#FFFFFF;--gd-star:#C98A00;--gd-rare:#B45309;--gd-uncommon:#2563EB;--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-textarea{width:100%;min-height:110px;padding:12px;border:1px solid var(--gd-rule-strong);border-radius:10px;background:var(--gd-face);color:var(--gd-ink);font:400 0.95rem/1.5 Barlow,system-ui,sans-serif;resize:vertical;transition:border-color 150ms ease} .ds-textarea::placeholder{color:var(--gd-ink-3)} .ds-textarea:focus{border-color:var(--gd-ink);outline:none} .ds-textarea:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px}"
+      "refersTo": "input-underline",
+      "description": "Underline-only field, 44px, 1rem text; brass underline on focus.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-sr\">Search</span><input class=\"ds-input\" placeholder=\"Search the catalog\"></label>",
+      "css": ":host{--gd-wall:#15120F;--gd-face:#1C1814;--gd-ink:#EDE7DD;--gd-ink-2:#AEA597;--gd-ink-3:#968D80;--gd-rule:#2F2923;--gd-rule-strong:#776C5D;--gd-brass:#C9A466;--gd-fillet:rgba(201,164,102,0.62);--gd-fillet-gap:#0D0B09;--gd-fillet-inner:rgba(201,164,102,0.22);--gd-danger:#E8907F;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;color:var(--gd-ink)} .ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)} .ds-input{width:280px;height:44px;background:transparent;border:0;border-bottom:1px solid var(--gd-rule-strong);color:var(--gd-ink);font:1rem inherit;font-family:inherit;padding:0 2px} .ds-input::placeholder{color:var(--gd-ink-3)} .ds-input:hover{border-bottom-color:var(--gd-ink-2)} .ds-input:focus-visible{outline:none;border-bottom-color:var(--gd-brass)}"
     },
     {
-      "name": "Fact Chip",
-      "kind": "chip",
-      "refersTo": "chip",
-      "description": "Hairline pill for platform names.",
-      "html": "<ul class=\"ds-chips\"><li>PC</li><li>PlayStation 5</li><li>Xbox Series S/X</li></ul>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-on-frame:#FFFFFF;--gd-star:#C98A00;--gd-rare:#B45309;--gd-uncommon:#2563EB;--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none} .ds-chips li{padding:4px 10px;border:1px solid var(--gd-rule);border-radius:999px;font:500 0.875rem Barlow,sans-serif}"
-    },
-    {
-      "name": "Metacritic Seal",
-      "kind": "chip",
-      "refersTo": "metacritic-high",
-      "description": "Card-size score seal on the main card; green 80+, amber 50-79, red under 50 (shared thresholds).",
-      "html": "<span class=\"ds-mc ds-mc-high\"><span class=\"ds-mc-l\">MC</span><span class=\"ds-mc-v\">92</span></span> <span class=\"ds-mc ds-mc-mid\"><span class=\"ds-mc-l\">MC</span><span class=\"ds-mc-v\">68</span></span> <span class=\"ds-mc ds-mc-low\"><span class=\"ds-mc-l\">MC</span><span class=\"ds-mc-v\">41</span></span>",
-      "css": ".ds-mc{display:inline-flex;flex-direction:column;align-items:center;min-width:54px;padding:4px 8px 6px;border-radius:8px;color:#fff;font-variant-numeric:tabular-nums} .ds-mc-l{font:700 0.7rem/1.2 Barlow,sans-serif;opacity:.9} .ds-mc-v{font:800 1.6rem/1 'Barlow Condensed',Barlow,sans-serif} .ds-mc-high{background:#157347} .ds-mc-mid{background:#8C5A00} .ds-mc-low{background:#B3261E}"
-    },
-    {
-      "name": "Collectible Card",
-      "kind": "card",
-      "refersTo": "card-frame",
-      "description": "Signature component: status-colored frame around a white face with name band, 4:3 art, stat cells and set footer.",
-      "html": "<article class=\"ds-card\"><div class=\"ds-face\"><header class=\"ds-band\"><h1 class=\"ds-name\">Hollow Knight</h1><span class=\"ds-mc\">87</span></header><div class=\"ds-art\"></div><p class=\"ds-type\">Action, Platformer</p><dl class=\"ds-stats\"><div><dt>Community</dt><dd>4.6</dd></div><div><dt>Release</dt><dd>Feb 24, 2017</dd></div><div><dt>Platforms</dt><dd>6</dd></div></dl><footer class=\"ds-set\"><span class=\"ds-no\">No. 9767</span><span>Data by RAWG</span><span class=\"ds-stamp\">Playing</span></footer></div></article>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-on-frame:#FFFFFF;--gd-star:#C98A00;--gd-rare:#B45309;--gd-uncommon:#2563EB;--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-card{--frame:var(--gd-playing);width:340px;background:var(--frame);border-radius:22px;padding:10px;box-shadow:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);transition:background-color 320ms var(--ease-out)} .ds-face{display:flex;flex-direction:column;gap:12px;padding:14px;background:var(--gd-face);border-radius:14px} .ds-band{display:flex;justify-content:space-between;gap:12px} .ds-name{margin:0;font:800 2rem/1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:-0.01em} .ds-mc{min-width:44px;padding:4px 8px;border-radius:8px;background:#157347;color:#fff;font:800 1.6rem/1 'Barlow Condensed',sans-serif;text-align:center} .ds-art{aspect-ratio:4/3;border-radius:10px;background:var(--gd-ground);box-shadow:inset 0 0 0 1px var(--gd-rule)} .ds-type{margin:0;font:600 .9rem Barlow,sans-serif;color:var(--gd-ink-2)} .ds-stats{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:6px;margin:0} .ds-stats div{padding:8px 10px;border:1px solid var(--gd-rule);border-radius:8px} .ds-stats dt{font:600 .75rem Barlow,sans-serif;color:var(--gd-ink-3)} .ds-stats dd{margin:0;font:700 1.2rem/1.15 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap} .ds-set{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding-top:10px;border-top:1px solid var(--gd-rule);font-size:.8rem;color:var(--gd-ink-3)} .ds-no{font:700 .95rem 'Barlow Condensed',sans-serif;color:var(--gd-ink-2)} .ds-stamp{margin-left:auto;padding:3px 10px;border-radius:999px;background:var(--frame);color:var(--gd-on-frame);font-weight:700}"
-    },
-    {
-      "name": "Your Copy Panel",
-      "kind": "card",
-      "refersTo": "panel",
-      "description": "Ownership panel: 2px border in the frame hue over a 7% tint of it.",
-      "html": "<section class=\"ds-copy\"><h2 class=\"ds-h2\">Your copy</h2><p class=\"ds-hint\">Status becomes available once the game is released.</p></section>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-on-frame:#FFFFFF;--gd-star:#C98A00;--gd-rare:#B45309;--gd-uncommon:#2563EB;--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-copy{--frame:var(--gd-playing);padding:20px 22px;border:2px solid var(--frame);border-radius:14px;background:color-mix(in srgb,var(--frame) 7%,var(--gd-face));transition:border-color 320ms var(--ease-out),background-color 320ms var(--ease-out)} .ds-h2{margin:0 0 14px;font:700 1.45rem/1.1 'Barlow Condensed',Barlow,sans-serif} .ds-hint{margin:0;font-size:.875rem;color:var(--gd-ink-3)}"
-    },
-    {
-      "name": "Rare Achievement Tile",
-      "kind": "custom",
-      "refersTo": "achievement-tile",
-      "description": "Rarity as card frame: rare gets a 3px holo gradient border over a 6% tint.",
-      "html": "<div class=\"ds-ach\"><span class=\"ds-ach-img\"></span><span class=\"ds-ach-name\">Steel Soul</span><span class=\"ds-ach-pct\">2.1% of players</span></div>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-on-frame:#FFFFFF;--gd-star:#C98A00;--gd-rare:#B45309;--gd-uncommon:#2563EB;--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-ach{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:12px;align-items:center;width:260px;padding:10px;border-radius:12px;border:3px solid transparent;background:linear-gradient(color-mix(in srgb,var(--gd-rare) 6%,var(--gd-face)),color-mix(in srgb,var(--gd-rare) 6%,var(--gd-face))) padding-box,linear-gradient(120deg,var(--gd-rare) 0%,hsl(45,95%,62%) 30%,hsl(290,70%,70%) 50%,hsl(185,75%,55%) 70%,var(--gd-rare) 100%) border-box} .ds-ach-img{grid-row:span 2;width:48px;height:48px;border-radius:8px;background:var(--gd-ground)} .ds-ach-name{font:600 .9rem/1.25 Barlow,sans-serif} .ds-ach-pct{font-size:.8rem;color:var(--gd-ink-3);font-variant-numeric:tabular-nums}"
-    },
-    {
-      "name": "Mini Card",
-      "kind": "card",
-      "refersTo": "mini-card-frame",
-      "description": "Shared small card (detail series, Home, catalog grid, profile collection). Two-line set block: 'No. {id}' and year, then a reserved stamp line; with the player's status the frame takes its hue and line two holds the stamp. Corner actions: status bookmark in the frame hue and favorite heart. Stamp is icon-only at 480px and below. Lifts 3px on hover.",
-      "html": "<div style=\"display:flex;gap:16px\"><div class=\"ds-mini\"><a class=\"ds-mini-face\" href=\"#\"><span class=\"ds-mini-band\"><span class=\"ds-mini-name\">Hollow Knight: Silksong</span><span class=\"ds-mc-sm\">91</span></span><span class=\"ds-mini-art\"></span><span class=\"ds-mini-set\"><span class=\"ds-mini-line\"><span class=\"ds-mini-no\">No. 58175</span><span>2025</span></span><span class=\"ds-mini-line ds-mini-slot\"></span></span></a><button class=\"ds-mini-act\" aria-pressed=\"false\" aria-label=\"Add to favorites\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M12 21s-7.5-4.6-9.6-9.2C1 8.7 3 5 6.6 5c2 0 3.4 1.1 4.4 2.6C12 6.1 13.4 5 15.4 5 19 5 21 8.7 19.6 11.8 17.5 16.4 12 21 12 21z\"/></svg></button></div><div class=\"ds-mini ds-mini--owned\"><a class=\"ds-mini-face\" href=\"#\"><span class=\"ds-mini-band\"><span class=\"ds-mini-name\">Hades II</span><span class=\"ds-mc-sm\">95</span></span><span class=\"ds-mini-art\"></span><span class=\"ds-mini-set\"><span class=\"ds-mini-line\"><span class=\"ds-mini-no\">No. 963218</span><span>2025</span></span><span class=\"ds-mini-line ds-mini-slot\"><span class=\"ds-mini-stamp\">Playing</span></span></span></a><button class=\"ds-mini-act ds-mini-status\" aria-label=\"Change status\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-6-4-6 4z\"/></svg></button><button class=\"ds-mini-act\" aria-pressed=\"true\" aria-label=\"Remove from favorites\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 21s-7.5-4.6-9.6-9.2C1 8.7 3 5 6.6 5c2 0 3.4 1.1 4.4 2.6C12 6.1 13.4 5 15.4 5 19 5 21 8.7 19.6 11.8 17.5 16.4 12 21 12 21z\"/></svg></button></div></div>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-on-frame-neutral:#FFFFFF;--gd-star:#C98A00;--gd-mc-green:#157347;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-mc-sm{flex-shrink:0;min-width:30px;padding:2px 6px;border-radius:6px;background:var(--gd-mc-green);color:#fff;font:800 .95rem/1.3 'Barlow Condensed',sans-serif;text-align:center;font-variant-numeric:tabular-nums} .ds-mini{--frame:var(--gd-frame-neutral);position:relative;width:200px;padding:6px;border-radius:16px;background:var(--frame);box-shadow:var(--gd-raise);transition:transform 200ms var(--ease-out),background-color 320ms var(--ease-out)} .ds-mini--owned{--frame:var(--gd-playing)} .ds-mini:hover{transform:translateY(-3px)} .ds-mini-face{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:11px;background:var(--gd-face);color:var(--gd-ink);text-decoration:none} .ds-mini-face:focus-visible,.ds-mini-act:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-mini-band{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;height:2.35rem} .ds-mini-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 1.1rem/1.05 'Barlow Condensed',sans-serif} .ds-mini-art{aspect-ratio:4/3;border-radius:7px;background:var(--gd-ground)} .ds-mini-set{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--gd-ink-3);font-variant-numeric:tabular-nums} .ds-mini-line{display:flex;justify-content:space-between;align-items:center;gap:8px} .ds-mini-slot{min-height:24px;padding-right:68px} .ds-mini-no{font:700 .9rem 'Barlow Condensed',sans-serif;color:var(--gd-ink-2)} .ds-mini-stamp{padding:2px 8px;border-radius:999px;background:var(--frame);color:var(--gd-on-frame);font-size:.72rem;font-weight:700} .ds-mini-act{position:absolute;right:12px;bottom:10px;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--gd-ink-3);cursor:pointer;transition:background-color 150ms ease,color 150ms ease,transform 160ms var(--ease-out)} .ds-mini-act[aria-pressed=true]{color:var(--gd-ink)} .ds-mini-status{right:44px;color:var(--frame)} .ds-mini-act:hover{background:var(--gd-ground);color:var(--gd-ink)} .ds-mini-act:active{transform:scale(.92)}"
-    },
-    {
-      "name": "Album Page with Status Tabs",
+      "name": "Site Navigation",
       "kind": "nav",
-      "refersTo": "album-page",
-      "description": "Home album page: a tinted ownership surface in the active tab's hue (7% tint, 2px frame) with a WAI-ARIA status tablist.",
-      "html": "<section class=\"ds-album\"><h2 class=\"ds-h2\">Your album</h2><div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Collection status\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\" style=\"--hue:var(--gd-pending)\">Pending <span class=\"ds-count\">4</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\" style=\"--hue:var(--gd-playing)\">Playing <span class=\"ds-count\">2</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\" style=\"--hue:var(--gd-completed)\">Completed <span class=\"ds-count\">11</span></button></div><div class=\"ds-sleeve\"></div></section>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-on-frame:#FFFFFF;--gd-star:#C98A00;--gd-rare:#B45309;--gd-uncommon:#2563EB;--gd-completed:#6D3FD6;--gd-mc-green:#157347;--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-album{--frame:var(--gd-playing);padding:22px;border:2px solid var(--frame);border-radius:18px;background:color-mix(in srgb,var(--frame) 7%,var(--gd-face));transition:border-color 320ms var(--ease-out),background-color 320ms var(--ease-out)} .ds-h2{margin:0;font:800 2rem/1.05 'Barlow Condensed',Barlow,sans-serif;letter-spacing:-.01em} .ds-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px} .ds-tab{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 8px 0 14px;border:1px solid var(--gd-rule-strong);border-radius:999px;background:var(--gd-face);color:var(--gd-ink);font:600 .9rem Barlow,sans-serif;cursor:pointer;transition:background-color 200ms var(--ease-out),border-color 200ms var(--ease-out),color 200ms var(--ease-out)} .ds-tab[aria-selected=\"false\"]:hover{border-color:var(--hue)} .ds-tab:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-tab[aria-selected=\"true\"]{background:var(--hue);border-color:var(--hue);color:var(--gd-on-frame)} .ds-count{min-width:24px;padding:1px 7px;border-radius:999px;background:var(--gd-ground);font-size:.8rem;text-align:center;font-variant-numeric:tabular-nums} .ds-tab[aria-selected=\"true\"] .ds-count{background:color-mix(in srgb,var(--gd-on-frame) 20%,transparent)} .ds-sleeve{width:140px;min-height:180px;border:1px dashed color-mix(in srgb,var(--frame) 35%,var(--gd-rule-strong));border-radius:16px;background:color-mix(in srgb,var(--gd-face) 55%,transparent)}"
+      "refersTo": "header",
+      "description": "Text navigation; the active route carries a 2px brass underline.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Catalog</a><a href=\"#\">Trends</a></nav>",
+      "css": ":host{--gd-wall:#15120F;--gd-face:#1C1814;--gd-ink:#EDE7DD;--gd-ink-2:#AEA597;--gd-ink-3:#968D80;--gd-rule:#2F2923;--gd-rule-strong:#776C5D;--gd-brass:#C9A466;--gd-fillet:rgba(201,164,102,0.62);--gd-fillet-gap:#0D0B09;--gd-fillet-inner:rgba(201,164,102,0.22);--gd-danger:#E8907F;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;color:var(--gd-ink)} .ds-nav{display:flex;gap:28px;background:var(--gd-wall);padding:20px} .ds-nav a{color:var(--gd-ink-2);text-decoration:none;font-weight:500;font-size:0.9375rem;padding:8px 0;border-bottom:2px solid transparent} .ds-nav a:hover{color:var(--gd-ink)} .ds-nav a[aria-current]{color:var(--gd-ink);border-bottom-color:var(--gd-brass)} .ds-nav a:focus-visible{outline:2px solid var(--gd-brass);outline-offset:3px;}"
     },
     {
-      "name": "Checklist Row",
+      "name": "Floating Frame",
       "kind": "custom",
-      "refersTo": "checklist-row",
-      "description": "Numbered hairline row of the Home checklists: rank, thumb, name, \"No. {id}\" with date and owned pill, value on the right.",
-      "html": "<ol class=\"ds-rows\"><li><a class=\"ds-row\" href=\"#\"><span class=\"ds-rank\">1</span><span class=\"ds-thumb\"></span><span class=\"ds-text\"><span class=\"ds-name\">Hades II</span><span class=\"ds-meta\"><span class=\"ds-no\">No. 963218</span>Sep 25, 2025<span class=\"ds-owned\">Playing</span></span></span><span class=\"ds-score\">4.6</span></a></li><li><a class=\"ds-row\" href=\"#\"><span class=\"ds-rank\">2</span><span class=\"ds-thumb\"></span><span class=\"ds-text\"><span class=\"ds-name\">Hollow Knight: Silksong</span><span class=\"ds-meta\"><span class=\"ds-no\">No. 58175</span>Sep 4, 2025</span></span><span class=\"ds-score\">4.5</span></a></li></ol>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-on-frame:#FFFFFF;--gd-star:#C98A00;--gd-rare:#B45309;--gd-uncommon:#2563EB;--gd-completed:#6D3FD6;--gd-mc-green:#157347;--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-rows{width:420px;margin:0;padding:0;list-style:none} .ds-rows>li+li{border-top:1px solid var(--gd-rule)} .ds-row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-radius:8px;color:var(--gd-ink);text-decoration:none;transition:background-color 150ms ease} .ds-row:hover{background:var(--gd-ground)} .ds-row:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-rank{width:20px;text-align:center;font:800 1.4rem 'Barlow Condensed',sans-serif;color:var(--gd-ink-3);font-variant-numeric:tabular-nums} .ds-thumb{flex-shrink:0;width:64px;height:48px;border-radius:6px;background:var(--gd-ground)} .ds-text{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0} .ds-name{overflow:hidden;font:600 .95rem/1.25 Barlow,sans-serif;text-overflow:ellipsis;white-space:nowrap} .ds-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.8rem;color:var(--gd-ink-3)} .ds-no{font:700 .85rem 'Barlow Condensed',sans-serif;color:var(--gd-ink-2);font-variant-numeric:tabular-nums} .ds-owned{padding:1px 7px;border-radius:999px;background:var(--gd-playing);color:var(--gd-on-frame);font-size:.7rem;font-weight:700} .ds-score{font:700 1.15rem 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums} .ds-score::before{content:\"\\2605 \";font-size:.75rem;color:var(--gd-star)}"
+      "refersTo": "floating-frame",
+      "description": "Signature: 1px outer fillet, 3-6px shadow gap, 1px inner fillet around hung art.",
+      "html": "<figure class=\"ds-frame\"><div class=\"ds-art\"></div></figure>",
+      "css": ":host{--gd-wall:#15120F;--gd-face:#1C1814;--gd-ink:#EDE7DD;--gd-ink-2:#AEA597;--gd-ink-3:#968D80;--gd-rule:#2F2923;--gd-rule-strong:#776C5D;--gd-brass:#C9A466;--gd-fillet:rgba(201,164,102,0.62);--gd-fillet-gap:#0D0B09;--gd-fillet-inner:rgba(201,164,102,0.22);--gd-danger:#E8907F;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;color:var(--gd-ink)} .ds-frame{--gap:5px;margin:0;width:320px;aspect-ratio:16/9;border:1px solid var(--gd-fillet);position:relative;box-shadow:0 32px 64px -20px rgba(0,0,0,0.7),0 8px 16px rgba(0,0,0,0.3)} .ds-art{position:absolute;inset:0;background:linear-gradient(135deg,#5b4a35,#2a221a)} .ds-frame::after{content:\"\";position:absolute;inset:0;box-shadow:inset 0 0 0 var(--gap) var(--gd-fillet-gap),inset 0 0 0 calc(var(--gap) + 1px) var(--gd-fillet-inner);pointer-events:none}"
     },
     {
-      "name": "Site Header",
-      "kind": "nav",
-      "refersTo": "site-header",
-      "description": "Shell header: flat face band with a 1px bottom rule and no shadow; ground-filled search field, ghost theme toggle, nav links with a 2px ink bar on the current route, pill account button with a neutral-frame avatar initial.",
-      "html": "<header class=\"ds-hd\"><span class=\"ds-logo\">Game Rank</span><label class=\"ds-search\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input type=\"search\" placeholder=\"Search a game…\" aria-label=\"Search games\"></label><nav class=\"ds-nav\"><button class=\"ds-toggle\" aria-label=\"Switch to dark mode\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/></svg></button><a class=\"ds-link is-active\" href=\"#\" aria-current=\"page\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\"/></svg>Catalog</a><a class=\"ds-link\" href=\"#\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M3 17l6-6 4 4 8-8\"/></svg>Trends</a><button class=\"ds-account\"><span class=\"ds-avatar\">A</span>Alan<svg width=\"10\" height=\"10\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button></nav></header>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-on-frame-neutral:#FFFFFF;--gd-pending:#2563EB;--gd-playing:#0E7A3F;--gd-paused:#9A5B00;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-hd{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:64px;padding:0 24px;background:var(--gd-face);border-bottom:1px solid var(--gd-rule)} .ds-logo{font:800 1.4rem 'Barlow Condensed',Barlow,sans-serif} .ds-search{display:flex;flex:1;align-items:center;gap:10px;max-width:440px;height:40px;padding:0 14px;border:1px solid var(--gd-rule-strong);border-radius:10px;background:var(--gd-ground);color:var(--gd-ink-3);transition:border-color 150ms ease,background-color 150ms ease} .ds-search:focus-within{border-color:var(--gd-ink);background:var(--gd-face);outline:2px solid var(--gd-pending);outline-offset:2px} .ds-search input{flex:1;min-width:0;border:none;background:transparent;color:var(--gd-ink);font:400 .95rem Barlow,sans-serif;outline:none} .ds-search input::placeholder{color:var(--gd-ink-3)} .ds-nav{display:flex;align-items:center;gap:6px} .ds-toggle{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--gd-rule-strong);border-radius:10px;background:var(--gd-face);color:var(--gd-ink-2);cursor:pointer;transition:background-color 150ms ease,color 150ms ease,transform 160ms var(--ease-out)} .ds-toggle:hover{background:var(--gd-ground);color:var(--gd-ink)} .ds-toggle:active{transform:scale(.95)} .ds-link{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:10px;color:var(--gd-ink-2);font:600 .95rem Barlow,sans-serif;text-decoration:none;transition:background-color 150ms ease,color 150ms ease} .ds-link:hover{background:var(--gd-ground);color:var(--gd-ink)} .ds-link.is-active{color:var(--gd-ink);box-shadow:inset 0 -2px 0 var(--gd-ink);border-radius:10px 10px 0 0} .ds-account{display:flex;align-items:center;gap:8px;height:42px;padding:3px 10px 3px 3px;border:1px solid var(--gd-rule-strong);border-radius:999px;background:var(--gd-face);color:var(--gd-ink);font:600 .95rem Barlow,sans-serif;cursor:pointer;transition:border-color 150ms ease} .ds-account:hover{border-color:var(--gd-ink-3)} .ds-account svg{color:var(--gd-ink-3)} .ds-avatar{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--gd-frame-neutral);color:var(--gd-on-frame-neutral);font:800 1.05rem 'Barlow Condensed',Barlow,sans-serif} .ds-toggle:focus-visible,.ds-link:focus-visible,.ds-account:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px}"
-    },
-    {
-      "name": "User Menu",
+      "name": "Catalogue Number",
       "kind": "custom",
-      "refersTo": "menu-panel",
-      "description": "Account menu: face panel, 1px rule, 14px radius, overlay lift; groups split by hairlines, plain ink-3 icons, only Delete account in danger.",
-      "html": "<div class=\"ds-menu\"><div class=\"ds-menu-hd\"><span class=\"ds-av\">AN</span><span class=\"ds-who\"><span class=\"ds-name\">Alan Novas</span><span class=\"ds-mail\">alan@example.com</span></span></div><div class=\"ds-grp\"><a class=\"ds-item\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"12\" r=\"2\"/><path d=\"M14 10h4M14 14h4\"/></svg>Profile</a></div><div class=\"ds-grp\"><button class=\"ds-item ds-danger\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14\"/></svg>Delete account</button><button class=\"ds-item\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9\"/></svg>Sign out</button></div></div>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-on-frame-neutral:#FFFFFF;--gd-pending:#2563EB;--gd-playing:#0E7A3F;--gd-paused:#9A5B00;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-menu{width:290px;overflow:hidden;border:1px solid var(--gd-rule);border-radius:14px;background:var(--gd-face);box-shadow:var(--gd-raise)} .ds-menu-hd{display:flex;align-items:center;gap:12px;padding:16px} .ds-av{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--gd-frame-neutral);color:var(--gd-on-frame-neutral);font:800 1.15rem 'Barlow Condensed',Barlow,sans-serif} .ds-who{display:flex;flex-direction:column;min-width:0} .ds-name{font:800 1.15rem/1.2 'Barlow Condensed',Barlow,sans-serif} .ds-mail{font-size:.8rem;color:var(--gd-ink-3)} .ds-grp{padding:6px} .ds-grp+.ds-grp{border-top:1px solid var(--gd-rule)} .ds-item{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:8px 10px;border:none;border-radius:8px;background:none;color:var(--gd-ink);font:600 .95rem Barlow,sans-serif;text-align:left;text-decoration:none;cursor:pointer;transition:background-color 150ms ease} .ds-item svg{flex-shrink:0;color:var(--gd-ink-3)} .ds-item:hover{background:var(--gd-ground)} .ds-item:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-danger,.ds-danger svg{color:var(--gd-danger)}"
+      "refersTo": "caption",
+      "description": "Piece numbering without words: Gloock numeral, rule, total.",
+      "html": "<p class=\"ds-cap\"><span class=\"ds-sr\">Screenshot 3 of 12</span><span class=\"ds-n\" aria-hidden=\"true\">03</span><span class=\"ds-r\" aria-hidden=\"true\"></span><span class=\"ds-t\" aria-hidden=\"true\">12</span></p>",
+      "css": ":host{--gd-wall:#15120F;--gd-face:#1C1814;--gd-ink:#EDE7DD;--gd-ink-2:#AEA597;--gd-ink-3:#968D80;--gd-rule:#2F2923;--gd-rule-strong:#776C5D;--gd-brass:#C9A466;--gd-fillet:rgba(201,164,102,0.62);--gd-fillet-gap:#0D0B09;--gd-fillet-inner:rgba(201,164,102,0.22);--gd-danger:#E8907F;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;color:var(--gd-ink)} .ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)} .ds-cap{display:flex;align-items:baseline;gap:16px;width:320px;font-variant-numeric:tabular-nums lining-nums} .ds-n{font-family:Gloock,Georgia,serif;font-weight:400;font-size:1.5rem} .ds-r{flex:1;height:1px;background:var(--gd-rule-strong);opacity:.6} .ds-t{color:var(--gd-ink-3);font-size:0.8125rem;letter-spacing:.06em}"
     },
     {
       "name": "Status Menu",
       "kind": "custom",
       "refersTo": "status-menu",
-      "description": "Status picker behind the status button (detail, mini card, catalog checklist): each option's icon in its status hue; the selected option fills with the hue like a frame; Remove status in danger.",
-      "html": "<div class=\"ds-gsd\" role=\"menu\"><button class=\"ds-opt\" style=\"--hue:var(--gd-pending)\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6\"/></svg><span>Pending</span></button><button class=\"ds-opt is-active\" style=\"--hue:var(--gd-playing)\" aria-checked=\"true\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6\"/></svg><span>Playing</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></button><button class=\"ds-opt\" style=\"--hue:var(--gd-paused)\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6\"/></svg><span>Paused</span></button><button class=\"ds-opt\" style=\"--hue:var(--gd-completed)\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"6\"/></svg><span>Completed</span></button><div class=\"ds-div\"></div><button class=\"ds-rm\">Remove status</button></div>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-on-frame-neutral:#FFFFFF;--gd-pending:#2563EB;--gd-playing:#0E7A3F;--gd-paused:#9A5B00;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-gsd{display:flex;flex-direction:column;gap:2px;width:200px;padding:4px;border:1px solid var(--gd-rule);border-radius:12px;background:var(--gd-face);box-shadow:var(--gd-raise)} .ds-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:none;border-radius:8px;background:transparent;color:var(--gd-ink);font:600 .92rem Barlow,sans-serif;text-align:left;cursor:pointer;transition:background-color 150ms ease,color 150ms ease} .ds-opt>svg:first-child{color:var(--hue)} .ds-opt span{flex:1} .ds-opt:not(.is-active):hover{background:var(--gd-ground)} .ds-opt.is-active{background:var(--hue);color:var(--gd-on-frame)} .ds-opt.is-active svg{color:inherit} .ds-opt:focus-visible,.ds-rm:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-div{height:1px;margin:4px 0;background:var(--gd-rule)} .ds-rm{padding:8px 10px;border:none;border-radius:8px;background:transparent;color:var(--gd-danger);font:600 .9rem Barlow,sans-serif;cursor:pointer} .ds-rm:hover{background:var(--gd-ground)}"
+      "description": "Menu of four statuses; the active option shows a 2px pigment marker and a check.",
+      "html": "<div class=\"ds-menu\" role=\"menu\" aria-label=\"Status\"><p class=\"ds-c\">Status</p><button class=\"ds-o\" role=\"menuitemradio\" aria-checked=\"false\"><svg viewBox=\"0 0 24 24\"><path d=\"M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9\"/></svg><span><b>Pending</b><small>Not started yet</small></span></button><button class=\"ds-o is-on\" role=\"menuitemradio\" aria-checked=\"true\" style=\"--p:#8DBB93\"><svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"10\" rx=\"5\"/><path d=\"M8 10v4M6 12h4\"/></svg><span><b>Playing</b><small>In progress</small></span></button><button class=\"ds-o\" role=\"menuitemradio\" aria-checked=\"false\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M10 9v6M14 9v6\"/></svg><span><b>Paused</b><small>On hold for now</small></span></button></div>",
+      "css": ":host{--gd-wall:#15120F;--gd-face:#1C1814;--gd-ink:#EDE7DD;--gd-ink-2:#AEA597;--gd-ink-3:#968D80;--gd-rule:#2F2923;--gd-rule-strong:#776C5D;--gd-brass:#C9A466;--gd-fillet:rgba(201,164,102,0.62);--gd-fillet-gap:#0D0B09;--gd-fillet-inner:rgba(201,164,102,0.22);--gd-danger:#E8907F;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;color:var(--gd-ink)} .ds-menu{width:248px;background:var(--gd-face);border-radius:2px;padding:8px 0;box-shadow:0 0 0 1px var(--gd-rule),0 24px 48px -12px rgba(0,0,0,0.7),0 6px 12px rgba(0,0,0,0.4)} .ds-c{margin:0;padding:6px 16px 8px;font-size:0.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gd-ink-3)} .ds-o{position:relative;display:grid;grid-template-columns:20px 1fr;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 16px;background:none;border:0;color:var(--gd-ink);text-align:left;font-family:inherit;cursor:pointer} .ds-o:hover{background:rgba(237,231,221,0.04)} .ds-o:focus-visible{outline:2px solid var(--gd-brass);outline-offset:-2px} .ds-o svg{width:18px;height:18px;fill:none;stroke:var(--p,var(--gd-ink-2));stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round} .ds-o b{display:block;font-weight:600;font-size:0.875rem} .ds-o small{color:var(--gd-ink-3);font-size:0.75rem} .ds-o.is-on::before{content:\"\";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:var(--p)}"
     },
     {
       "name": "Toast",
       "kind": "custom",
       "refersTo": "toast",
-      "description": "Face card with rule and overlay lift; icon chip in ink, only errors in danger. Status hues are never used.",
-      "html": "<div class=\"ds-toasts\"><div class=\"ds-toast\"><span class=\"ds-chip\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span class=\"ds-tb\"><span class=\"ds-tt\">Status saved</span><span class=\"ds-tm\">Status updated to \"Playing\".</span></span><button class=\"ds-x\" aria-label=\"Close notification\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button></div><div class=\"ds-toast ds-toast--error\"><span class=\"ds-chip\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></span><span class=\"ds-tb\"><span class=\"ds-tt\">Error</span><span class=\"ds-tm\">Status wasn't saved. Check your connection and try again.</span></span><button class=\"ds-x\" aria-label=\"Close notification\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button></div></div>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-on-frame-neutral:#FFFFFF;--gd-pending:#2563EB;--gd-playing:#0E7A3F;--gd-paused:#9A5B00;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-toasts{display:flex;flex-direction:column;gap:10px;width:380px} .ds-toast{--c:var(--gd-ink);--on:var(--gd-face);display:flex;align-items:flex-start;gap:12px;padding:12px 12px 12px 14px;border:1px solid var(--gd-rule);border-radius:14px;background:var(--gd-face);box-shadow:var(--gd-raise)} .ds-toast--error{--c:var(--gd-danger);--on:#FFFFFF} .ds-chip{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:var(--c);color:var(--on)} .ds-tb{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0} .ds-tt{font:800 1.1rem/1.2 'Barlow Condensed',Barlow,sans-serif} .ds-tm{font-size:.9rem;line-height:1.4;color:var(--gd-ink-2)} .ds-x{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:none;border-radius:7px;background:none;color:var(--gd-ink-3);cursor:pointer;transition:background-color 150ms ease,color 150ms ease} .ds-x:hover{background:var(--gd-ground);color:var(--gd-ink)} .ds-x:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px}"
+      "description": "Face surface, Gloock title, short concrete message.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><p class=\"ds-tt\">Status saved</p><p class=\"ds-tm\">Marked as playing.</p></div>",
+      "css": ":host{--gd-wall:#15120F;--gd-face:#1C1814;--gd-ink:#EDE7DD;--gd-ink-2:#AEA597;--gd-ink-3:#968D80;--gd-rule:#2F2923;--gd-rule-strong:#776C5D;--gd-brass:#C9A466;--gd-fillet:rgba(201,164,102,0.62);--gd-fillet-gap:#0D0B09;--gd-fillet-inner:rgba(201,164,102,0.22);--gd-danger:#E8907F;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;color:var(--gd-ink)} .ds-toast{width:300px;background:var(--gd-face);border-radius:2px;padding:14px 18px;box-shadow:0 0 0 1px var(--gd-rule),0 24px 48px -12px rgba(0,0,0,0.7)} .ds-tt{margin:0;font-family:Gloock,Georgia,serif;font-weight:400;font-size:1.0625rem} .ds-tm{margin:4px 0 0;color:var(--gd-ink-2);font-size:0.875rem}"
     },
     {
-      "name": "Modal",
+      "name": "Brand Mark",
       "kind": "custom",
-      "refersTo": "modal",
-      "description": "Delete-account and shared .ext-modal: face, 1px rule, 18px radius, overlay lift on a plain scrim; plain icon above the title; ghost Cancel beside primary or danger.",
-      "html": "<div class=\"ds-scrim\"><div class=\"ds-modal\" role=\"alertdialog\" aria-labelledby=\"ds-mt\"><span class=\"ds-mi\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M12 3 2 20h20L12 3z\"/><path d=\"M12 10v4M12 17h.01\"/></svg></span><h2 id=\"ds-mt\" class=\"ds-mt\">Delete your account?</h2><p class=\"ds-mb\">This action is permanent. All your comments, ratings and favorites will be deleted.</p><div class=\"ds-ma\"><button class=\"ds-mbtn ds-ghost\">Cancel</button><button class=\"ds-mbtn ds-del\">Delete account</button></div></div></div>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-on-frame-neutral:#FFFFFF;--gd-pending:#2563EB;--gd-playing:#0E7A3F;--gd-paused:#9A5B00;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-scrim{display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(14,15,21,.55)} .ds-modal{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:420px;padding:28px;border:1px solid var(--gd-rule);border-radius:18px;background:var(--gd-face);box-shadow:var(--gd-raise);text-align:center} .ds-mi{color:var(--gd-danger)} .ds-mt{margin:0;font:800 1.6rem/1.1 'Barlow Condensed',Barlow,sans-serif} .ds-mb{margin:0;font-size:.95rem;line-height:1.55;color:var(--gd-ink-2)} .ds-ma{display:flex;gap:10px;width:100%;margin-top:8px} .ds-mbtn{flex:1;height:42px;border:1px solid transparent;border-radius:10px;font:600 .95rem Barlow,sans-serif;cursor:pointer;transition:background-color 150ms ease,transform 160ms var(--ease-out)} .ds-mbtn:active{transform:scale(.97)} .ds-mbtn:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-ghost{border-color:var(--gd-rule-strong);background:var(--gd-face);color:var(--gd-ink)} .ds-ghost:hover{background:var(--gd-ground)} .ds-del{background:var(--gd-danger);color:#FFFFFF} .ds-del:hover{filter:brightness(1.08)}"
-    },
-    {
-      "name": "Filter Chip",
-      "kind": "chip",
-      "refersTo": "filter-chip",
-      "description": "Catalog filter rail toggle (aria-pressed): face pill with rule-strong border; selected fills ink. Never a status hue.",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-fchip\" aria-pressed=\"true\">Relevance</button><button class=\"ds-fchip\" aria-pressed=\"false\">Top Rated</button><button class=\"ds-fchip\" aria-pressed=\"false\">Metacritic</button><button class=\"ds-fchip\" aria-pressed=\"true\">RPG</button></div>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-on-frame-neutral:#FFFFFF;--gd-star:#C98A00;--gd-mc-green:#157347;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-chips{display:flex;flex-wrap:wrap;gap:6px;width:240px} .ds-fchip{height:32px;padding:0 11px;border:1px solid var(--gd-rule-strong);border-radius:999px;background:var(--gd-face);color:var(--gd-ink);font:500 .875rem Barlow,sans-serif;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease} .ds-fchip[aria-pressed=true]{border-color:var(--gd-ink);background:var(--gd-ink);color:var(--gd-face);font-weight:600} .ds-fchip[aria-pressed=false]:hover{background:var(--gd-ground);border-color:var(--gd-ink-3)} .ds-fchip:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px}"
-    },
-    {
-      "name": "Trophy Plate",
-      "kind": "card",
-      "refersTo": "trophy-plate",
-      "description": "Profile shelf plate: a small card with the stamp printed on an open-topped frame over a white face holding one figure. Status plates take their hue only above 0; at 0 they are a dashed empty slot. Activity plates stay neutral.",
-      "html": "<ul class=\"ds-plates\"><li class=\"ds-plate ds-plate--completed\"><span class=\"ds-plate-stamp\">Completed</span><span class=\"ds-plate-face\"><span class=\"ds-plate-val\">5</span></span></li><li class=\"ds-plate ds-plate--empty\"><span class=\"ds-plate-stamp\">Paused</span><span class=\"ds-plate-face\"><span class=\"ds-plate-val\">0</span></span></li><li class=\"ds-plate\"><span class=\"ds-plate-stamp\">Favorites</span><span class=\"ds-plate-face\"><span class=\"ds-plate-val\">6</span></span></li></ul>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-on-frame-neutral:#FFFFFF;--gd-star:#C98A00;--gd-mc-green:#157347;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-plates{display:grid;grid-template-columns:repeat(3,130px);gap:12px;margin:0;padding:0;list-style:none} .ds-plate{--frame:var(--gd-frame-neutral);display:flex;flex-direction:column;padding:0 5px 5px;border-radius:14px;background:var(--frame);box-shadow:var(--gd-raise)} .ds-plate--completed{--frame:var(--gd-completed)} .ds-plate-stamp{display:flex;align-items:center;min-height:32px;padding:0 7px;color:var(--gd-on-frame);font:700 1rem 'Barlow Condensed',sans-serif;white-space:nowrap} .ds-plate-face{display:flex;align-items:flex-end;min-height:62px;padding:10px 12px;border-radius:10px;background:var(--gd-face)} .ds-plate-val{font:800 2.4rem/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums} .ds-plate--empty{padding:0 4px 4px;border:1px dashed var(--gd-rule-strong);background:transparent;box-shadow:none} .ds-plate--empty .ds-plate-stamp,.ds-plate--empty .ds-plate-val{color:var(--gd-ink-3)} .ds-plate--empty .ds-plate-face{background:transparent}"
-    },
-    {
-      "name": "Champion Card",
-      "kind": "card",
-      "refersTo": "champion-frame",
-      "description": "Trends No. 1: the main card radii (22/14/10) with the band on the frame ('No. 1' and the lead over No. 2), 4:3 art, name, big value and set footer. Neutral frame unless the player owns the game.",
-      "html": "<a class=\"ds-champ\" href=\"#\"><span class=\"ds-champ-band\"><span class=\"ds-champ-rank\">No. 1</span><span class=\"ds-champ-lead\">+3 over No. 2</span></span><span class=\"ds-champ-face\"><span class=\"ds-champ-art\"></span><span class=\"ds-champ-name\">Elden Ring</span><span class=\"ds-champ-stat\"><strong>14</strong><span>players</span></span><span class=\"ds-champ-foot\"><span class=\"ds-champ-no\">No. 326243</span><span>2022</span><span class=\"ds-mc-sm\">95</span></span></span></a>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-on-frame-neutral:#FFFFFF;--gd-star:#C98A00;--gd-mc-green:#157347;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-mc-sm{flex-shrink:0;min-width:30px;padding:2px 6px;border-radius:6px;background:var(--gd-mc-green);color:#fff;font:800 .95rem/1.3 'Barlow Condensed',sans-serif;text-align:center;font-variant-numeric:tabular-nums} .ds-champ{display:flex;flex-direction:column;width:300px;padding:0 7px 7px;border-radius:22px;background:var(--gd-frame-neutral);box-shadow:var(--gd-raise);color:var(--gd-ink);text-decoration:none;transition:transform 200ms var(--ease-out)} .ds-champ:hover{transform:translateY(-3px)} .ds-champ:hover .ds-champ-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px} .ds-champ:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-champ-band{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 8px 9px;color:var(--gd-on-frame-neutral);font-family:'Barlow Condensed',sans-serif} .ds-champ-rank{font-size:1.6rem;font-weight:800;line-height:1} .ds-champ-lead{font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums} .ds-champ-face{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:14px;background:var(--gd-face)} .ds-champ-art{aspect-ratio:4/3;border-radius:10px;background:var(--gd-ground);box-shadow:inset 0 0 0 1px var(--gd-rule)} .ds-champ-name{font:800 1.9rem/1 'Barlow Condensed',sans-serif} .ds-champ-stat{display:flex;align-items:baseline;gap:8px;padding-top:10px;border-top:1px solid var(--gd-rule)} .ds-champ-stat strong{font:800 3.6rem/.9 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums} .ds-champ-stat span{color:var(--gd-ink-2);font-weight:600} .ds-champ-foot{display:flex;align-items:center;gap:6px 10px;color:var(--gd-ink-3);font-size:.85rem} .ds-champ-foot .ds-mc-sm{margin-left:auto} .ds-champ-no{color:var(--gd-ink-2);font:700 .92rem 'Barlow Condensed',sans-serif}"
-    },
-    {
-      "name": "Ranked Row",
-      "kind": "custom",
-      "refersTo": "ranked-row",
-      "description": "Trends standings row: competition-ranked place (ties share it), thumb, identity with stamp, value with unit over an ink-only data bar. Owned rows take a 7% status tint.",
-      "html": "<ol class=\"ds-standings\"><li class=\"ds-rrow ds-rrow--owned\"><a href=\"#\" class=\"ds-rrow-link\"><span class=\"ds-rrow-rank\">2</span><span class=\"ds-rrow-thumb\"></span><span class=\"ds-rrow-id\"><span class=\"ds-rrow-name\">God of War (2018)</span><span class=\"ds-rrow-meta\"><span class=\"ds-rrow-no\">No. 58175</span>2018<span class=\"ds-rrow-stamp\">Playing</span></span></span><span class=\"ds-rrow-stat\"><span class=\"ds-rrow-val\">4.7 <span class=\"ds-rrow-unit\">/ 5 · 7 reviews</span></span><span class=\"ds-bar\"><span style=\"width:94%\"></span></span></span></a></li><li class=\"ds-rrow\"><a href=\"#\" class=\"ds-rrow-link\"><span class=\"ds-rrow-rank\">2</span><span class=\"ds-rrow-thumb\"></span><span class=\"ds-rrow-id\"><span class=\"ds-rrow-name\">BioShock Infinite</span><span class=\"ds-rrow-meta\"><span class=\"ds-rrow-no\">No. 4062</span>2013</span></span><span class=\"ds-rrow-stat\"><span class=\"ds-rrow-val\">4.7 <span class=\"ds-rrow-unit\">/ 5 · 3 reviews</span></span><span class=\"ds-bar\"><span style=\"width:94%\"></span></span></span></a></li></ol>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-on-frame-neutral:#FFFFFF;--gd-star:#C98A00;--gd-mc-green:#157347;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-standings{width:560px;margin:0;padding:0;overflow:hidden;border:1px solid var(--gd-rule);border-radius:18px;background:var(--gd-face);list-style:none} .ds-rrow{--frame:var(--gd-frame-neutral);transition:background-color 150ms ease} .ds-rrow+.ds-rrow{border-top:1px solid var(--gd-rule)} .ds-rrow--owned{--frame:var(--gd-playing);background:color-mix(in srgb,var(--frame) 7%,var(--gd-face))} .ds-rrow:hover{background:var(--gd-ground)} .ds-rrow--owned:hover{background:color-mix(in srgb,var(--frame) 13%,var(--gd-face))} .ds-rrow-link{display:grid;grid-template-columns:44px 72px minmax(0,1fr) 170px;align-items:center;gap:14px;padding:12px 16px;color:var(--gd-ink);text-decoration:none} .ds-rrow-link:focus-visible{outline:2px solid var(--gd-pending);outline-offset:-2px} .ds-rrow-rank{font:800 2.1rem/1 'Barlow Condensed',sans-serif;text-align:center;font-variant-numeric:tabular-nums} .ds-rrow-thumb{width:72px;height:54px;border-radius:7px;background:var(--gd-ground)} .ds-rrow-id{display:flex;flex-direction:column;gap:3px;min-width:0} .ds-rrow-name{overflow:hidden;font-weight:700;text-overflow:ellipsis;white-space:nowrap} .ds-rrow-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;color:var(--gd-ink-3);font-size:.82rem} .ds-rrow-no{color:var(--gd-ink-2);font:700 .92rem 'Barlow Condensed',sans-serif} .ds-rrow-stamp{padding:2px 8px;border-radius:999px;background:var(--frame);color:var(--gd-on-frame);font-size:.72rem;font-weight:700} .ds-rrow-stat{display:flex;flex-direction:column;gap:6px} .ds-rrow-val{font:800 1.35rem/1 'Barlow Condensed',sans-serif;text-align:right;font-variant-numeric:tabular-nums} .ds-rrow-unit{color:var(--gd-ink-3);font:600 .8rem Barlow,sans-serif} .ds-bar{display:block;height:6px;overflow:hidden;border-radius:999px;background:var(--gd-ground)} .ds-bar span{display:block;height:100%;border-radius:inherit;background:var(--gd-ink-2)}"
-    },
-    {
-      "name": "Member Card",
-      "kind": "card",
-      "refersTo": "member-card-frame",
-      "description": "Sign in / register: the form on the face of a neutral-frame card (even 10px rim, 22px radius), name band inside the face, ruled set footer ('@handle · Member since {year}' on register, 'Game Rank · Game data by RAWG' on sign in). Per-field errors after submit.",
-      "html": "<section class=\"ds-member\"><div class=\"ds-member-face\"><div class=\"ds-member-band\"><h2>Sign in</h2><span>Returning</span></div><label class=\"ds-field\"><span>Email</span><input type=\"email\" placeholder=\"your@email.com\"></label><label class=\"ds-field ds-field--error\"><span>Password</span><input type=\"password\" aria-invalid=\"true\" placeholder=\"Your password\"><em>Enter your password.</em></label><button class=\"ds-submit\">Sign in</button><div class=\"ds-member-foot\"><span class=\"ds-member-no\">Game Rank</span><span>Game data by RAWG</span></div></div></section>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-on-frame-neutral:#FFFFFF;--gd-star:#C98A00;--gd-mc-green:#157347;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-member{width:380px;padding:10px;border-radius:22px;background:var(--gd-frame-neutral);box-shadow:var(--gd-raise)} .ds-member-face{display:flex;flex-direction:column;gap:18px;padding:20px 22px 16px;border-radius:14px;background:var(--gd-face)} .ds-member-band{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--gd-rule)} .ds-member-band h2{margin:0;font:800 1.9rem/1 'Barlow Condensed',sans-serif} .ds-member-band span{color:var(--gd-ink-3);font:700 1rem 'Barlow Condensed',sans-serif} .ds-field{display:flex;flex-direction:column;gap:6px;color:var(--gd-ink-2);font-size:.875rem;font-weight:600} .ds-field input{height:42px;padding:0 12px;border:1px solid var(--gd-rule-strong);border-radius:10px;background:var(--gd-face);color:var(--gd-ink);font:400 1rem Barlow,sans-serif;transition:border-color 150ms ease} .ds-field input::placeholder{color:var(--gd-ink-3)} .ds-field input:focus{border-color:var(--gd-ink);outline:none} .ds-field input:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-field--error input{border-color:var(--gd-danger)} .ds-field em{color:var(--gd-danger);font-size:.8rem;font-style:normal;font-weight:400} .ds-submit{height:46px;border:0;border-radius:10px;background:var(--gd-ink);color:var(--gd-face);font:700 1rem Barlow,sans-serif;cursor:pointer;transition:background-color 150ms ease,transform 160ms var(--ease-out)} .ds-submit:hover{background:var(--gd-ink-2)} .ds-submit:active{transform:scale(.98)} .ds-submit:focus-visible{outline:2px solid var(--gd-pending);outline-offset:2px} .ds-member-foot{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--gd-rule);color:var(--gd-ink-3);font-size:.85rem} .ds-member-no{color:var(--gd-ink-2);font:700 1.1rem 'Barlow Condensed',sans-serif}"
-    },
-    {
-      "name": "Missing Card",
-      "kind": "custom",
-      "refersTo": "missing-card-sleeve",
-      "description": "404: the missing card's empty sleeve. 1px dashed outline, no fill, frame or lift; 'Missing card', 'No. 404 · Not in the set'.",
-      "html": "<div class=\"ds-sleeve\" aria-hidden=\"true\"><span class=\"ds-sleeve-art\">?</span><span class=\"ds-sleeve-name\">Missing card</span><span class=\"ds-sleeve-set\"><span class=\"ds-sleeve-no\">No. 404</span><span>Not in the set</span></span></div>",
-      "css": ":host{--gd-ground:#EEF0F4;--gd-face:#FFFFFF;--gd-ink:#16141D;--gd-ink-2:#4B4858;--gd-ink-3:#64616F;--gd-rule:#DCDFE7;--gd-rule-strong:#C3C7D2;--gd-frame-neutral:#2A2733;--gd-playing:#0E7A3F;--gd-pending:#2563EB;--gd-completed:#6D3FD6;--gd-on-frame:#FFFFFF;--gd-on-frame-neutral:#FFFFFF;--gd-star:#C98A00;--gd-mc-green:#157347;--gd-danger:#B3261E;--gd-raise:0 1px 2px rgba(22,20,29,.06),0 10px 28px rgba(22,20,29,.10);--ease-out:cubic-bezier(0.23,1,0.32,1);font-family:Barlow,system-ui,sans-serif;color:var(--gd-ink)} .ds-sleeve{display:flex;flex-direction:column;gap:10px;width:230px;padding:14px;border:1px dashed color-mix(in srgb,var(--gd-frame-neutral) 35%,var(--gd-rule-strong));border-radius:16px;color:var(--gd-ink-3)} .ds-sleeve-art{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border-radius:8px;background:color-mix(in srgb,var(--gd-face) 60%,transparent);font-size:2.4rem} .ds-sleeve-name{font:800 1.3rem 'Barlow Condensed',sans-serif} .ds-sleeve-set{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:.82rem} .ds-sleeve-no{color:var(--gd-ink-2);font:700 1rem 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}"
+      "refersTo": "brand",
+      "description": "Corridor-with-rail symbol beside the Gloock wordmark, as in the header.",
+      "html": "<a class=\"ds-mark\" href=\"#\"><svg viewBox=\"0 0 256 256\" aria-hidden=\"true\"><path class=\"f\" d=\"M24 40l96 22v132l-96 22zM132 66l52 12v100l-52 12zM194 80l30 7v82l-30 7zM24 34l210 58-210-50z\"/><path class=\"w\" d=\"M44 70l56 12v92l-56 12z\"/></svg><span>Game Rank</span></a>",
+      "css": ":host{--gd-wall:#15120F;--gd-face:#1C1814;--gd-ink:#EDE7DD;--gd-ink-2:#AEA597;--gd-ink-3:#968D80;--gd-rule:#2F2923;--gd-rule-strong:#776C5D;--gd-brass:#C9A466;--gd-fillet:rgba(201,164,102,0.62);--gd-fillet-gap:#0D0B09;--gd-fillet-inner:rgba(201,164,102,0.22);--gd-danger:#E8907F;font-family:'Hanken Grotesk Variable',system-ui,sans-serif;color:var(--gd-ink)} .ds-mark{display:inline-flex;align-items:center;gap:.5em;color:var(--gd-ink);text-decoration:none;font-family:Gloock,Georgia,serif;font-weight:400;font-size:1.375rem} .ds-mark svg{height:1.3em;width:auto} .ds-mark .f{fill:none;stroke:currentColor;stroke-width:10} .ds-mark .w{fill:var(--gd-brass)} .ds-mark:focus-visible{outline:2px solid var(--gd-brass);outline-offset:3px;}"
     }
   ],
   "narrative": {
-    "northStar": "The Collectible Card",
-    "overview": "Every game is a trading card. RAWG prints the facts on the card face (name, art, genres, release, platforms, Metacritic, set number); the player's collection status colors the frame and their rating and review sit beside it. The world is a cool card-stock ground, white card faces and near-black ink, with one thick rounded frame as the only large field of color on a card. That frame is neutral ink while the game is not in the player's collection and takes one solid status hue when it is. Surfaces that hold the player's own copies (the \"Your copy\" panel, the Home album page) take the same status hue as a light tint and a 2px frame.\n\nDensity is moderate and editorial. The game detail sets a sticky card column next to a working column of panels; the Home opens as a card album, the player's binder of owned cards on the left page and the world's checklists on the right. The other views take one collectible metaphor each: the catalog is an album page of mini cards that switches to the set checklist; the profile is a trophy shelf of plates over the player's collection; Trends is a standings board with a champion card; sign in and register are a member card; the admin pages are a ledger; the terms are a rulebook; the 404 is the missing card's empty sleeve. Surfaces are flat white faces on a pale ground, held apart by hairline rules rather than shadows; only card objects (the main card, mini cards, the trailer card, trophy plates, the champion card, the member card) and the open album spread as one object are lifted, plus the transient overlays (menus, toasts, modals, the account drawer) that sit above the page. The shell is structure, not an object: the header and footer are flat face bands ruled off from the ground by one hairline. Motion is quiet everywhere except one signature: when the player changes status, a holographic band sweeps once across the card art.\n\nThe world rejects the category default of a blurred-cover banner with a score badge and tabs, and of a full-width hero over identical carousels. Facts are framed as card stats and checklist entries, not as banners.",
+    "northStar": "The Collector's Gallery",
+    "overview": "Game Rank is a private gallery that stays open after hours. Every game is a work hung on the wall: its cover, trailers and screenshots are the art and supply all the colour, and the interface is what a good gallery offers around a painting. That means a warm wall, a thin frame, a brass label and enough room to look. Two lightings share one building: the **night gallery** (dark, the default) and the **day gallery** (light). Both are full themes, not a dark mode bolted on.\n\nThe interface recedes so the art leads. Type sets the tone: Gloock, a high-contrast display serif used only at weight 400, for titles; Hanken Grotesk for everything a player reads or touches. Motion is slow and scrubbed to the scroll. Art is hung by enlarging it into its frame (game detail, the Home trailer wall), never by bouncing or flying in. The player's own layer (status, rating, favourites) is marked with pigment-toned status colours and brass, never with saturated UI colour.\n\nRejected directions: the earlier \"collectible card\" world (coloured card frames, Barlow Condensed), the indigo/Sora neumorphic shell before it, neon or esports aesthetics, glassmorphism, gradient text, and the radial spotlight glow used as decoration.",
     "keyCharacteristics": [
-      "Card object first: thick rounded frame, inset 4:3 art box, ruled stat cells, set-number footer with RAWG credit. Every view borrows one collectible object (album page, set checklist, trophy plate, champion card, member card, ledger, rulebook, empty sleeve).",
-      "One large color, and it means collection status.",
-      "Condensed display type for names and numbers, plain Barlow for everything else.",
-      "Hairline rules and tonal ground instead of shadows for non-card surfaces, including the header and footer bands.",
-      "One signature motion (holo sweep), removed under reduced motion.",
-      "Light theme default; dark theme is a full token remap, not an inversion filter."
+      "The art supplies the colour; the interface stays in ink, brass and wall tones.",
+      "One display face (Gloock 400) against one text face (Hanken Grotesk).",
+      "Hairline structure: 1px rules, thin floating frames, 2px corners everywhere.",
+      "Scroll-scrubbed hanging motion with a complete static fallback for reduced motion.",
+      "Status colours are pigments (muted indigo, moss, ochre, violet), never alarms."
     ],
     "rules": [
       {
-        "name": "The One Frame Rule",
-        "body": "On a card (main card, mini card, trophy plate, champion card, member card), the frame is the only large field of color. Beyond cards, the only large colored surfaces are tinted ownership surfaces: a 7% status tint with a 2px status frame on a surface that holds the player's own copy (\"Your copy\" on the detail, the album page on the Home). Every other colored element (Metacritic seal, stamps, owned pills, stars, rarity marks) is small. A new surface does not add a large color that is not the player's status.",
+        "name": "The Art Pays for the Colour Rule",
+        "body": "No surface, button or banner introduces a hue that the art does not. The only chromatic UI colours are brass, the four status pigments, Metacritic scores and danger.",
         "section": "colors"
       },
       {
-        "name": "The Frame Means Ownership Rule",
-        "body": "A frame stays neutral until the game is in the player's collection with a status; only then does it take the status hue, and the ownership surface takes the same hue with it. A mini card or the Trends champion card shows a status frame only when it is given the player's status for that game. A profile status plate takes its hue only when the player has at least one game in that status; the Activity plates (favorites, reviews, average rating) and the member card always stay in the neutral frame. Status hue never decorates anything unrelated to the player's collection, with two exceptions: the focus ring, which uses the Pending blue as the system focus color, and the guest status picker on the Home, where the visitor chooses a status for the trailer's game and the card takes that hue, as in the status menu. In the shell, status hues appear only in the status menu, where the player is choosing a status; feedback never borrows them. Toasts print their icon chip in ink whatever their type (success, info, warning), and only errors take danger. The tools that are not about the player's collection (filter chips, view switch, board tabs, pagination, the admin ledger, the terms) select in ink, never in a status hue.",
+        "name": "The One Accent Rule",
+        "body": "Brass is the only accent. A second accent colour is a defect.",
         "section": "colors"
       },
       {
-        "name": "The Owned Row Rule",
-        "body": "In a list or table that mixes the player's games with others, a row the player owns takes a 7% tint of its status hue over the face (Trends standings and the catalog checklist; on Trends hover deepens to 13%), with no frame; the hue at full strength stays on the row's stamp or pill. The Home checklists and the profile favorites do not tint owned rows; they mark ownership with the pill alone.",
-        "section": "colors"
-      },
-      {
-        "name": "The Ink Bars Rule",
-        "body": "A bar that measures a community value (the Trends data bars) is ink-2 on a ground track, never a status hue. Status hues fill a bar only when it splits the player's own album by status (the profile split bar), where each segment is that status.",
-        "section": "colors"
-      },
-      {
-        "name": "The Condensed Prints Facts Rule",
-        "body": "Barlow Condensed is reserved for card names, page titles, section, panel, modal, toast and footer headings, card-face headings and shelf group labels, plate stamps, the account name and initial, the member card's handle, and numbers (stats, scores, ratings, set numbers, ranks, dates, totals, page numbers, terms numerals). Running text, labels, row names and controls stay in Barlow.",
+        "name": "The No Obvious Words Rule",
+        "body": "If the layout already says it, the copy doesn't. Catalogue numbers (\"02 ——— 06\") replace \"Screenshot 2 of 6\"; a video with controls needs no \"Trailer\" label; scroll cues say \"Scroll\". Screen-reader text keeps the full wording.",
         "section": "typography"
       },
       {
-        "name": "The Tabular Numbers Rule",
-        "body": "Every number that can change or be compared (stats, scores, counts, ranks, percentages, totals, page numbers, dates in tables, year inputs, character counter) uses tabular numerals.",
-        "section": "typography"
-      },
-      {
-        "name": "The Only Cards Float Rule",
-        "body": "Panels, pages (album, facing, standings, ledger, rulebook), tables, tiles, chips, tabs, inputs, the profile shelf and the header and footer bands are flat with a hairline border. Only card objects (main card, mini cards, trailer card, trophy plates, champion card, member card) carry the lift shadow, plus the album spread as a single bound object.",
+        "name": "The Floating Frame Rule",
+        "body": "Framed art uses a thin floating frame: a 1px outer fillet (`--gd-fillet`), a 3–6px shadow gap (`--gd-fillet-gap`) and a 1px inner fillet (`--gd-fillet-inner`). No thick wood border or wide mat. On scroll the fillet fades in while the gap opens, so the art settles into the frame.",
         "section": "elevation"
-      },
-      {
-        "name": "The Overlay Lift Rule",
-        "body": "The one exception to The Only Cards Float Rule is a transient overlay: menus, toasts, modals and the account drawer take the same lift (`--gd-raise`) because they sit above the page and leave it. Each still keeps its 1px rule border, and scrims stay plain, never blurred.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Empty Slot Rule",
-        "body": "A slot with nothing in it (a status plate at 0, an empty album sleeve, the 404's missing card) is a dashed outline with a transparent or half-transparent face, ink-3 text, no solid frame and no lift. It keeps the shape of the card it is missing, so the page shows where a card would go.",
-        "section": "shapes"
       }
     ],
     "dos": [
-      "Do keep the card frame as the only large color on a card, and tie it to collection status: neutral until the game has a status, then exactly one status hue.",
-      "Do give a surface a status tint (7%) and 2px status frame only when it holds the player's own copies, as \"Your copy\" and the Home album page do; in a mixed list, tint an owned row 7% with no frame.",
-      "Do pass the player's status to every mini card and champion card where it is known; leave the frame neutral where it is not.",
-      "Do show a count of zero as an empty slot (dashed, no fill, no lift, ink-3), not as a colored card with a 0.",
-      "Do select tools (filter chips, view switch, board tabs, admin nav, current page) in ink; keep status hues for the collection.",
-      "Do keep a view's sharable state in the URL with `router.replace` (`?view=checklist`, `?board=rated`), dropping the parameter for the default.",
-      "Do rank with competition ranking (ties share a place, the next place skips) and say so in the source note.",
-      "Do recolor frame, stamp and ownership surfaces together on the same 320ms ease-out transition.",
-      "Do join a new view to the world with the `card-world` root class, put `cw-scope` on loose pieces that live outside a view root (shell parts, anything teleported to the body, such as the account drawer), and reuse the shared frame, heading, count and seal classes and the mini card component instead of copying them.",
-      "Do print names, headings and numbers in Barlow Condensed and keep labels and prose in Barlow, sentence case.",
-      "Do use tabular numerals for every stat, score, count, rank and percentage.",
-      "Do nest radii from outside in (22, 14, 10, 8) and separate flat surfaces with 1px rules; reuse the existing radius steps for new surfaces instead of adding one.",
-      "Do reserve the lift shadow for card objects (including trophy plates, the champion card and the member card), the album spread as one object, and transient overlays (menus, toasts, modals, the account drawer).",
-      "Do keep feedback in ink: toast icon chips are ink, and only errors and destructive actions take danger.",
-      "Do mark the current route in the header with the 2px ink bar, not a filled pill.",
-      "Do keep the RAWG credit printed on the card face, and label RAWG-sourced figures as such (\"Player ratings on RAWG\").",
-      "Do build in-page switches between different content as WAI-ARIA tablists with arrow-key, Home and End navigation; use `aria-pressed` toggles when the switch only re-presents the same content, and `aria-sort` on sortable table headers.",
-      "Do validate forms on submit: per-field danger border, `aria-invalid` and message under the field, focus on the first invalid field.",
-      "Do collapse a data table into stacked rows on narrow screens (catalog checklist at 640px, admin ledger at 860px), keeping the header for screen readers only.",
-      "Do remove the holo sweep under reduced motion and keep every other transition to opacity and color there.",
-      "Do define both themes for every new token; dark lifts status hues and flips on-frame text to the dark ground."
+      "Do let the art carry the colour and keep the UI in wall, ink and brass.",
+      "Do use Gloock only at weight 400 and only for display, headline and title roles.",
+      "Do use 1px rules, 2px corners and the floating frame (1px fillet, 3–6px gap, 1px inner fillet) for framed art.",
+      "Do offset every sticky or pinned element from `--sh-head`, never from a hard-coded header height.",
+      "Do ship every scroll animation with a complete static state under `prefers-reduced-motion: reduce`.",
+      "Do keep RAWG attribution visible wherever RAWG data is the surface.",
+      "Do use catalogue numerals (tabular, zero-padded) instead of explanatory labels when the layout makes the meaning clear."
     ],
     "donts": [
-      "Don't add a second signature motion; the holo sweep is the only one, and it runs only on a player-made status change.",
-      "Don't add a large color field that is not the player's status, or tint panels that do not hold the player's own copies.",
-      "Don't lay holographic foil over achievement badges or card art at rest; foil lives on the rare tile's frame and in the one-time sweep.",
-      "Don't open a game page with a blurred-cover banner, a floating score badge and tabs; the card is the hero.",
-      "Don't use uppercase tracked labels; labels are sentence case.",
-      "Don't apply shadows to panels, pages, tiles, chips, tabs, inputs or the header and footer bands, or give each album page its own shadow.",
-      "Don't use status hues for notifications, avatars or other shell feedback; they belong to the player's collection.",
-      "Don't fill a community data bar with a status hue; community figures are ink.",
-      "Don't put card objects, lift or status hue on the admin ledger; it is a tool.",
-      "Don't blur the scrim behind a modal or the account drawer."
+      "Don't fill rows, cards or buttons with status colour; status lives in icons, labels and the 2px marker.",
+      "Don't reintroduce thick wood frames, wide mats, rounded cards (8–12px radius) or pill buttons.",
+      "Don't use radial spotlight glows, gradient text, glassmorphism or neon as decoration.",
+      "Don't add a second accent colour next to brass.",
+      "Don't write copy that repeats what the interface already shows."
     ]
   }
 }

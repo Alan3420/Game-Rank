@@ -6,7 +6,6 @@
         <h1 class="tr-title">Trends</h1>
         <p class="tr-lead-text">
           What Game Rank players are hanging, rating and writing about.
-          Four rankings, counted from every gallery on the site.
         </p>
       </header>
 

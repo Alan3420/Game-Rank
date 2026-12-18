@@ -9,7 +9,7 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 
 | Inicio | Catálogo | Detalle de juego |
 |---|---|---|
-| <img src="docs/capturas/inicio.jpg" width="260" alt="Inicio con sesión: resumen del álbum y sección Discover"> | <img src="docs/capturas/catalogo.jpg" width="260" alt="Catálogo de juegos en cuadrícula"> | <img src="docs/capturas/detalle.jpg" width="260" alt="Detalle de Grand Theft Auto VI"> |
+| <img src="docs/capturas/inicio.jpg" width="260" alt="Inicio con sesión: el tráiler en exposición a pantalla completa"> | <img src="docs/capturas/catalogo.jpg" width="260" alt="Catálogo de juegos en cuadrícula, galería de noche"> | <img src="docs/capturas/detalle.jpg" width="260" alt="Detalle de The Witcher 3: la portada colgada en su marco"> |
 
 ### Aspectos técnicos destacados
 
@@ -17,6 +17,7 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 - **API REST con seguridad básica de producción:** autenticación JWT, roles de administrador, límite de peticiones con SlowAPI y saneado con DOMPurify del HTML que llega de RAWG antes de mostrarlo.
 - **Arquitectura por capas:** routers, servicios, repositorios y un cliente de RAWG con caché.
 - **Despliegue real:** backend en Google Cloud Run, base de datos en Aiven MySQL, frontend en Cloudflare Pages y migraciones con Alembic.
+- **Sistema de diseño propio:** "Galería de coleccionista" documentado en `DESIGN.md`, con tema de noche y de día, animaciones ligadas al scroll con GSAP y versión estática completa para `prefers-reduced-motion`.
 - **Tests en CI:** 48 tests unitarios y 28 de contrato, ejecutados con GitHub Actions en cada push.
 
 ---
@@ -49,6 +50,8 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 | PrimeIcons | 7.0.0 |
 | Axios | 1.15.2 |
 | DOMPurify | 3.4.3 |
+| GSAP (ScrollTrigger) | 3.15.1 |
+| Gloock y Hanken Grotesk (Fontsource) | 5.3.1 |
 
 ### Base de datos
 - MySQL
