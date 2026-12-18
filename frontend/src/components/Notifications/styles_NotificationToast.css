@@ -1,110 +1,102 @@
-/* Toasts del mundo "carta coleccionable": cara plana con regla. Los tonos
-   de estado significan propiedad, asi que aqui no se usan: los avisos van
-   en tinta y solo el error lleva el rojo de peligro. */
+/* Avisos como cartelas de sala: cara plana, regla fina y titulo en la
+   letra de exposicion. Solo el error lleva color (el rojo de peligro);
+   el exito se marca con el laton, nunca con los colores de las salas. */
 
 .toast-stack {
     position: fixed;
-    top: 80px;
-    right: 24px;
+    top: calc(var(--sh-head, 72px) + 12px);
+    right: clamp(16px, 4vw, 48px);
     z-index: 9999;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    width: calc(100% - 48px);
-    max-width: 380px;
+    width: min(380px, calc(100% - 32px));
     pointer-events: none;
 }
 
 .toast {
-    --toast-c: var(--gd-ink);
-    --toast-on: var(--gd-face);
-    position: relative;
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
     gap: 12px;
-    min-width: 280px;
-    padding: 12px 12px 12px 14px;
-    overflow: hidden;
+    padding: 14px 8px 14px 16px;
     border: 1px solid var(--gd-rule);
-    border-radius: 14px;
+    border-radius: 2px;
     background: var(--gd-face);
     box-shadow: var(--gd-raise);
     color: var(--gd-ink);
     pointer-events: auto;
 }
 
-.toast-error { --toast-c: var(--gd-danger); --toast-on: #FFFFFF; }
-
-[data-theme="dark"] .toast-error { --toast-on: #0E0F15; }
+.toast-error {
+    border-color: color-mix(in srgb, var(--gd-danger) 55%, var(--gd-rule));
+}
 
 .toast-icon {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: var(--toast-c);
-    color: var(--toast-on);
-    font-size: 1rem;
+    padding-top: 3px;
+    font-size: 0.9375rem;
+    color: var(--gd-ink-2);
+}
+
+.toast-success .toast-icon {
+    color: var(--gd-brass);
+}
+
+.toast-error .toast-icon {
+    color: var(--gd-danger);
 }
 
 .toast-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
+    display: grid;
+    gap: 3px;
     min-width: 0;
 }
 
 .toast-title {
     margin: 0;
-    font-family: 'Barlow Condensed', 'Barlow', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 800;
-    line-height: 1.2;
+    font-family: var(--gd-font-display);
+    font-size: 1.0625rem;
+    font-weight: 400;
+    line-height: 1.25;
     color: var(--gd-ink);
 }
 
 .toast-message {
     margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.4;
+    font-size: 0.875rem;
+    line-height: 1.45;
     color: var(--gd-ink-2);
     overflow-wrap: anywhere;
+    text-wrap: pretty;
 }
 
 .toast-close {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border: none;
-    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-top: -4px;
+    border: 0;
+    border-radius: 2px;
     background: none;
     color: var(--gd-ink-3);
     font-size: 0.75rem;
     cursor: pointer;
-    transition: background-color 150ms ease, color 150ms ease;
+    transition: color 150ms ease, background-color 150ms ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .toast-close:hover {
-        background: var(--gd-ground);
-        color: var(--gd-ink);
-    }
+.toast-close:hover {
+    background: color-mix(in srgb, var(--gd-ink) 6%, transparent);
+    color: var(--gd-ink);
 }
 
 /* entra y sale por el mismo borde */
 .toast-enter-active {
-    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+    transition: opacity 240ms var(--gd-ease), transform 240ms var(--gd-ease);
 }
 
 .toast-leave-active {
-    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+    transition: opacity 160ms ease, transform 160ms ease;
 }
 
 .toast-enter-from,
@@ -114,25 +106,34 @@
 }
 
 .toast-move {
-    transition: transform 220ms var(--ease-out);
+    transition: transform 240ms var(--gd-ease);
 }
 
+/* en movil arriba, bajo la cabecera: abajo estan las barras fijas de
+   accion (ficha del juego) y el aviso las taparia */
 @media (max-width: 640px) {
     .toast-stack {
-        top: auto;
-        right: 16px;
-        bottom: 20px;
-        left: 16px;
+        top: calc(var(--sh-head, 60px) + 8px);
+        right: 12px;
+        left: 12px;
         width: auto;
-        max-width: none;
-    }
-
-    .toast {
-        min-width: 0;
     }
 
     .toast-enter-from,
     .toast-leave-to {
-        transform: translateY(16px);
+        transform: translateY(-12px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast-enter-active,
+    .toast-leave-active,
+    .toast-move {
+        transition: opacity 120ms linear;
+    }
+
+    .toast-enter-from,
+    .toast-leave-to {
+        transform: none;
     }
 }

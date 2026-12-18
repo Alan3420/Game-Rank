@@ -1,130 +1,114 @@
 /* ─────────────────────────────────────────
-   TERMINOS · reglamento del set
-   Mundo "carta coleccionable" (tokens en styles/card-world.css).
-   Lectura larga: una pagina con reglas finas y un indice fijo.
+   TERMINOS · pagina de lectura
+   Sin tarjeta: el texto va sobre la pared a medida de lectura (~66ch)
+   con el numero de cada seccion colgado en el margen, y un indice fijo
+   a la izquierda que sigue la lectura.
 ───────────────────────────────────────── */
 
-.terminos-hero {
-    max-width: 1240px;
+.terminos-page {
+    --tm-gutter: clamp(16px, 4vw, 48px);
+    box-sizing: border-box;
+    max-width: 1320px;
     margin: 0 auto;
-    padding: 32px 24px 22px;
+    padding: 0 var(--tm-gutter) 140px;
+}
+
+/* ── cabecera ── */
+.terminos-hero {
+    padding: clamp(48px, 7vw, 96px) 0 clamp(32px, 4vw, 48px);
+    border-bottom: 1px solid var(--gd-rule);
 }
 
 .terminos-hero h1 {
     margin: 0;
-    font-family: 'Barlow Condensed', 'Barlow', sans-serif;
-    font-size: 3.2rem;
-    font-weight: 800;
-    line-height: 0.95;
-    letter-spacing: -0.015em;
+    font-family: var(--gd-font-display);
+    font-size: clamp(2.75rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--gd-ink);
+    text-wrap: balance;
 }
 
 .terminos-hero p {
-    margin: 10px 0 0;
+    margin: 16px 0 0;
+    font-size: 0.9375rem;
     color: var(--gd-ink-3);
-    font-size: 0.95rem;
-    font-variant-numeric: tabular-nums;
 }
 
+/* ── indice + texto ── */
 .terminos-layout {
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    gap: 40px;
-    align-items: start;
-    max-width: 1240px;
-    margin: 0 auto;
-    position: relative;
-    padding: 22px 24px 88px;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: clamp(48px, 7vw, 112px);
+    padding-top: clamp(40px, 5vw, 64px);
 }
 
-/* regla superior alineada con la columna, no con el relleno */
-.terminos-layout::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 24px;
-    left: 24px;
-    border-top: 1px solid var(--gd-rule);
-}
-
-/* ── indice ── */
 .terminos-toc {
     position: sticky;
-    top: 88px;
+    top: 104px;
+    align-self: start;
 }
 
 .toc-title {
-    margin: 0 0 8px;
-    color: var(--gd-ink-2);
-    font-family: 'Barlow Condensed', 'Barlow', sans-serif;
-    font-size: 1.2rem;
-    font-weight: 700;
+    margin: 0 0 14px;
+    font-family: var(--gd-font-display);
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--gd-ink);
 }
 
 .terminos-toc nav {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    border-top: 1px solid var(--gd-rule);
 }
 
 .toc-link {
-    display: flex;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
     align-items: baseline;
-    gap: 10px;
-    padding: 7px 10px;
-    border-radius: 8px;
-    color: var(--gd-ink-2);
-    font-size: 0.9rem;
-    font-weight: 500;
-    line-height: 1.35;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--gd-rule);
+    color: var(--gd-ink-3);
+    font-size: 0.875rem;
     text-decoration: none;
-    transition: background-color 150ms ease, color 150ms ease;
+    transition: color 160ms ease;
+}
+
+.toc-link:hover {
+    color: var(--gd-ink);
 }
 
 .toc-num {
-    flex-shrink: 0;
-    width: 20px;
+    font-family: var(--gd-font-display);
+    font-size: 0.875rem;
     color: var(--gd-ink-3);
-    font-family: 'Barlow Condensed', 'Barlow', sans-serif;
-    font-size: 0.95rem;
-    font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
 
 .toc-link.is-active {
-    background: var(--gd-face);
-    box-shadow: inset 0 0 0 1px var(--gd-rule);
     color: var(--gd-ink);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .toc-link.is-active .toc-num {
-    color: var(--gd-ink);
+    color: var(--gd-brass);
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .toc-link:not(.is-active):hover {
-        color: var(--gd-ink);
-    }
-}
-
-/* ── pagina ── */
+/* ── texto ── */
 .terminos-content {
-    max-width: 760px;
-    padding: 8px 36px 28px;
-    border: 1px solid var(--gd-rule);
-    border-radius: 18px;
-    background: var(--gd-face);
+    max-width: calc(66ch + 64px);
 }
 
 .terminos-section {
+    /* el numero cuelga en el margen; el texto queda a medida de lectura */
     display: grid;
-    grid-template-columns: 52px minmax(0, 1fr);
-    column-gap: 8px;
-    padding: 28px 0;
+    grid-template-columns: 64px minmax(0, 66ch);
+    scroll-margin-top: 104px;
 }
 
 .terminos-section + .terminos-section {
-    border-top: 1px solid var(--gd-rule);
+    margin-top: 56px;
 }
 
 .terminos-section > * {
@@ -132,220 +116,167 @@
 }
 
 .section-num {
-    grid-column: 1 !important;
-    grid-row: 1 / span 2;
-    color: var(--gd-ink-3);
-    font-family: 'Barlow Condensed', 'Barlow', sans-serif;
-    font-size: 1.8rem;
-    font-weight: 800;
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 6px;
+    font-family: var(--gd-font-display);
+    font-size: 1.25rem;
     line-height: 1;
+    color: var(--gd-brass);
     font-variant-numeric: tabular-nums;
 }
 
 .terminos-section h2 {
-    margin: 0 0 12px;
-    font-family: 'Barlow Condensed', 'Barlow', sans-serif;
-    font-size: 1.75rem;
-    font-weight: 800;
-    line-height: 1.05;
+    grid-row: 1;
+    margin: 0 0 14px;
+    font-family: var(--gd-font-display);
+    font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--gd-ink);
+    text-wrap: balance;
 }
 
 .terminos-section p {
-    margin: 0 0 12px;
+    margin: 0 0 14px;
+    font-size: 1.0625rem;
+    line-height: 1.7;
     color: var(--gd-ink-2);
-    font-size: 1rem;
-    line-height: 1.65;
 }
 
 .terminos-section strong {
+    font-weight: 600;
     color: var(--gd-ink);
 }
 
 .terminos-list {
-    margin: 0 0 14px;
-    padding: 0;
-    list-style: none;
+    margin: 0 0 16px;
+    padding: 0 0 0 20px;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--gd-ink-2);
 }
 
 .terminos-list li {
-    position: relative;
-    padding: 6px 0 6px 20px;
-    color: var(--gd-ink-2);
-    line-height: 1.55;
+    padding-left: 4px;
+    text-wrap: pretty;
 }
 
-.terminos-list li::before {
-    content: '';
-    position: absolute;
-    top: 0.95em;
-    left: 2px;
-    width: 8px;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--gd-ink-3);
+.terminos-list li + li {
+    margin-top: 8px;
 }
 
-.terminos-inline-link {
+.terminos-list li::marker {
+    color: var(--gd-ink-3);
+}
+
+.terminos-inline-link,
+.terminos-contact-link {
     color: var(--gd-ink);
-    font-weight: 600;
     text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--gd-ink) 40%, transparent);
     text-underline-offset: 3px;
 }
 
+.terminos-inline-link:hover,
+.terminos-contact-link:hover {
+    text-decoration-color: currentColor;
+}
+
 .terminos-attribution-note {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
     gap: 12px;
-    margin-top: 6px;
-    padding: 14px 16px;
-    border: 1px solid var(--gd-rule);
-    border-radius: 12px;
-    background: var(--gd-ground);
+    margin-top: 8px;
+    padding: 18px 0;
+    border-top: 1px solid var(--gd-rule);
+    border-bottom: 1px solid var(--gd-rule);
 }
 
 .terminos-attribution-note .pi {
-    margin-top: 3px;
+    padding-top: 3px;
     color: var(--gd-ink-3);
 }
 
 .terminos-attribution-note div {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 4px;
 }
 
 .terminos-attribution-note strong {
-    color: var(--gd-ink);
+    font-size: 0.9375rem;
 }
 
 .terminos-attribution-note span {
+    text-wrap: pretty;
+    font-size: 0.9375rem;
+    line-height: 1.6;
     color: var(--gd-ink-2);
-    font-size: 0.92rem;
-    line-height: 1.55;
 }
 
 .terminos-contact-link {
     display: inline-flex;
-    justify-self: start;
     align-items: center;
-    gap: 8px;
-    height: 40px;
-    padding: 0 14px;
-    border: 1px solid var(--gd-rule-strong);
-    border-radius: 10px;
-    color: var(--gd-ink);
+    justify-self: start;
+    gap: 10px;
+    min-height: 44px;
     font-weight: 600;
-    text-decoration: none;
-    transition: background-color 150ms ease, border-color 150ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .terminos-contact-link:hover {
-        background: var(--gd-ground);
-        border-color: var(--gd-ink-3);
-    }
 }
 
 .terminos-footer-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
+    max-width: 66ch;
+    margin: 72px 0 0 64px;
     padding-top: 20px;
     border-top: 1px solid var(--gd-rule);
+    font-size: 0.875rem;
+    line-height: 1.6;
     color: var(--gd-ink-3);
-    font-size: 0.88rem;
-    line-height: 1.5;
 }
 
-.terminos-footer-note .pi {
-    margin-top: 3px;
-}
-
-/* ── RESPONSIVE ── */
+/* ── responsive ── */
 @media (max-width: 960px) {
     .terminos-layout {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 20px;
+        grid-template-columns: 1fr;
+        gap: 40px;
     }
 
-    /* el indice pasa a lista corta antes del texto */
     .terminos-toc {
         position: static;
-        padding-bottom: 18px;
-        border-bottom: 1px solid var(--gd-rule);
     }
 
     .terminos-toc nav {
-        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 8px;
-    }
-
-    .terminos-content {
-        max-width: none;
-    }
-
-    /* indice estatico: sin resaltado de seccion activa */
-    .toc-link.is-active {
-        background: none;
-        box-shadow: none;
-        color: var(--gd-ink-2);
-        font-weight: 500;
-    }
-
-    .toc-link.is-active .toc-num {
-        color: var(--gd-ink-3);
+        column-gap: 24px;
     }
 }
 
 @media (max-width: 640px) {
-    .terminos-hero {
-        padding: 22px 14px 18px;
+    .terminos-toc nav {
+        grid-template-columns: 1fr;
     }
 
-    .terminos-hero h1 {
-        font-size: 2.4rem;
-    }
-
-    .terminos-layout {
-        padding: 18px 14px 64px;
-    }
-
-    .terminos-layout::before {
-        right: 14px;
-        left: 14px;
-    }
-
-    .toc-link {
-        padding: 6px 4px;
-        font-size: 0.86rem;
-    }
-
-    .terminos-content {
-        padding: 4px 18px 20px;
-    }
-
-    /* el numeral va en la linea del titulo, no encima */
     .terminos-section {
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: baseline;
-        column-gap: 10px;
-        padding: 22px 0;
+        grid-template-columns: 1fr;
     }
 
-    .terminos-section > * {
-        grid-column: 1 / -1;
+    .terminos-section > *,
+    .section-num {
+        grid-column: 1;
+        grid-row: auto;
     }
 
     .section-num {
-        grid-column: 1 !important;
-        grid-row: 1;
-        font-size: 1.45rem;
+        margin-bottom: 8px;
+        padding-top: 0;
     }
 
-    .terminos-section h2 {
-        grid-column: 2;
-        grid-row: 1;
-        font-size: 1.5rem;
+    .terminos-footer-note {
+        margin-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toc-link {
+        transition: none;
     }
 }

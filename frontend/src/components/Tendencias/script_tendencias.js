@@ -1,267 +1,207 @@
 import { obtenerTendencias } from '../../services/tendencias';
 import { listarEstadosDeJuego } from '../../services/user_game_status.js';
 import { STATUS_META } from '../../utils/statusMeta.js';
-import { claseMetacritic } from '../../utils/metacritic.js';
 
-// Orden del selector; el slug es lo que va en la URL (?board=)
+// Orden de las salas; el slug es el ancla y lo que va en ?board=
 const SECCIONES = [
   {
     key: 'mas_coleccion',
     slug: 'collected',
     titulo: 'Most collected',
-    icono: 'pi-bookmark',
-    descripcion: 'The games most players have added to their album.',
-    nota: 'Players with the game in their album, any status.'
+    descripcion: 'The games hanging in the most galleries.',
+    nota: 'Players with the game in their gallery, any room. Equal values share a place.'
   },
   {
     key: 'mejor_valorados',
     slug: 'rated',
     titulo: 'Top rated',
-    icono: 'pi-star',
     descripcion: 'The highest average score in player reviews.',
-    nota: 'Average review score out of 5, games with at least 3 reviews.'
+    nota: 'Average review score out of 5, games with at least 3 reviews. Equal values share a place.'
   },
   {
     key: 'mas_comentados',
     slug: 'reviewed',
     titulo: 'Most reviewed',
-    icono: 'pi-comments',
     descripcion: 'The games players have written the most about.',
-    nota: 'Number of written reviews.'
+    nota: 'Number of written reviews. Equal values share a place.'
   },
   {
     key: 'mas_favoritos',
     slug: 'favorited',
     titulo: 'Most favorited',
-    icono: 'pi-heart',
-    descripcion: 'The games players have saved as favorites most often.',
-    nota: 'Number of players with the game in favorites.'
+    descripcion: 'The games players come back to most often.',
+    nota: 'Number of players who marked the game as a favorite. Equal values share a place.'
   }
 ];
+
+function valorNumerico(juego) {
+  return Number(juego.stat_value) || 0;
+}
 
 export default {
 
   data() {
     return {
-      secciones: SECCIONES,
-      STATUS_META: STATUS_META,
+      STATUS_META,
       tendencias: null,
       estados: {},
-      activa: 'mas_coleccion',
+      actual: SECCIONES[0].key,
       loading: true,
       error: null
     };
   },
 
   computed: {
-
-    seccionActiva() {
-      for (var i = 0; i < this.secciones.length; i++) {
-        if (this.secciones[i].key === this.activa) {
-          return this.secciones[i];
-        }
-      }
-      return this.secciones[0];
-    },
-
-    juegos() {
-      if (!this.tendencias || !this.tendencias[this.activa]) {
-        return [];
-      }
-      return this.tendencias[this.activa];
-    },
-
-    campeon() {
-      return this.juegos[0];
-    },
-
-    resto() {
-      return this.juegos.slice(1);
-    },
-
-    // Puestos con empates (1, 2, 2, 4...): mismo valor, mismo puesto
-    puestos() {
-      var lista = [];
-      for (var i = 0; i < this.juegos.length; i++) {
-        if (i > 0 && this.valorDe(this.juegos[i]) === this.valorDe(this.juegos[i - 1])) {
-          lista.push(lista[i - 1]);
-        } else {
-          lista.push(i + 1);
-        }
-      }
-      return lista;
-    },
-
-    // Distancia del numero 1 sobre el siguiente
-    ventaja() {
-      if (this.juegos.length < 2) {
-        return 'Only entry';
-      }
-      var a = Number(this.juegos[0].stat_value) || 0;
-      var b = Number(this.juegos[1].stat_value) || 0;
-      if (this.puestos[1] === 1) {
-        return 'Tied for first';
-      }
-      var diferencia = this.activa === 'mejor_valorados' ? (a - b).toFixed(1) : Math.round(a - b);
-      return '+' + diferencia + ' over No. 2';
-    },
-
-    // Maximo del ranking activo para escalar las barras
-    maximo() {
-      if (this.activa === 'mejor_valorados') {
-        return 5;
-      }
-      var max = 0;
-      for (var i = 0; i < this.juegos.length; i++) {
-        var v = Number(this.juegos[i].stat_value) || 0;
-        if (v > max) {
-          max = v;
-        }
-      }
-      return max;
-    }
-  },
-
-  watch: {
-    '$route.query.board': {
-      immediate: true,
-      handler(slug) {
-        for (var i = 0; i < this.secciones.length; i++) {
-          if (this.secciones[i].slug === slug) {
-            this.activa = this.secciones[i].key;
-            return;
+    // Cada sala con sus juegos, puestos (con empates), maximo y ventaja
+    salas() {
+      var datos = this.tendencias || {};
+      var self = this;
+      return SECCIONES.map(function (seccion) {
+        var juegos = datos[seccion.key] || [];
+        var puestos = [];
+        for (var i = 0; i < juegos.length; i++) {
+          if (i > 0 && self.valorDe(seccion.key, juegos[i]) === self.valorDe(seccion.key, juegos[i - 1])) {
+            puestos.push(puestos[i - 1]);
+          } else {
+            puestos.push(i + 1);
           }
         }
-        this.activa = this.secciones[0].key;
-      }
+        var maximo = seccion.key === 'mejor_valorados' ? 5 : 0;
+        if (!maximo) {
+          juegos.forEach(function (j) { maximo = Math.max(maximo, valorNumerico(j)); });
+        }
+        return Object.assign({}, seccion, {
+          juegos: juegos,
+          puestos: puestos,
+          maximo: maximo,
+          ventaja: self.ventajaDe(seccion.key, juegos, puestos)
+        });
+      });
     }
   },
 
-  async mounted() {
-    try {
-      var resultados = await Promise.all([
-        obtenerTendencias(),
-        this.cargarEstados()
-      ]);
-      this.tendencias = resultados[0];
-    } catch (error) {
-      console.error('Error cargando tendencias:', error);
-      this.error = "Trends didn't load. Reload the page to try again.";
-    } finally {
-      this.loading = false;
-    }
+  mounted() {
+    this.cargar();
+  },
+
+  beforeUnmount() {
+    if (this._vigia) this._vigia.disconnect();
   },
 
   methods: {
-
-    claseMetacritic(score) {
-      return claseMetacritic(score);
+    async cargar() {
+      this.loading = true;
+      this.error = null;
+      try {
+        var resultados = await Promise.all([obtenerTendencias(), this.cargarEstados()]);
+        this.tendencias = resultados[0];
+      } catch (error) {
+        console.error('Error cargando tendencias:', error);
+        this.error = "Trends didn't load. Check your connection and try again.";
+      } finally {
+        this.loading = false;
+      }
+      if (!this.error) {
+        this.$nextTick(this.alCargar);
+      }
     },
 
-    // Estados del jugador: solo para marcar lo que ya tiene
+    // Abre en la sala que pide la URL y vigila cual se esta viendo
+    alCargar() {
+      var slug = this.$route.query.board;
+      var sala = SECCIONES.find(function (s) { return s.slug === slug; });
+      if (sala && sala !== SECCIONES[0]) {
+        var el = document.getElementById('tr-' + sala.slug);
+        if (el) el.scrollIntoView({ block: 'start' });
+      }
+      this.vigilarSalas();
+    },
+
+    vigilarSalas() {
+      if (!('IntersectionObserver' in window)) return;
+      var self = this;
+      if (this._vigia) this._vigia.disconnect();
+      this._vigia = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (entrada) {
+          if (!entrada.isIntersecting) return;
+          var seccion = SECCIONES.find(function (s) { return 'tr-' + s.slug === entrada.target.id; });
+          if (seccion) self.actual = seccion.key;
+        });
+      }, { rootMargin: '-35% 0px -60% 0px' });
+      SECCIONES.forEach(function (s) {
+        var el = document.getElementById('tr-' + s.slug);
+        if (el) self._vigia.observe(el);
+      });
+    },
+
+    irA(sala) {
+      var el = document.getElementById('tr-' + sala.slug);
+      if (!el) return;
+      var suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
+      el.focus({ preventScroll: true });
+      var query = Object.assign({}, this.$route.query);
+      if (sala.slug === SECCIONES[0].slug) delete query.board;
+      else query.board = sala.slug;
+      this.$router.replace({ query: query });
+    },
+
+    // Estados del jugador: solo para marcar lo que ya tiene colgado
     async cargarEstados() {
       try {
         var data = await listarEstadosDeJuego();
         var mapa = {};
-        var lista = (data && data.statuses) ? data.statuses : [];
-        for (var i = 0; i < lista.length; i++) {
-          mapa[lista[i].id_game_api] = lista[i].status;
-        }
+        ((data && data.statuses) || []).forEach(function (fila) {
+          mapa[fila.id_game_api] = fila.status;
+        });
         this.estados = mapa;
       } catch (error) {
         this.estados = {};
       }
     },
 
-    resenas(n) {
-      return n + (n === 1 ? ' review' : ' reviews');
-    },
-
     estadoDe(id) {
       return this.estados[id] || null;
     },
 
-    elegir(key) {
-      var slug = this.secciones[0].slug;
-      for (var i = 0; i < this.secciones.length; i++) {
-        if (this.secciones[i].key === key) {
-          slug = this.secciones[i].slug;
-        }
-      }
-      var query = Object.assign({}, this.$route.query);
-      if (slug === this.secciones[0].slug) {
-        delete query.board;
-      } else {
-        query.board = slug;
-      }
-      this.$router.replace({ query: query });
+    unirDatos(...partes) {
+      return partes.filter(Boolean).join(' · ');
     },
 
-    // Flechas, Inicio y Fin cambian de ranking y mueven el foco
-    moverPestana(e) {
-      var claves = this.secciones.map(function (s) { return s.key; });
-      var actual = claves.indexOf(this.activa);
-      var siguiente = -1;
-      if (e.key === 'ArrowRight') {
-        siguiente = (actual + 1) % claves.length;
-      } else if (e.key === 'ArrowLeft') {
-        siguiente = (actual - 1 + claves.length) % claves.length;
-      } else if (e.key === 'Home') {
-        siguiente = 0;
-      } else if (e.key === 'End') {
-        siguiente = claves.length - 1;
-      }
-      if (siguiente === -1) {
-        return;
-      }
-      e.preventDefault();
-      this.elegir(claves[siguiente]);
-      var slug = this.secciones[siguiente].slug;
-      this.$nextTick(function () {
-        var tab = document.getElementById('tr-tab-' + slug);
-        if (tab) {
-          tab.focus();
-        }
-      });
-    },
-
-    valorDe(juego) {
-      if (juego.stat_value === null || juego.stat_value === undefined) {
-        return '—';
-      }
-      if (this.activa === 'mejor_valorados') {
-        return Number(juego.stat_value).toFixed(1);
-      }
-      return Math.round(Number(juego.stat_value));
-    },
-
-    unidadDe(juego) {
-      var n = Math.round(Number(juego.stat_value));
-      if (this.activa === 'mejor_valorados') {
-        return '/ 5';
-      }
-      if (this.activa === 'mas_coleccion') {
-        return n === 1 ? 'player' : 'players';
-      }
-      if (this.activa === 'mas_comentados') {
-        return n === 1 ? 'review' : 'reviews';
-      }
-      return n === 1 ? 'favorite' : 'favorites';
-    },
-
-    proporcion(juego) {
-      if (!this.maximo) {
-        return 0;
-      }
-      var v = Number(juego.stat_value) || 0;
-      return Math.max(4, Math.round((v / this.maximo) * 100));
+    resenas(n) {
+      return n + (n === 1 ? ' review' : ' reviews');
     },
 
     anioDe(juego) {
-      if (!juego.release_date) {
-        return '';
-      }
-      return String(juego.release_date).slice(0, 4);
+      return juego.release_date ? String(juego.release_date).slice(0, 4) : '';
+    },
+
+    // Distancia del primero sobre el segundo
+    ventajaDe(clave, juegos, puestos) {
+      if (juegos.length < 2) return '';
+      if (puestos[1] === 1) return 'Tied for first';
+      var diferencia = valorNumerico(juegos[0]) - valorNumerico(juegos[1]);
+      if (clave === 'mejor_valorados') return 'Leads No. 2 by ' + diferencia.toFixed(1);
+      return 'Leads No. 2 by ' + Math.round(diferencia);
+    },
+
+    valorDe(clave, juego) {
+      if (juego.stat_value === null || juego.stat_value === undefined) return '—';
+      if (clave === 'mejor_valorados') return Number(juego.stat_value).toFixed(1);
+      return Math.round(Number(juego.stat_value));
+    },
+
+    unidadDe(clave, juego) {
+      var n = Math.round(valorNumerico(juego));
+      if (clave === 'mejor_valorados') return 'out of 5';
+      if (clave === 'mas_coleccion') return n === 1 ? 'player' : 'players';
+      if (clave === 'mas_comentados') return n === 1 ? 'review' : 'reviews';
+      return n === 1 ? 'favorite' : 'favorites';
+    },
+
+    proporcion(sala, juego) {
+      if (!sala.maximo) return 0;
+      return Math.max(4, Math.round((valorNumerico(juego) / sala.maximo) * 100));
     }
   }
 };

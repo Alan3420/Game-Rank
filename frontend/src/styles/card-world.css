@@ -1,71 +1,89 @@
 /* ─────────────────────────────────────────
-   MUNDO "CARTA COLECCIONABLE" · tokens compartidos
-   Los tokens son globales (:root) para que tambien los usen la cabecera,
-   el pie y lo que se teletransporta al body (toasts, modales). Cada vista
-   migrada anade "card-world" a su raiz (fondo y tipografia de pagina) y
-   las piezas sueltas usan "cw-scope" (solo tipografia).
+   MUNDO "GALERIA DE COLECCIONISTA" · tokens compartidos
+   Pared oscura calida (galeria de noche, tema por defecto) y paredes claras
+   (galeria de dia). La obra (el arte del juego) pone el color; la interfaz
+   se queda en tinta, laton y paspartu. Los nombres --gd-* se conservan para
+   que todas las vistas hereden la paleta sin tocar su CSS.
 ───────────────────────────────────────── */
 
 :root {
-    /* superficie */
-    --gd-ground: #EEF0F4;
+    /* tipografia: Gloock para titulos (solo peso 400), Hanken Grotesk para todo lo demas */
+    --gd-font-display: 'Gloock', Georgia, serif;
+    --gd-font-text: 'Hanken Grotesk Variable', system-ui, sans-serif;
+    --gd-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* galeria de dia */
+    --gd-ground: #F4F2EE;
     --gd-face: #FFFFFF;
-    --gd-ink: #16141D;
-    --gd-ink-2: #4B4858;
-    --gd-ink-3: #64616F;
-    --gd-rule: #DCDFE7;
-    --gd-skel: #E2E5EC;
-    --gd-skel-shine: rgba(255, 255, 255, 0.65);
-    --gd-rule-strong: #C3C7D2;
-    --gd-raise: 0 1px 2px rgba(22, 20, 29, 0.06), 0 10px 28px rgba(22, 20, 29, 0.10);
+    --gd-ink: #1A1714;
+    --gd-ink-2: #544D45;
+    --gd-ink-3: #6B6359;
+    --gd-rule: #E3DED6;
+    --gd-skel: #E9E5DE;
+    --gd-skel-shine: rgba(255, 255, 255, 0.7);
+    --gd-rule-strong: #8A8276;
+    --gd-raise: 0 18px 40px -14px rgba(40, 30, 20, 0.28), 0 4px 10px rgba(40, 30, 20, 0.08);
 
-    /* marco de la carta: neutro o color del estado */
-    --gd-frame-neutral: #2A2733;
-    --gd-pending: #2563EB;
-    --gd-playing: #0E7A3F;
-    --gd-paused: #9A5B00;
-    --gd-completed: #6D3FD6;
+    /* piezas de galeria: marco, paspartu, laton y luz de pared */
+    --gd-brass: #86662B;
+    --gd-mat: #ECE7DC;
+    --gd-frame-wood: #1A1714;
+    --gd-wall-light: rgba(255, 214, 150, 0.22);
+    --gd-focus: #86662B;
+
+    /* marco por estado: tonos de pigmento, nunca saturados */
+    --gd-frame-neutral: #1A1714;
+    --gd-pending: #3B5B92;
+    --gd-playing: #2E6A44;
+    --gd-paused: #875B12;
+    --gd-completed: #6A4899;
     --gd-on-frame: #FFFFFF;
-    --gd-on-frame-neutral: #FFFFFF;
+    --gd-on-frame-neutral: #F4F2EE;
 
-    --gd-star: #C98A00;
-    --gd-rare: #B45309;
-    --gd-uncommon: #2563EB;
-    --gd-common: #8A8796;
-    --gd-danger: #B3261E;
+    --gd-star: #86662B;
+    --gd-rare: #9A4E14;
+    --gd-uncommon: #3B5B92;
+    --gd-common: #6B6359;
+    --gd-danger: #A8352A;
 
-    /* notas de Metacritic */
-    --gd-mc-green: #157347;
-    --gd-mc-yellow: #8C5A00;
-    --gd-mc-red: #B3261E;
+    /* notas de Metacritic (texto blanco, AA) */
+    --gd-mc-green: #2F6B45;
+    --gd-mc-yellow: #8A5D12;
+    --gd-mc-red: #A33A2E;
 }
 
 [data-theme="dark"] {
-    --gd-ground: #0E0F15;
-    --gd-face: #181922;
-    --gd-ink: #F1F0F6;
-    --gd-ink-2: #BCB9CA;
-    --gd-ink-3: #A09DB0;
-    --gd-rule: #2A2B38;
-    --gd-skel: #1F212C;
-    --gd-skel-shine: rgba(255, 255, 255, 0.06);
-    --gd-rule-strong: #3B3C4C;
-    --gd-raise: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
+    /* galeria de noche */
+    --gd-ground: #15120F;
+    --gd-face: #1C1814;
+    --gd-ink: #EDE7DD;
+    --gd-ink-2: #AEA597;
+    --gd-ink-3: #968D80;
+    --gd-rule: #2F2923;
+    --gd-skel: #221D18;
+    --gd-skel-shine: rgba(255, 240, 215, 0.05);
+    --gd-rule-strong: #776C5D;
+    --gd-raise: 0 24px 48px -12px rgba(0, 0, 0, 0.7), 0 6px 12px rgba(0, 0, 0, 0.4);
 
-    --gd-frame-neutral: #4A4757;
-    --gd-pending: #7AA2FF;
-    --gd-playing: #3DD68C;
-    --gd-paused: #F2B544;
-    --gd-completed: #B096FF;
-    --gd-on-frame: #0E0F15;
-    /* el marco neutro oscuro necesita texto claro (AA) */
-    --gd-on-frame-neutral: #F1F0F6;
+    --gd-brass: #C9A466;
+    --gd-mat: #E6DFD2;
+    --gd-frame-wood: #0A0806;
+    --gd-wall-light: rgba(255, 222, 168, 0.16);
+    --gd-focus: #C9A466;
 
-    --gd-star: #F2B544;
-    --gd-rare: #F59E0B;
-    --gd-uncommon: #7AA2FF;
-    --gd-common: #8E8BA0;
-    --gd-danger: #F07A72;
+    --gd-frame-neutral: #0A0806;
+    --gd-pending: #8FA8CF;
+    --gd-playing: #8DBB93;
+    --gd-paused: #D9AE62;
+    --gd-completed: #C2A8E0;
+    --gd-on-frame: #15120F;
+    --gd-on-frame-neutral: #EDE7DD;
+
+    --gd-star: #C9A466;
+    --gd-rare: #D9925A;
+    --gd-uncommon: #8FA8CF;
+    --gd-common: #968D80;
+    --gd-danger: #E8907F;
 }
 
 /* pagina de una vista migrada */
@@ -77,14 +95,14 @@
 
 .card-world,
 .cw-scope {
-    font-family: 'Barlow', system-ui, sans-serif;
+    font-family: var(--gd-font-text);
     font-size: 1rem;
     line-height: 1.5;
 }
 
 /* Dentro del mundo todo hereda la fuente del contenedor salvo los iconos.
    :where() deja la especificidad en la del contenedor para que las reglas
-   de cada vista (Barlow Condensed) sigan ganando. */
+   de cada vista (titulos en Gloock) sigan ganando. */
 .card-world :where(*:not(.pi)),
 .cw-scope :where(*:not(.pi)) {
     font-family: inherit;
@@ -98,7 +116,7 @@
 
 .card-world :focus-visible,
 .cw-scope :focus-visible {
-    outline: 2px solid var(--gd-pending);
+    outline: 2px solid var(--gd-focus);
     outline-offset: 2px;
 }
 
@@ -121,7 +139,7 @@
     align-items: baseline;
     gap: 8px;
     margin: 0 0 18px;
-    font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+    font-family: var(--gd-font-display);
     font-size: 2rem;
     font-weight: 800;
     line-height: 1.05;
@@ -130,7 +148,7 @@
 }
 
 .cw-count {
-    font-family: 'Barlow', sans-serif;
+    font-family: var(--gd-font-text);
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--gd-ink-3);
@@ -144,7 +162,7 @@
     padding: 2px 6px;
     border-radius: 6px;
     color: #FFFFFF;
-    font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+    font-family: var(--gd-font-display);
     font-size: 0.95rem;
     font-weight: 800;
     line-height: 1.3;

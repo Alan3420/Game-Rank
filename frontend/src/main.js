@@ -6,12 +6,8 @@ import { activable } from "./utils/activable.js";
 
 import 'primeicons/primeicons.css';
 import "./style.css";
-import "@fontsource/barlow/400.css";
-import "@fontsource/barlow/500.css";
-import "@fontsource/barlow/600.css";
-import "@fontsource/barlow/700.css";
-import "@fontsource/barlow-condensed/700.css";
-import "@fontsource/barlow-condensed/800.css";
+import "@fontsource/gloock/400.css";
+import "@fontsource-variable/hanken-grotesk";
 import "./styles/card-world.css";
 
 

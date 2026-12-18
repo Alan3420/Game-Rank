@@ -1,115 +1,129 @@
 <template>
-  <section class="fp" aria-labelledby="fp-title">
-    <h2 id="fp-title" class="fp__title">Filters</h2>
+  <div ref="raiz" class="fb">
+    <div class="fb__bar">
+      <div class="fb__filters" role="group" aria-label="Filter the catalog">
+        <div v-for="grupo in grupos" :key="grupo.id" class="fb__item">
+          <button
+            :ref="(el) => { disparadores[grupo.id] = el; }"
+            type="button"
+            class="fb__trigger"
+            :class="{ 'is-set': grupo.cuenta > 0 }"
+            :aria-expanded="abierto === grupo.id"
+            :aria-controls="'fb-pop-' + grupo.id"
+            @click="alternar(grupo.id)"
+          >
+            {{ grupo.titulo }}
+            <span v-if="grupo.cuenta > 0" class="fb__count">{{ grupo.cuenta }}</span>
+            <i aria-hidden="true" class="pi pi-chevron-down fb__chev"></i>
+          </button>
 
-    <fieldset class="fp__group">
-      <legend class="fp__legend">Sort by</legend>
-      <div class="fp__chips">
-        <button
-          v-for="opt in opcionesDeOrden"
-          :key="opt.value"
-          type="button"
-          class="fp__chip"
-          :aria-pressed="ordenLocal === opt.value"
-          @click="alternarOrden(opt.value)"
-        >{{ opt.label }}</button>
+          <Transition name="fb-pop">
+            <div v-if="abierto === grupo.id" :id="'fb-pop-' + grupo.id" class="fb__pop"
+              role="group" :aria-label="grupo.titulo" @keydown.esc.stop="cerrar(true)">
+
+              <div v-if="grupo.id !== 'year'" class="fb__options">
+                <button
+                  v-for="op in grupo.opciones"
+                  :key="op.value"
+                  type="button"
+                  class="fb__option"
+                  :aria-pressed="grupo.seleccion.includes(op.value)"
+                  @click="alternarOpcion(grupo.id, op.value)"
+                >
+                  <span class="fb__tick" aria-hidden="true"><i class="pi pi-check"></i></span>
+                  {{ op.label }}
+                </button>
+              </div>
+
+              <form v-else class="fb__years" @submit.prevent="aplicarAnios">
+                <label class="fb__year">
+                  <span>From</span>
+                  <input id="filtro-anio-desde" v-model.number="anioDesde" name="year_from" type="number"
+                    inputmode="numeric" autocomplete="off" min="1980" :max="anioActual" placeholder="1980" />
+                </label>
+                <span class="fb__dash" aria-hidden="true">–</span>
+                <label class="fb__year">
+                  <span>To</span>
+                  <input id="filtro-anio-hasta" v-model.number="anioHasta" name="year_to" type="number"
+                    inputmode="numeric" autocomplete="off" min="1980" :max="anioActual" :placeholder="String(anioActual)" />
+                </label>
+                <button type="submit" class="fb__apply">Apply</button>
+              </form>
+            </div>
+          </Transition>
+        </div>
       </div>
-    </fieldset>
 
-    <fieldset class="fp__group">
-      <legend class="fp__legend">Genres</legend>
-      <div class="fp__chips">
-        <button
-          v-for="genre in opcionesDeGenero"
-          :key="genre.value"
-          type="button"
-          class="fp__chip"
-          :aria-pressed="generosLocales.includes(genre.value)"
-          @click="alternarGenero(genre.value)"
-        >{{ genre.label }}</button>
+      <div class="fb__end">
+        <div class="fb__item fb__item--sort">
+          <button
+            :ref="(el) => { disparadores.sort = el; }"
+            type="button"
+            class="fb__trigger fb__trigger--sort"
+            aria-haspopup="menu"
+            :aria-expanded="abierto === 'sort'"
+            aria-controls="fb-pop-sort"
+            @click="alternar('sort')"
+          >
+            <span class="fb__sort-label">Sort</span>
+            {{ etiquetaOrden }}
+            <i aria-hidden="true" class="pi pi-chevron-down fb__chev"></i>
+          </button>
+
+          <Transition name="fb-pop">
+            <div v-if="abierto === 'sort'" id="fb-pop-sort" class="fb__pop fb__pop--end" role="menu"
+              aria-label="Sort by" @keydown.esc.stop="cerrar(true)" @keydown="moverEnMenu">
+              <button
+                v-for="op in opcionesDeOrden"
+                :key="op.value"
+                type="button"
+                role="menuitemradio"
+                class="fb__option"
+                :aria-checked="filters.ordering === op.value"
+                @click="elegirOrden(op.value)"
+              >
+                <span class="fb__tick" aria-hidden="true"><i class="pi pi-check"></i></span>
+                {{ op.label }}
+              </button>
+            </div>
+          </Transition>
+        </div>
+
+        <slot />
       </div>
-    </fieldset>
-
-    <fieldset class="fp__group">
-      <legend class="fp__legend">Platforms</legend>
-      <div class="fp__chips">
-        <button
-          v-for="plat in opcionesDePlataforma"
-          :key="plat.value"
-          type="button"
-          class="fp__chip"
-          :aria-pressed="plataformasLocales.includes(plat.value)"
-          @click="alternarPlataforma(plat.value)"
-        >{{ plat.label }}</button>
-      </div>
-    </fieldset>
-
-    <fieldset class="fp__group">
-      <legend class="fp__legend">Release year</legend>
-      <div class="fp__years">
-        <label class="fp__year">
-          <span>From</span>
-          <input
-            id="filtro-anio-desde"
-            name="year_from"
-            type="number"
-            inputmode="numeric"
-            autocomplete="off"
-            v-model.number="fechaDesdeLocal"
-            min="1980"
-            :max="anioActual"
-            placeholder="1980"
-          />
-        </label>
-        <label class="fp__year">
-          <span>To</span>
-          <input
-            id="filtro-anio-hasta"
-            name="year_to"
-            type="number"
-            inputmode="numeric"
-            autocomplete="off"
-            v-model.number="fechaHastaLocal"
-            min="1980"
-            :max="anioActual"
-            :placeholder="String(anioActual)"
-          />
-        </label>
-      </div>
-    </fieldset>
-
-    <div class="fp__actions">
-      <button type="button" class="fp__btn fp__btn--ghost" @click="manejarLimpiar">Clear</button>
-      <button type="button" class="fp__btn fp__btn--primary" @click="manejarAplicar">Apply filters</button>
     </div>
-  </section>
+
+    <!-- filtros aplicados: cada uno se quita por separado -->
+    <ul v-if="fichas.length" class="fb__tokens" aria-label="Applied filters">
+      <li v-for="ficha in fichas" :key="ficha.clave">
+        <button type="button" class="fb__token" :aria-label="'Remove filter ' + ficha.label" @click="quitarFicha(ficha)">
+          {{ ficha.label }}
+          <i aria-hidden="true" class="pi pi-times"></i>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="fb__clear" @click="$emit('clear')">Clear all</button>
+      </li>
+    </ul>
+  </div>
 </template>
 
 <script>
-// Panel lateral con los filtros del catalogo (orden, generos, plataformas,
-// rango de anios). El componente solo mantiene el estado LOCAL mientras
-// el usuario va marcando opciones; cuando pulsa "Apply" emite el objeto
-// completo al padre con @apply, y este decide cuando recargar la lista.
-//
-// Se muestra como barra lateral del catalogo; en movil el padre la
-// despliega como cajon. "ordering" llega del padre para que el orden
-// elegido desde la cabecera de la checklist se refleje aqui.
+// Barra de filtros del catalogo, al estilo de las colecciones de museo:
+// cada grupo (genero, plataforma, año) abre su desplegable y el orden va
+// al otro extremo. Los cambios se aplican solos (con una pequeña espera
+// para agrupar varios clics) y lo aplicado queda como fichas que se
+// quitan una a una. El padre es la fuente de verdad: recibe "filters" y
+// recibe de vuelta el objeto completo con @apply.
+var ESPERA_MS = 450;
+
 export default {
   name: 'FilterPanel',
 
   props: {
-    ordering: {
-      type: String,
-      default: ''
-    }
-  },
-
-  watch: {
-    ordering: {
-      immediate: true,
-      handler(valor) {
-        this.ordenLocal = valor || '';
-      }
+    filters: {
+      type: Object,
+      required: true
     }
   },
 
@@ -117,30 +131,25 @@ export default {
 
   data() {
     return {
-      // Estado interno mientras el usuario configura los filtros.
-      // No se sincroniza al padre hasta pulsar "Apply".
-      ordenLocal: '',
-      generosLocales: [],
-      plataformasLocales: [],
-      fechaDesdeLocal: '',
-      fechaHastaLocal: '',
-
-      // Anio actual para limitar el input "To" y usarlo como placeholder.
+      abierto: null,
       anioActual: new Date().getFullYear(),
+      anioDesde: '',
+      anioHasta: '',
+      // seleccion en curso mientras corre la espera
+      generos: [],
+      plataformas: [],
 
-      // Opciones disponibles del select de ordenacion (mapeadas al param
-      // que espera RAWG en su API).
       opcionesDeOrden: [
-        { value: '', label: 'Relevance', icon: 'pi-sparkles' },
-        { value: '-rating', label: 'Top Rated', icon: 'pi-star-fill' },
-        { value: '-metacritic', label: 'Metacritic', icon: 'pi-chart-bar' },
-        { value: '-released', label: 'Newest', icon: 'pi-calendar' },
-        { value: 'name', label: 'A–Z', icon: 'pi-sort-alpha-down' },
-        { value: '-added', label: 'Popular', icon: 'pi-bolt' }
+        { value: '', label: 'Relevance' },
+        { value: '-rating', label: 'Top rated' },
+        { value: '-metacritic', label: 'Metacritic' },
+        { value: '-released', label: 'Newest' },
+        { value: 'released', label: 'Oldest' },
+        { value: 'name', label: 'Name, A to Z' },
+        { value: '-added', label: 'Most popular' }
       ],
 
-      // Lista de generos disponibles. Los "value" son los slugs que usa
-      // RAWG; los "label" son los textos que ve el usuario en ingles.
+      // "value" son los slugs que usa RAWG
       opcionesDeGenero: [
         { value: 'action', label: 'Action' },
         { value: 'adventure', label: 'Adventure' },
@@ -158,89 +167,195 @@ export default {
         { value: 'platformer', label: 'Platformer' }
       ],
 
-      // Plataformas mas comunes. El "value" es el id numerico de RAWG.
+      // "value" es el id numerico de plataforma en RAWG
       opcionesDePlataforma: [
-        { value: '4', label: 'PC', icon: 'pi-desktop' },
-        { value: '187', label: 'PS5', icon: null },
-        { value: '18', label: 'PS4', icon: null },
-        { value: '186', label: 'Xbox X/S', icon: null },
-        { value: '1', label: 'Xbox One', icon: null },
-        { value: '7', label: 'Switch', icon: null },
-        { value: '3', label: 'iOS', icon: 'pi-apple' },
-        { value: '21', label: 'Android', icon: 'pi-android' }
+        { value: '4', label: 'PC' },
+        { value: '187', label: 'PlayStation 5' },
+        { value: '18', label: 'PlayStation 4' },
+        { value: '186', label: 'Xbox Series X/S' },
+        { value: '1', label: 'Xbox One' },
+        { value: '7', label: 'Nintendo Switch' },
+        { value: '3', label: 'iOS' },
+        { value: '21', label: 'Android' }
       ]
     };
   },
 
-  methods: {
-
-    // Selecciona el orden indicado. Si el usuario hace click en el orden
-    // que ya estaba activo, lo desactiva (toggle).
-    alternarOrden(valor) {
-      this.ordenLocal = valor;
+  computed: {
+    grupos() {
+      return [
+        { id: 'genre', titulo: 'Genre', opciones: this.opcionesDeGenero, seleccion: this.generos, cuenta: this.generos.length },
+        { id: 'platform', titulo: 'Platform', opciones: this.opcionesDePlataforma, seleccion: this.plataformas, cuenta: this.plataformas.length },
+        { id: 'year', titulo: 'Release year', opciones: [], seleccion: [], cuenta: (this.filters.dateFrom || this.filters.dateTo) ? 1 : 0 }
+      ];
     },
 
-    // Anade o quita un genero de la seleccion local segun si ya estaba.
-    alternarGenero(valor) {
-      var indice = this.generosLocales.indexOf(valor);
-      if (indice === -1) {
-        this.generosLocales.push(valor);
-      } else {
-        this.generosLocales.splice(indice, 1);
-      }
+    etiquetaOrden() {
+      var actual = this.filters.ordering || '';
+      var op = this.opcionesDeOrden.find(function (o) { return o.value === actual; });
+      if (op) return op.label;
+      // ordenes que solo llegan desde la cabecera de la lista
+      var otros = { metacritic: 'Metacritic, low first', '-name': 'Name, Z to A' };
+      return otros[actual] || 'Relevance';
     },
 
-    // Mismo patron que generos pero para plataformas.
-    alternarPlataforma(valor) {
-      var indice = this.plataformasLocales.indexOf(valor);
-      if (indice === -1) {
-        this.plataformasLocales.push(valor);
-      } else {
-        this.plataformasLocales.splice(indice, 1);
-      }
-    },
-
-    // Construye el objeto de filtros y lo emite al padre.
-    // Copiamos los arrays para que el padre no quede atado a nuestro estado interno.
-    manejarAplicar() {
-
-      var copiaGeneros = [];
-      for (var i = 0; i < this.generosLocales.length; i++) {
-        copiaGeneros.push(this.generosLocales[i]);
-      }
-
-      var copiaPlataformas = [];
-      for (var j = 0; j < this.plataformasLocales.length; j++) {
-        copiaPlataformas.push(this.plataformasLocales[j]);
-      }
-
-      var fechaDesde = '';
-      if (this.fechaDesdeLocal) {
-        fechaDesde = this.fechaDesdeLocal;
-      }
-
-      var fechaHasta = '';
-      if (this.fechaHastaLocal) {
-        fechaHasta = this.fechaHastaLocal;
-      }
-
-      this.$emit('apply', {
-        ordering: this.ordenLocal,
-        genres: copiaGeneros,
-        platforms: copiaPlataformas,
-        dateFrom: fechaDesde,
-        dateTo: fechaHasta
+    fichas() {
+      var lista = [];
+      var self = this;
+      this.filters.genres.forEach(function (v) {
+        var op = self.opcionesDeGenero.find(function (o) { return o.value === v; });
+        lista.push({ clave: 'g-' + v, tipo: 'genre', valor: v, label: op ? op.label : v });
       });
+      this.filters.platforms.forEach(function (v) {
+        var op = self.opcionesDePlataforma.find(function (o) { return o.value === v; });
+        lista.push({ clave: 'p-' + v, tipo: 'platform', valor: v, label: op ? op.label : v });
+      });
+      if (this.filters.dateFrom || this.filters.dateTo) {
+        var desde = this.filters.dateFrom;
+        var hasta = this.filters.dateTo;
+        var texto = this.filters.dateFrom && !this.filters.dateTo ? 'From ' + desde
+          : !this.filters.dateFrom ? 'Up to ' + hasta
+          : desde + '–' + hasta;
+        lista.push({ clave: 'y', tipo: 'year', label: texto });
+      }
+      return lista;
+    }
+  },
+
+  watch: {
+    filters: {
+      immediate: true,
+      deep: true,
+      handler(f) {
+        this.generos = f.genres.slice();
+        this.plataformas = f.platforms.slice();
+        this.anioDesde = f.dateFrom || '';
+        this.anioHasta = f.dateTo || '';
+      }
+    }
+  },
+
+  created() {
+    // botones que abren cada desplegable, para devolverles el foco;
+    // fuera de data porque no necesitan ser reactivos
+    this.disparadores = {};
+  },
+
+  mounted() {
+    document.addEventListener('mousedown', this.cerrarSiFuera);
+  },
+
+  beforeUnmount() {
+    document.removeEventListener('mousedown', this.cerrarSiFuera);
+    clearTimeout(this._espera);
+  },
+
+  methods: {
+    alternar(id) {
+      this.abierto = this.abierto === id ? null : id;
+      if (this.abierto) {
+        this.$nextTick(this.enfocarPrimero);
+      }
     },
 
-    // Resetea el estado local y avisa al padre con @clear.
-    manejarLimpiar() {
-      this.ordenLocal = '';
-      this.generosLocales = [];
-      this.plataformasLocales = [];
-      this.fechaDesdeLocal = '';
-      this.fechaHastaLocal = '';
-      this.$emit('clear');
+    enfocarPrimero() {
+      var pop = this.$refs.raiz && this.$refs.raiz.querySelector('.fb__pop');
+      if (!pop) return;
+      var primero = pop.querySelector('[aria-checked="true"]') || pop.querySelector('input, button');
+      if (primero) primero.focus();
+    },
+
+    cerrar(devolverFoco) {
+      var id = this.abierto;
+      this.abierto = null;
+      this.emitirYa();
+      if (devolverFoco && id && this.disparadores[id]) {
+        this.disparadores[id].focus();
+      }
+    },
+
+    cerrarSiFuera(evento) {
+      if (this.abierto && this.$refs.raiz && !this.$refs.raiz.contains(evento.target)) {
+        this.cerrar(false);
+      }
+    },
+
+    // flechas arriba y abajo dentro del menu de orden
+    moverEnMenu(e) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      var items = Array.prototype.slice.call(e.currentTarget.querySelectorAll('[role="menuitemradio"]'));
+      var i = items.indexOf(document.activeElement);
+      var siguiente = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+      items[siguiente].focus();
+    },
+
+    alternarOpcion(grupo, valor) {
+      var lista = grupo === 'genre' ? this.generos : this.plataformas;
+      var i = lista.indexOf(valor);
+      if (i === -1) {
+        lista.push(valor);
+      } else {
+        lista.splice(i, 1);
+      }
+      this.programarEmision();
+    },
+
+    programarEmision() {
+      clearTimeout(this._espera);
+      this._espera = setTimeout(this.emitirYa, ESPERA_MS);
+    },
+
+    // emite solo si la seleccion difiere de lo aplicado
+    emitirYa() {
+      clearTimeout(this._espera);
+      var igual = function (a, b) {
+        return a.length === b.length && a.every(function (x) { return b.includes(x); });
+      };
+      if (igual(this.generos, this.filters.genres) && igual(this.plataformas, this.filters.platforms)) {
+        return;
+      }
+      this.emitir({ genres: this.generos.slice(), platforms: this.plataformas.slice() });
+    },
+
+    emitir(cambios) {
+      this.$emit('apply', Object.assign({
+        ordering: this.filters.ordering,
+        genres: this.filters.genres.slice(),
+        platforms: this.filters.platforms.slice(),
+        dateFrom: this.filters.dateFrom,
+        dateTo: this.filters.dateTo
+      }, cambios));
+    },
+
+    aplicarAnios() {
+      var desde = this.anioDesde || '';
+      var hasta = this.anioHasta || '';
+      // si vienen al reves se ordenan en lugar de devolver cero juegos
+      if (desde && hasta && desde > hasta) {
+        var t = desde; desde = hasta; hasta = t;
+      }
+      this.abierto = null;
+      this.emitir({ dateFrom: desde, dateTo: hasta });
+      if (this.disparadores.year) this.disparadores.year.focus();
+    },
+
+    elegirOrden(valor) {
+      this.abierto = null;
+      if (this.disparadores.sort) this.disparadores.sort.focus();
+      if (valor !== this.filters.ordering) {
+        this.emitir({ ordering: valor });
+      }
+    },
+
+    quitarFicha(ficha) {
+      if (ficha.tipo === 'genre') {
+        this.emitir({ genres: this.filters.genres.filter(function (v) { return v !== ficha.valor; }) });
+      } else if (ficha.tipo === 'platform') {
+        this.emitir({ platforms: this.filters.platforms.filter(function (v) { return v !== ficha.valor; }) });
+      } else {
+        this.emitir({ dateFrom: '', dateTo: '' });
+      }
     }
   }
 };

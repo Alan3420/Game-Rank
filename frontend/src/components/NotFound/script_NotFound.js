@@ -1,30 +1,22 @@
-import { useRouter, useRoute } from 'vue-router';
+import { estadoAutenticacion } from '../../store/autenticacion.js';
 
 export default {
   name: 'NotFound',
 
-  data() {
-    return {
-      router: null,
-      ruta: ''
-    };
-  },
-
-  mounted() {
-    this.router = useRouter();
-    this.ruta = useRoute().path;
+  computed: {
+    conSesion() {
+      return Boolean(estadoAutenticacion.usuario);
+    }
   },
 
   methods: {
-
-    // Boton "Go back": intenta volver atras en el historial del navegador.
-    // Si la pestana se abrio directamente en la URL 404 no hay historial
-    // al que volver, asi que en ese caso lo llevamos al inicio igualmente.
+    // Si la pestana se abrio directamente en la direccion rota no hay
+    // historial dentro del sitio al que volver: se va al inicio
     volver() {
-      if (window.history.length > 1) {
-        this.router.go(-1);
+      if (window.history.state && window.history.state.back) {
+        this.$router.back();
       } else {
-        this.router.push('/');
+        this.$router.push('/');
       }
     }
   }

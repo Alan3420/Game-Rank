@@ -8,10 +8,10 @@
         </div>
         <nav class="ad-nav" aria-label="Administration">
           <router-link to="/admin/users" class="ad-nav__link">
-            <i aria-hidden="true" class="pi pi-users"></i> Users
+            Users
           </router-link>
           <router-link to="/admin/comments" class="ad-nav__link" aria-current="page">
-            <i aria-hidden="true" class="pi pi-comments"></i> Comments
+            Comments
           </router-link>
         </nav>
       </header>
@@ -20,7 +20,7 @@
         <label class="ad-search">
           <i aria-hidden="true" class="pi pi-search"></i>
           <input v-model="filtro" type="search" name="filtro_comentarios" autocomplete="off"
-            aria-label="Search comments by user, game number or text" placeholder="Search by user, game No. or text…" />
+            aria-label="Search comments by user, game number or text" placeholder="Search by user, game number or text…" />
         </label>
         <p class="ad-tools__count" aria-live="polite">
           <template v-if="!loading">{{ comentariosFiltrados.length }} of {{ comentarios.length }}</template>
@@ -58,10 +58,10 @@
                 </span>
               </td>
               <td role="cell" class="ad-cell-game">
-                <router-link :to="'/game/' + c.id_game_api" class="ad-game" target="_blank"
-                  :aria-label="'Open game No. ' + c.id_game_api + ' in a new tab'">
-                  No. {{ c.id_game_api }}
+                <router-link :to="'/game/' + c.id_game_api" class="ad-game" target="_blank">
+                  Game {{ c.id_game_api }}
                   <i aria-hidden="true" class="pi pi-external-link"></i>
+                  <span class="sr-only">(opens in a new tab)</span>
                 </router-link>
               </td>
               <td role="cell" class="ad-cell-text">
@@ -83,7 +83,6 @@
       </div>
 
       <div v-else class="ad-empty">
-        <i aria-hidden="true" class="pi pi-comments"></i>
         <p>{{ filtro ? 'No comments match "' + filtro + '".' : 'No comments yet.' }}</p>
       </div>
     </div>

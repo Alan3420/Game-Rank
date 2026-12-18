@@ -26,6 +26,11 @@ export default {
 
   computed: {
 
+    consultaRedirect() {
+      var destino = this.$route.query.redirect;
+      return typeof destino === 'string' ? { redirect: destino } : {};
+    },
+
     nicknameValido() {
       var patron = /^[a-zA-Z0-9_]{3,30}$/;
       if (patron.test(this.nickname)) {
@@ -169,11 +174,11 @@ export default {
           this.password
         );
 
-        notificaciones.success("Your account was created successfully. You can now sign in.", {
+        notificaciones.success("Your gallery is ready. Sign in to start hanging games.", {
           title: "Account created"
         });
 
-        this.$router.push('/login');
+        this.$router.push({ path: '/login', query: this.consultaRedirect });
 
       } catch (error) {
 
@@ -191,6 +196,7 @@ export default {
           });
 
         } else {
+          this.errorMessage = "Your gallery wasn't opened. Check your details and connection, then try again.";
           notificaciones.error("Account wasn't created. Check your details and try again in a few minutes.", {
             title: "Registration error"
           });

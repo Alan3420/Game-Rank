@@ -1,27 +1,39 @@
 <template>
   <Teleport to="body">
-    <div class="toast-stack cw-scope" aria-live="polite" aria-atomic="true">
+    <!-- regiones vivas fijas: el lector de pantalla anuncia aqui; la pila
+         visual de abajo no es una region viva para no leerlo dos veces -->
+    <div class="sr-only" role="status" aria-live="polite">{{ notificaciones.state.anuncio }}</div>
+    <div class="sr-only" role="alert">{{ notificaciones.state.alerta }}</div>
+
+    <section class="toast-stack cw-scope" aria-label="Notifications"
+      @mouseenter="notificaciones.pausar" @mouseleave="notificaciones.reanudar"
+      @focusin="notificaciones.pausar" @focusout="alSalirFoco">
       <TransitionGroup name="toast">
-        <div v-for="item in notificaciones.state.items" :key="item.id" class="toast" :class="`toast-${item.type}`"
-          role="status">
-          <div class="toast-icon">
-            <i aria-hidden="true" class="pi" :class="item.icon"></i>
-          </div>
+        <div v-for="item in notificaciones.state.items" :key="item.id" class="toast" :class="`toast-${item.type}`">
+          <i aria-hidden="true" class="pi toast-icon" :class="item.icon"></i>
           <div class="toast-body">
             <p class="toast-title">{{ item.title }}</p>
             <p class="toast-message">{{ item.message }}</p>
           </div>
-          <button class="toast-close" @click="notificaciones.remove(item.id)" aria-label="Close notification">
+          <button type="button" class="toast-close" @click="notificaciones.remove(item.id)"
+            :aria-label="'Dismiss: ' + item.title">
             <i aria-hidden="true" class="pi pi-times"></i>
           </button>
         </div>
       </TransitionGroup>
-    </div>
+    </section>
   </Teleport>
 </template>
 
 <script setup>
 import { notificaciones } from '../../store/notificaciones';
+
+// el foco sale de la pila (no solo de un aviso a otro): se reanuda
+function alSalirFoco(evento) {
+  if (!evento.currentTarget.contains(evento.relatedTarget)) {
+    notificaciones.reanudar();
+  }
+}
 </script>
 
 <style scoped src="./styles_NotificationToast.css"></style>

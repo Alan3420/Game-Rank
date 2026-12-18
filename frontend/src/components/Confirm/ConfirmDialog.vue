@@ -5,9 +5,6 @@
         @keydown.esc="confirmacion.responder(false)">
         <div class="ext-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-dialog-title"
           aria-describedby="confirm-dialog-body">
-          <div class="ext-modal__icon" :class="{ 'ext-modal__icon--danger': confirmacion.state.danger }">
-            <i class="pi" :class="confirmacion.state.danger ? 'pi-trash' : 'pi-question'" aria-hidden="true"></i>
-          </div>
           <h2 id="confirm-dialog-title" class="ext-modal__title">{{ confirmacion.state.title }}</h2>
           <p id="confirm-dialog-body" class="ext-modal__body">{{ confirmacion.state.message }}</p>
           <div class="ext-modal__actions">

@@ -1,391 +1,319 @@
 <template>
-  <div class="home card-world">
+  <div class="hm card-world">
+
+    <!-- ══ LA SALA DE PROYECCION (invitado y jugador) ══
+         Base estatica: trailer a pantalla completa y los otros dos debajo.
+         .is-wall (proyeccion.js) la convierte en la pared de tres pantallas
+         que el scroll va montando. -->
+    <section ref="sala" class="hm-sala" data-sala="stage" aria-labelledby="hm-title">
+      <div class="hm-sala__pin" data-sala="pin">
+        <div class="hm-sala__light" data-sala="light" aria-hidden="true"></div>
+
+        <figure v-if="laterales[0]" class="hm-screen hm-screen--side hm-screen--left" data-sala="left">
+          <div class="hm-screen__art">
+            <video :src="fuenteVideo(laterales[0], false)" :poster="cartel(laterales[0])"
+              muted loop playsinline preload="none" aria-hidden="true"></video>
+          </div>
+          <div class="hm-screen__frame" aria-hidden="true"></div>
+          <figcaption class="hm-screen__label" data-sala="label">
+            <router-link :to="'/game/' + laterales[0].id" class="hm-screen__name">{{ laterales[0].name }}</router-link>
+            <span>{{ unirDatos(anioDe(laterales[0].release_date), laterales[0].metacritic ? 'Metacritic ' + laterales[0].metacritic : '') }}</span>
+          </figcaption>
+        </figure>
+
+        <figure class="hm-screen hm-screen--main" data-sala="main">
+          <div class="hm-screen__art">
+            <video v-if="principal" :src="fuenteVideo(principal, true)" :poster="cartel(principal)"
+              muted loop playsinline :preload="videoPausado ? 'none' : 'auto'" aria-hidden="true"></video>
+            <Skeleton v-else-if="!trailersListos" class="hm-screen__skel" radius="0" />
+          </div>
+          <div class="hm-screen__frame" data-sala="frame" aria-hidden="true"></div>
+          <figcaption v-if="principal" class="hm-screen__label hm-screen__label--main" data-sala="label">
+            <router-link :to="'/game/' + principal.id" class="hm-screen__name">{{ principal.name }}</router-link>
+            <span>{{ unirDatos(anioDe(principal.release_date), principal.metacritic ? 'Metacritic ' + principal.metacritic : '') }}</span>
+          </figcaption>
+        </figure>
+
+        <figure v-if="laterales[1]" class="hm-screen hm-screen--side hm-screen--right" data-sala="right">
+          <div class="hm-screen__art">
+            <video :src="fuenteVideo(laterales[1], false)" :poster="cartel(laterales[1])"
+              muted loop playsinline preload="none" aria-hidden="true"></video>
+          </div>
+          <div class="hm-screen__frame" aria-hidden="true"></div>
+          <figcaption class="hm-screen__label" data-sala="label">
+            <router-link :to="'/game/' + laterales[1].id" class="hm-screen__name">{{ laterales[1].name }}</router-link>
+            <span>{{ unirDatos(anioDe(laterales[1].release_date), laterales[1].metacritic ? 'Metacritic ' + laterales[1].metacritic : '') }}</span>
+          </figcaption>
+        </figure>
+
+        <div class="hm-sala__shade" data-sala="shade" aria-hidden="true"></div>
+
+        <header class="hm-intro" data-sala="intro">
+          <template v-if="!esJugador">
+            <h1 id="hm-title" class="hm-intro__title">A private gallery for every game you play.</h1>
+            <p class="hm-intro__lead">
+              Hang what you're playing, what's next and what you've finished,
+              and read what other players think before you start.
+            </p>
+            <div class="hm-intro__actions">
+              <router-link to="/register" class="hm-btn hm-btn--light">Open your gallery</router-link>
+              <router-link to="/login" class="hm-btn hm-btn--outline-light">Sign in</router-link>
+            </div>
+          </template>
+          <template v-else>
+            <h1 id="hm-title" class="hm-intro__title">Welcome back, {{ nombreJugador }}.</h1>
+            <p class="hm-intro__lead" :class="{ 'is-waiting': !favoritosCargados }">{{ fraseGaleria || '\u00a0' }}</p>
+            <div class="hm-intro__actions">
+              <router-link to="/user/profile" class="hm-btn hm-btn--light">Open your gallery</router-link>
+              <router-link to="/content/overview" class="hm-btn hm-btn--outline-light">Browse the catalog</router-link>
+            </div>
+          </template>
+        </header>
+
+        <div class="hm-sala__controls">
+          <p class="hm-cue" data-sala="cue" aria-hidden="true">
+            <span>Scroll to hang the wall</span>
+            <i class="pi pi-arrow-down"></i>
+          </p>
+          <button v-if="principal" type="button" class="hm-play" @click="alternarVideos"
+            :aria-label="videoPausado ? 'Play trailers' : 'Pause trailers'">
+            <i aria-hidden="true" class="pi" :class="videoPausado ? 'pi-play' : 'pi-pause'"></i>
+          </button>
+        </div>
+      </div>
+    </section>
 
     <!-- ══ INVITADO ══ -->
-    <div v-if="!estadoAutenticacion.usuario" class="hm-shell">
-      <section class="hm-guest" aria-labelledby="hm-guest-title">
-        <div class="hm-guest__text">
-          <h1 id="hm-guest-title" class="hm-guest__title">Every game you play becomes a card you own.</h1>
-          <p class="hm-guest__lead">
-            Find games, read what the community thinks, and keep your collection in one album:
-            pending, playing, paused or completed.
+    <template v-if="!esJugador">
+      <section class="hm-shell hm-rooms" aria-labelledby="hm-rooms-title">
+        <div class="hm-rooms__head" data-reveal>
+          <h2 id="hm-rooms-title" class="hm-h2">Every game gets a room.</h2>
+          <p class="hm-lead">
+            Your gallery has four rooms, and a game moves between them as you play.
+            Pick where {{ juegoDemo.name }} would hang.
           </p>
-          <div class="hm-guest__actions">
-            <button type="button" class="hm-btn hm-btn--primary" @click="irARegistro">
-              <i aria-hidden="true" class="pi pi-user-plus"></i>
-              Create an account
-            </button>
-            <button type="button" class="hm-btn hm-btn--ghost" @click="irALogin">
-              <i aria-hidden="true" class="pi pi-sign-in"></i>
-              Sign in
-            </button>
-          </div>
         </div>
 
-        <figure class="hm-trailer cw-frame">
-          <div class="hm-trailer__face">
-            <div v-if="heroVideo && heroVideo.name" class="hm-trailer__band">
-              <span class="hm-trailer__name">{{ heroVideo.name }}</span>
-              <span class="cw-mc" :class="claseMetacritic(heroVideo.metacritic)"><span class="sr-only">Metacritic</span>{{ heroVideo.metacritic ?? '—' }}</span>
-            </div>
-            <div class="hm-trailer__art">
-              <video v-if="heroVideo" ref="heroVideoRef" :autoplay="!videoPausado" muted loop playsinline aria-hidden="true">
-                <source :src="heroVideo.video_url" type="video/mp4" />
-              </video>
-              <Skeleton v-else-if="!heroVideoCargado" class="hm-trailer__skel" radius="0" />
-              <p v-else class="hm-trailer__none">Trailer unavailable right now.</p>
-              <button v-if="heroVideo" type="button" class="hm-trailer__toggle" @click="alternarVideo"
-                :aria-label="videoPausado ? 'Play trailer' : 'Pause trailer'">
-                <i aria-hidden="true" class="pi" :class="videoPausado ? 'pi-play' : 'pi-pause'"></i>
+        <div class="hm-rooms__body" data-reveal>
+          <div class="hm-rooms__piece">
+            <MiniCard :game="juegoDemo" :status="estadoDemo" />
+          </div>
+          <ul class="hm-rooms__list" aria-label="Pick a room">
+            <li v-for="(key, i) in ORDEN_SALAS" :key="key">
+              <button type="button" class="hm-room cw-frame" :class="'cw-frame--' + key"
+                :aria-pressed="estadoDemo === key" @click="estadoDemo = key">
+                <span class="hm-room__no" aria-hidden="true">{{ NUMERALES[i] }}</span>
+                <span class="hm-room__name">{{ STATUS_META[key].label }}</span>
+                <span class="hm-room__desc">{{ STATUS_META[key].desc }}</span>
               </button>
-            </div>
-            <figcaption class="hm-trailer__caption">
-              <span v-if="heroVideo && heroVideo.id" class="hm-trailer__number">No. {{ heroVideo.id }}</span>
-              <span v-else>Featured trailer</span>
-              <span>Data by RAWG</span>
-            </figcaption>
-          </div>
-        </figure>
+            </li>
+          </ul>
+        </div>
       </section>
 
-      <!-- prueba: el invitado coloca el juego del trailer en su lista -->
-      <section class="hm-try" aria-labelledby="hm-try-title">
-        <div class="hm-try__card">
-          <MiniCard :game="juegoDemo" :status="estadoDemo" />
-        </div>
-        <div class="hm-try__text">
-          <h2 id="hm-try-title" class="cw-h2">
-            {{ heroVideo && heroVideo.name ? 'Where is ' + heroVideo.name + ' on your list?' : 'Where is your next game on your list?' }}
-          </h2>
-          <p class="hm-try__lead">Mark every game you play and keep your list in order. Try it:</p>
-          <div class="hm-try__options" role="group" aria-label="Pick a status">
-            <button v-for="key in STATUS_LIST" :key="key" type="button" class="hm-try__opt cw-frame"
-              :class="'cw-frame--' + key" :aria-pressed="estadoDemo === key" @click="estadoDemo = key">
-              <StatusIcon :status="key" class="pi" />
-              {{ STATUS_META[key].label }}
-              <span class="hm-try__desc">{{ STATUS_META[key].desc }}</span>
-            </button>
-          </div>
-          <p class="hm-try__cta">
-            <button type="button" class="hm-btn hm-btn--primary" @click="irARegistro">
-              <i aria-hidden="true" class="pi pi-user-plus"></i>
-              Start your list
-            </button>
-            <span class="hm-muted">Sign up to save your list.</span>
-          </p>
+      <section class="hm-shell hm-close" aria-labelledby="hm-close-title" data-reveal>
+        <h2 id="hm-close-title" class="hm-h2">Your walls are waiting.</h2>
+        <div class="hm-close__actions">
+          <router-link to="/register" class="hm-btn hm-btn--solid">Open your gallery</router-link>
+          <router-link to="/login" class="hm-btn hm-btn--line">Sign in</router-link>
         </div>
       </section>
-    </div>
+    </template>
 
     <!-- ══ JUGADOR ══ -->
-    <div v-else class="hm-shell">
+    <template v-else>
 
-      <header class="hm-greet">
-        <h1 class="hm-greet__title">Welcome back, {{ nombreJugador }}</h1>
-        <dl class="hm-greet__totals" aria-label="Your totals">
-          <div>
-            <dt>In your album</dt>
-            <dd>{{ stats ? stats.coleccion.total : coleccion.length }}</dd>
+      <!-- lo que tiene colgado, primero lo que esta jugando -->
+      <section v-if="enPared.length" class="hm-shell hm-section" aria-labelledby="hm-walls-title">
+        <div class="hm-head">
+          <h2 id="hm-walls-title" class="hm-h2">On your walls</h2>
+          <router-link to="/user/profile" class="hm-link">
+            Open your gallery
+            <i aria-hidden="true" class="pi pi-arrow-right"></i>
+          </router-link>
+        </div>
+        <ul class="hm-grid hm-grid--walls">
+          <li v-for="juego in enPared" :key="juego.id">
+            <MiniCard :game="juego" :status="juego.status || null" can-change-status
+              @update:status="manejarActualizacionEstado" />
+          </li>
+        </ul>
+      </section>
+
+      <!-- descubrir: lo que aun no tiene -->
+      <section class="hm-shell hm-section" aria-labelledby="hm-discover-title">
+        <div class="hm-head">
+          <div class="hm-head__text">
+            <h2 id="hm-discover-title" class="hm-h2">Discover</h2>
+            <p class="hm-muted">Games that aren't in your gallery yet.</p>
           </div>
-          <div>
-            <dt>Favorites</dt>
-            <dd>{{ stats ? stats.favoritos : '—' }}</dd>
+          <div class="hm-tabs" role="tablist" aria-label="Discover list"
+            @keydown="moverPestana($event, PESTANAS_DESCUBRIR.map(function (p) { return p.key; }), tabDescubrir, elegirDescubrir)">
+            <button v-for="p in PESTANAS_DESCUBRIR" :key="p.key" :id="'hm-disc-' + p.key" type="button" role="tab"
+              class="hm-tabs__btn" :aria-selected="tabDescubrir === p.key" :tabindex="tabDescubrir === p.key ? 0 : -1"
+              aria-controls="hm-discover-panel" @click="elegirDescubrir(p.key)">{{ p.label }}</button>
           </div>
-          <div>
-            <dt>Reviews</dt>
-            <dd>{{ stats ? stats.comentarios : '—' }}</dd>
+        </div>
+
+        <div id="hm-discover-panel" role="tabpanel" :aria-labelledby="'hm-disc-' + tabDescubrir" :aria-busy="descubrirLoading">
+          <ul v-if="descubrirLoading" class="hm-grid" aria-hidden="true">
+            <li v-for="n in 10" :key="n" class="hm-grid__skel">
+              <Skeleton class="hm-grid__skel-art" radius="2px" />
+              <Skeleton width="80%" height="1.1rem" radius="2px" />
+            </li>
+          </ul>
+          <div v-else-if="descubrir.length === 0" class="hm-empty">
+            <p>Nothing new on this wall right now.</p>
+            <router-link to="/content/overview" class="hm-btn hm-btn--line">Browse the catalog</router-link>
           </div>
-          <div>
-            <dt>Avg. rating</dt>
-            <dd>
-              <i v-if="stats && stats.rating_medio" aria-hidden="true" class="pi pi-star-fill"></i>
-              {{ stats && stats.rating_medio ? stats.rating_medio : '—' }}
-            </dd>
-          </div>
-        </dl>
-      </header>
-
-      <!-- ── DESCUBRIR (protagonista) + RESUMEN DEL ALBUM ── -->
-      <div class="hm-main">
-
-        <section class="hm-discover" aria-labelledby="hm-discover-title">
-          <div class="hm-discover__head">
-            <div>
-              <h2 id="hm-discover-title" class="cw-h2">Discover</h2>
-              <p class="hm-muted">Games you haven't added yet. Add one, or rate what you've played.</p>
-            </div>
-            <div class="hm-seg" role="tablist" aria-label="Discover list"
-              @keydown="moverPestana($event, PESTANAS_DESCUBRIR.map(function (p) { return p.key; }), tabDescubrir, elegirDescubrir)">
-              <button
-                v-for="p in PESTANAS_DESCUBRIR"
-                :key="p.key"
-                :id="'hm-disc-' + p.key"
-                type="button"
-                role="tab"
-                class="hm-seg__btn"
-                :aria-selected="tabDescubrir === p.key"
-                :tabindex="tabDescubrir === p.key ? 0 : -1"
-                aria-controls="hm-discover-panel"
-                @click="elegirDescubrir(p.key)"
-              >{{ p.label }}</button>
-            </div>
-          </div>
-
-          <div id="hm-discover-panel" role="tabpanel" :aria-labelledby="'hm-disc-' + tabDescubrir" :aria-busy="descubrirLoading">
-            <template v-if="descubrirLoading">
-              <Skeleton class="hm-spot-skel" radius="22px" />
-              <div class="hm-discover__grid">
-                <Skeleton v-for="n in 6" :key="n" class="hm-pocket-skel" radius="16px" />
-              </div>
-            </template>
-
-            <div v-else-if="!destacado" class="hm-empty">
-              <i aria-hidden="true" class="pi pi-compass"></i>
-              <p>Nothing new to show here right now.</p>
-              <router-link to="/content/overview" class="hm-btn hm-btn--ghost hm-btn--sm">Browse the catalog</router-link>
-            </div>
-
-            <template v-else>
-              <!-- juego destacado: carta grande con las dos acciones -->
-              <article class="hm-spot cw-frame">
-                <div class="hm-spot__face">
-                  <router-link :to="'/game/' + destacado.id" class="hm-spot__art" tabindex="-1" aria-hidden="true">
-                    <GameImage :src="destacado.imge_url" alt="" width="640" height="360" />
-                  </router-link>
-                  <div class="hm-spot__info">
-                    <div class="hm-spot__band">
-                      <h3 class="hm-spot__name">
-                        <router-link :to="'/game/' + destacado.id">{{ destacado.name }}</router-link>
-                      </h3>
-                      <span v-if="destacado.metacritic" class="cw-mc" :class="claseMetacritic(destacado.metacritic)">
-                        <span class="sr-only">Metacritic </span>{{ destacado.metacritic }}
-                      </span>
-                    </div>
-                    <p class="hm-spot__meta">
-                      <span class="hm-row__no">No. {{ destacado.id }}</span>
-                      <span v-if="destacado.release_date">{{ anioDe(destacado.release_date) }}</span>
-                      <span v-if="destacado.rating" class="hm-spot__rating">
-                        <i aria-hidden="true" class="pi pi-star-fill"></i>{{ Number(destacado.rating).toFixed(1) }}
-                        <span class="hm-muted">on RAWG</span>
-                      </span>
-                    </p>
-                    <div class="hm-spot__actions">
-                      <button type="button" class="hm-btn" :class="esFavorito(destacado.id) ? 'hm-btn--ghost' : 'hm-btn--primary'"
-                        :disabled="anadiendoId === destacado.id || esFavorito(destacado.id)" @click="anadirAFavoritos(destacado.id)">
-                        <i aria-hidden="true" :class="anadiendoId === destacado.id ? 'pi pi-spin pi-spinner' : (esFavorito(destacado.id) ? 'pi pi-heart-fill' : 'pi pi-heart')"></i>
-                        {{ esFavorito(destacado.id) ? 'In your favorites' : 'Add to favorites' }}
-                      </button>
-                      <router-link :to="'/game/' + destacado.id + '#gd-reviews'" class="hm-btn hm-btn--ghost">
-                        <i aria-hidden="true" class="pi pi-star"></i>
-                        Rate &amp; review
-                      </router-link>
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              <ul class="hm-discover__grid">
-                <li v-for="juego in restoDescubrir" :key="juego.id">
-                  <MiniCard :game="juego" :favorite="esFavorito(juego.id)" show-favorite
-                    @toggle-favorite="anadirAFavoritos" />
-                </li>
-              </ul>
-
-              <div class="hm-discover__foot">
-                <button type="button" class="hm-btn hm-btn--ghost hm-btn--sm" @click="masDescubrir">
-                  <i aria-hidden="true" class="pi pi-refresh"></i>
-                  More picks
-                </button>
-                <router-link to="/content/overview" class="hm-link">
-                  Open the catalog
-                  <i aria-hidden="true" class="pi pi-arrow-right"></i>
-                </router-link>
-              </div>
-            </template>
-          </div>
-        </section>
-
-        <!-- resumen del album: secundario -->
-        <aside class="hm-mine" aria-labelledby="hm-mine-title">
-          <div class="hm-mine__head">
-            <h2 id="hm-mine-title" class="hm-mine__title">Your album</h2>
-            <router-link to="/user/profile" class="hm-link">
-              Open
+          <ul v-else class="hm-grid">
+            <li v-for="juego in descubrir" :key="juego.id">
+              <MiniCard :game="juego" :status="estadoPorJuego[juego.id] || null" :favorite="esFavorito(juego.id)"
+                show-favorite @toggle-favorite="alternarFavorito" />
+            </li>
+          </ul>
+          <div class="hm-foot">
+            <button type="button" class="hm-btn hm-btn--line" :disabled="descubrirLoading" @click="masDescubrir">More picks</button>
+            <router-link to="/content/overview" class="hm-link">
+              Open the catalog
               <i aria-hidden="true" class="pi pi-arrow-right"></i>
             </router-link>
           </div>
+        </div>
+      </section>
 
-          <ul class="hm-mine__counts">
-            <li v-for="key in ['jugando', 'pendiente', 'pausado', 'completado']" :key="key" class="cw-frame"
-              :class="[conteoPorEstado[key] > 0 ? 'cw-frame--' + key : '', { 'is-empty': !conteoPorEstado[key] }]">
-              <StatusIcon :status="key" class="pi" />
-              <span>{{ STATUS_META[key].label }}</span>
-              <strong>{{ coleccionLoading ? '·' : conteoPorEstado[key] }}</strong>
-            </li>
-          </ul>
-
-          <h3 class="hm-mine__sub">{{ siguienteDelAlbum.titulo }}</h3>
-          <div v-if="coleccionLoading" class="hm-mine__skel">
-            <Skeleton v-for="n in 3" :key="n" width="100%" height="48px" radius="8px" />
+      <!-- tres columnas: el año, el mes y lo que viene -->
+      <div class="hm-shell hm-columns">
+        <section class="hm-col" aria-labelledby="hm-best-title">
+          <div class="hm-col__head">
+            <h2 id="hm-best-title" class="hm-h3">Top rated of {{ anioActual }}</h2>
+            <span class="hm-muted">Player ratings on RAWG</span>
           </div>
-          <p v-else-if="siguienteDelAlbum.items.length === 0" class="hm-muted">
-            Nothing in progress. Pick something from Discover.
-          </p>
-          <ul v-else class="hm-mine__list">
-            <li v-for="item in siguienteDelAlbum.items" :key="item.game.id">
-              <router-link :to="'/game/' + item.game.id" class="hm-mine__row cw-frame" :class="'cw-frame--' + item.status">
-                <span class="hm-row__thumb"><GameImage :src="item.game.imge_url" alt="" width="160" height="120" /></span>
+          <ol v-if="mejoresLoading" class="hm-rows" aria-hidden="true">
+            <li v-for="n in 5" :key="n"><Skeleton width="100%" height="56px" radius="2px" /></li>
+          </ol>
+          <p v-else-if="mejoresAnio.length === 0" class="hm-muted">No rated releases this year yet.</p>
+          <ol v-else class="hm-rows">
+            <li v-for="(juego, i) in mejoresAnio" :key="juego.id">
+              <router-link :to="'/game/' + juego.id" class="hm-row">
+                <span class="hm-row__rank">{{ i + 1 }}</span>
+                <span class="hm-row__thumb"><GameImage :src="juego.imge_url" variant="thumb" alt="" width="96" height="64" /></span>
                 <span class="hm-row__text">
-                  <span class="hm-row__name">{{ item.game.name }}</span>
-                  <span class="hm-row__meta"><span class="hm-row__no">No. {{ item.game.id }}</span></span>
+                  <span class="hm-row__name">{{ juego.name }}</span>
+                  <span class="hm-row__meta">
+                    <span v-if="estadoPorJuego[juego.id]" class="hm-row__owned cw-frame" :class="'cw-frame--' + estadoPorJuego[juego.id]">{{ STATUS_META[estadoPorJuego[juego.id]].label }}</span>
+                    <span v-else-if="esFavorito(juego.id)">In your gallery</span>
+                    <span v-else>{{ fechaLanzamiento(juego.release_date) }}</span>
+                  </span>
+                </span>
+                <span class="hm-row__score">
+                  <i aria-hidden="true" class="pi pi-star-fill"></i>{{ Number(juego.rating).toFixed(1) }}
+                  <span class="sr-only">out of 5</span>
                 </span>
               </router-link>
             </li>
-          </ul>
-        </aside>
-      </div>
-
-      <!-- ── ESTE AÑO Y ESTE MES ── -->
-      <div class="hm-lists">
-          <section class="hm-checklist" aria-labelledby="hm-best-title">
-            <div class="hm-checklist__head">
-              <h2 id="hm-best-title" class="cw-h2">Top rated of {{ anioActual }}</h2>
-              <span class="hm-muted">Player ratings on RAWG</span>
-            </div>
-            <ol v-if="mejoresLoading" class="hm-rows">
-              <li v-for="n in 5" :key="n" class="hm-row hm-row--skel">
-                <Skeleton width="100%" height="44px" radius="8px" />
-              </li>
-            </ol>
-            <p v-else-if="mejoresAnio.length === 0" class="hm-muted">No rated releases this year yet.</p>
-            <ol v-else class="hm-rows">
-              <li v-for="(juego, i) in mejoresAnio" :key="juego.id">
-                <router-link :to="'/game/' + juego.id" class="hm-row cw-frame" :class="estadoPorJuego[juego.id] ? 'cw-frame--' + estadoPorJuego[juego.id] : ''">
-                  <span class="hm-row__rank">{{ i + 1 }}</span>
-                  <span class="hm-row__thumb"><GameImage :src="juego.imge_url" alt="" width="160" height="120" /></span>
-                  <span class="hm-row__text">
-                    <span class="hm-row__name">{{ juego.name }}</span>
-                    <span class="hm-row__meta">
-                      <span class="hm-row__no">No. {{ juego.id }}</span>
-                      {{ formatearFecha(juego.release_date) }}
-                      <span v-if="estadoPorJuego[juego.id]" class="hm-row__owned">{{ STATUS_META[estadoPorJuego[juego.id]].label }}</span>
-                    </span>
-                  </span>
-                  <span class="hm-row__score" :aria-label="`Rated ${juego.rating} of 5 by RAWG players`">
-                    <i aria-hidden="true" class="pi pi-star-fill"></i>{{ Number(juego.rating).toFixed(1) }}
-                  </span>
-                </router-link>
-              </li>
-            </ol>
-          </section>
-
-          <section class="hm-checklist" aria-labelledby="hm-new-title">
-            <h2 id="hm-new-title" class="cw-h2">New this month</h2>
-            <ol v-if="novedadesLoading" class="hm-rows">
-              <li v-for="n in 5" :key="n" class="hm-row hm-row--skel">
-                <Skeleton width="100%" height="44px" radius="8px" />
-              </li>
-            </ol>
-            <p v-else-if="novedades.length === 0" class="hm-muted">No releases this month yet.</p>
-            <ol v-else class="hm-rows">
-              <li v-for="(juego, i) in novedades" :key="juego.id">
-                <router-link :to="'/game/' + juego.id" class="hm-row cw-frame" :class="estadoPorJuego[juego.id] ? 'cw-frame--' + estadoPorJuego[juego.id] : ''">
-                  <span class="hm-row__rank">{{ i + 1 }}</span>
-                  <span class="hm-row__thumb"><GameImage :src="juego.imge_url" alt="" width="160" height="120" /></span>
-                  <span class="hm-row__text">
-                    <span class="hm-row__name">{{ juego.name }}</span>
-                    <span class="hm-row__meta">
-                      <span class="hm-row__no">No. {{ juego.id }}</span>
-                      {{ formatearFecha(juego.release_date) }}
-                      <span v-if="estadoPorJuego[juego.id]" class="hm-row__owned">{{ STATUS_META[estadoPorJuego[juego.id]].label }}</span>
-                    </span>
-                  </span>
-                  <span v-if="juego.metacritic" class="cw-mc" :class="claseMetacritic(juego.metacritic)"><span class="sr-only">Metacritic</span>{{ juego.metacritic }}</span>
-                </router-link>
-              </li>
-            </ol>
-          </section>
-      </div>
-
-      <!-- ── PARTE BAJA ── -->
-      <div class="hm-lower">
-        <section class="hm-trends" aria-labelledby="hm-trends-title">
-          <div class="hm-section-head">
-            <h2 id="hm-trends-title" class="cw-h2">Trending in Game Rank</h2>
-            <div class="hm-seg" role="tablist" aria-label="Trend"
-              @keydown="moverPestana($event, SECCIONES_TENDENCIAS.map(function (s) { return s.key; }), tabTendencia, function (v) { tabTendencia = v; })">
-              <button
-                v-for="sec in SECCIONES_TENDENCIAS"
-                :key="sec.key"
-                :id="'hm-trend-' + sec.key"
-                type="button"
-                role="tab"
-                class="hm-seg__btn"
-                :aria-selected="tabTendencia === sec.key"
-                :tabindex="tabTendencia === sec.key ? 0 : -1"
-                aria-controls="hm-trends-panel"
-                @click="tabTendencia = sec.key"
-              >{{ sec.label }}</button>
-            </div>
-          </div>
-
-          <div id="hm-trends-panel" role="tabpanel" :aria-labelledby="'hm-trend-' + tabTendencia">
-            <ol v-if="tendenciasLoading" class="hm-trends__grid">
-              <li v-for="n in 4" :key="n"><Skeleton class="hm-pocket-skel" radius="16px" /></li>
-            </ol>
-            <p v-else-if="juegosTendencia.length === 0" class="hm-muted">
-              Not enough community activity yet. Rate and collect games to start the rankings.
-            </p>
-            <ol v-else class="hm-trends__grid">
-              <li v-for="(juego, i) in juegosTendencia" :key="juego.id" class="hm-trend">
-                <span class="hm-trend__rank">#{{ i + 1 }}</span>
-                <MiniCard :game="juego" :status="estadoPorJuego[juego.id] || null" />
-                <span class="hm-trend__stat">{{ etiquetaTendencia(juego) }}</span>
-              </li>
-            </ol>
-          </div>
+          </ol>
         </section>
 
-        <section class="hm-upcoming" aria-labelledby="hm-upcoming-title">
-          <h2 id="hm-upcoming-title" class="cw-h2">Coming soon</h2>
-          <ul class="hm-cal" :aria-busy="proximosLoading">
-            <template v-if="proximosLoading">
-              <li v-for="n in 5" :key="n"><Skeleton width="100%" height="64px" radius="10px" /></li>
-            </template>
-            <li v-else-if="proximos.length === 0" class="hm-muted">No upcoming releases found.</li>
-            <template v-else>
-              <li v-for="juego in proximos" :key="juego.id">
-                <router-link :to="'/game/' + juego.id" class="hm-cal__item">
-                  <span class="hm-cal__thumb">
-                    <GameImage :src="juego.imge_url" alt="" width="160" height="120" />
+        <section class="hm-col" aria-labelledby="hm-new-title">
+          <div class="hm-col__head">
+            <h2 id="hm-new-title" class="hm-h3">New this month</h2>
+            <span class="hm-muted">Most added on RAWG</span>
+          </div>
+          <ol v-if="novedadesLoading" class="hm-rows" aria-hidden="true">
+            <li v-for="n in 5" :key="n"><Skeleton width="100%" height="56px" radius="2px" /></li>
+          </ol>
+          <p v-else-if="novedades.length === 0" class="hm-muted">No releases this month yet.</p>
+          <ol v-else class="hm-rows">
+            <li v-for="(juego, i) in novedades" :key="juego.id">
+              <router-link :to="'/game/' + juego.id" class="hm-row">
+                <span class="hm-row__rank">{{ i + 1 }}</span>
+                <span class="hm-row__thumb"><GameImage :src="juego.imge_url" variant="thumb" alt="" width="96" height="64" /></span>
+                <span class="hm-row__text">
+                  <span class="hm-row__name">{{ juego.name }}</span>
+                  <span class="hm-row__meta">
+                    <span v-if="estadoPorJuego[juego.id]" class="hm-row__owned cw-frame" :class="'cw-frame--' + estadoPorJuego[juego.id]">{{ STATUS_META[estadoPorJuego[juego.id]].label }}</span>
+                    <span v-else-if="esFavorito(juego.id)">In your gallery</span>
+                    <span v-else>{{ fechaLanzamiento(juego.release_date) }}</span>
                   </span>
-                  <span class="hm-cal__text">
-                    <span class="hm-cal__name">{{ juego.name }}</span>
-                    <span class="hm-cal__when">
-                      <span class="hm-cal__date">{{ fechaLanzamiento(juego.release_date) }}</span>
-                      <span v-if="cuentaAtras(juego.release_date)" class="hm-cal__left"
-                        :class="{ 'hm-cal__left--now': cuentaAtras(juego.release_date) === 'Today' }">{{ cuentaAtras(juego.release_date) }}</span>
-                    </span>
+                </span>
+                <span v-if="juego.metacritic" class="cw-mc" :class="claseMetacritic(juego.metacritic)"><span class="sr-only">Metacritic </span>{{ juego.metacritic }}</span>
+              </router-link>
+            </li>
+          </ol>
+        </section>
+
+        <section class="hm-col" aria-labelledby="hm-soon-title">
+          <div class="hm-col__head">
+            <h2 id="hm-soon-title" class="hm-h3">Coming soon</h2>
+            <span class="hm-muted">Most anticipated on RAWG</span>
+          </div>
+          <ol v-if="proximosLoading" class="hm-rows" aria-hidden="true">
+            <li v-for="n in 5" :key="n"><Skeleton width="100%" height="56px" radius="2px" /></li>
+          </ol>
+          <p v-else-if="proximos.length === 0" class="hm-muted">No upcoming releases found.</p>
+          <ol v-else class="hm-rows">
+            <li v-for="juego in proximos" :key="juego.id">
+              <router-link :to="'/game/' + juego.id" class="hm-row">
+                <span class="hm-row__date">
+                  <span class="hm-row__month">{{ juego.release_date ? mesCorto(juego.release_date) : 'TBA' }}</span>
+                  <span v-if="juego.release_date" class="hm-row__day">{{ Number(juego.release_date.split('-')[2]) }}</span>
+                </span>
+                <span class="hm-row__thumb"><GameImage :src="juego.imge_url" variant="thumb" alt="" width="96" height="64" /></span>
+                <span class="hm-row__text">
+                  <span class="hm-row__name">{{ juego.name }}</span>
+                  <span class="hm-row__meta">
+                    <span class="sr-only">{{ fechaLanzamiento(juego.release_date) }}. </span>{{ cuentaAtras(juego.release_date) }}
                   </span>
-                  <i aria-hidden="true" class="pi pi-chevron-right hm-cal__go"></i>
-                </router-link>
-              </li>
-            </template>
-          </ul>
-          <div class="hm-pager">
-            <button type="button" class="hm-btn hm-btn--ghost hm-btn--sm" :disabled="paginaProximos <= 1 || proximosLoading"
-              @click="cargarProximos(paginaProximos - 1)" aria-label="Previous releases">
-              <i aria-hidden="true" class="pi pi-chevron-left"></i>
+                </span>
+              </router-link>
+            </li>
+          </ol>
+          <div v-if="totalPaginasProximos > 1" class="hm-pager">
+            <span class="hm-muted hm-tabular">{{ paginaProximos }} of {{ totalPaginasProximos }}</span>
+            <button type="button" class="hm-pager__btn" :disabled="paginaProximos <= 1 || proximosLoading"
+              @click="cargarProximos(paginaProximos - 1)" aria-label="Earlier releases">
+              <i aria-hidden="true" class="pi pi-arrow-left"></i>
             </button>
-            <span class="hm-muted hm-tabular">Page {{ paginaProximos }} of {{ totalPaginasProximos }}</span>
-            <button type="button" class="hm-btn hm-btn--ghost hm-btn--sm" :disabled="paginaProximos >= totalPaginasProximos || proximosLoading"
-              @click="cargarProximos(paginaProximos + 1)" aria-label="Next releases">
-              <i aria-hidden="true" class="pi pi-chevron-right"></i>
+            <button type="button" class="hm-pager__btn" :disabled="paginaProximos >= totalPaginasProximos || proximosLoading"
+              @click="cargarProximos(paginaProximos + 1)" aria-label="Later releases">
+              <i aria-hidden="true" class="pi pi-arrow-right"></i>
             </button>
           </div>
         </section>
       </div>
-    </div>
+
+      <!-- avance de tendencias -->
+      <section class="hm-shell hm-section hm-trend" aria-labelledby="hm-trend-title">
+        <div class="hm-head">
+          <div class="hm-head__text">
+            <h2 id="hm-trend-title" class="hm-h2">Trending in Game Rank</h2>
+            <p class="hm-muted">What other players are hanging right now.</p>
+          </div>
+          <router-link to="/tendencias" class="hm-link">
+            See all rankings
+            <i aria-hidden="true" class="pi pi-arrow-right"></i>
+          </router-link>
+        </div>
+        <ol v-if="tendenciasLoading" class="hm-grid" aria-hidden="true">
+          <li v-for="n in 5" :key="n" class="hm-grid__skel">
+            <Skeleton class="hm-grid__skel-art" radius="2px" />
+            <Skeleton width="80%" height="1.1rem" radius="2px" />
+          </li>
+        </ol>
+        <p v-else-if="tendencias.length === 0" class="hm-muted">
+          Not enough activity yet. Hang and review games to start the rankings.
+        </p>
+        <ol v-else class="hm-grid hm-grid--ranked">
+          <li v-for="(juego, i) in tendencias" :key="juego.id" class="hm-ranked">
+            <span class="hm-ranked__no" aria-hidden="true">{{ i + 1 }}</span>
+            <span class="sr-only">Number {{ i + 1 }}: </span>
+            <MiniCard :game="juego" :status="estadoPorJuego[juego.id] || null" />
+            <span class="hm-ranked__stat">{{ etiquetaTendencia(juego) }}</span>
+          </li>
+        </ol>
+      </section>
+    </template>
   </div>
 </template>
 
@@ -394,11 +322,10 @@ import jsHome from "./script_home.js";
 import Skeleton from "../Skeleton/Skeleton.vue";
 import GameImage from "../Image/GameImage.vue";
 import MiniCard from "../CardWorld/MiniCard.vue";
-import StatusIcon from "../CardWorld/StatusIcon.vue";
 
 export default {
   name: 'Home',
-  components: { Skeleton, GameImage, MiniCard, StatusIcon },
+  components: { Skeleton, GameImage, MiniCard },
   mixins: [jsHome]
 };
 </script>

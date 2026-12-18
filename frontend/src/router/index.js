@@ -1,17 +1,8 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { estadoAutenticacion } from "../store/autenticacion";
 
-import Login from "../components/LoginRegister/login_user.vue";
-import Register from "../components/LoginRegister/register_user.vue";
+// la home va en el bundle inicial; el resto de vistas se cargan bajo demanda
 import Home from "../components/Home/home.vue";
-import ContentOverview from "../components/Content/contenido.vue";
-import GameDetail from "../components/GameDetail/GameDetail.vue";
-import perfil_user from "../components/User/perfil_user.vue";
-import AdminUsers from "../components/Admin/AdminUsers.vue";
-import AdminComments from "../components/Admin/AdminComments.vue";
-import TerminosCondiciones from "../components/Legal/TerminosCondiciones.vue";
-import Tendencias from "../components/Tendencias/Tendencias.vue";
-import NotFound from "../components/NotFound/NotFound.vue";
 
 
 const routes = [
@@ -22,69 +13,73 @@ const routes = [
     },
     {
         path: "/login",
-        component: Login,
+        component: () => import("../components/LoginRegister/login_user.vue"),
         meta: { title: "Game Rank - Login" }
     },
     {
         path: "/register",
-        component: Register,
+        component: () => import("../components/LoginRegister/register_user.vue"),
         meta: { title: "Game Rank - Register" }
     },
     {
         path: "/terminos",
-        component: TerminosCondiciones,
-        meta: { title: "Game Rank - Términos y Condiciones" }
+        component: () => import("../components/Legal/TerminosCondiciones.vue"),
+        meta: { title: "Game Rank - Terms and conditions" }
     },
     {
         path: "/content/overview",
-        component: ContentOverview,
-        meta: { title: "Game Rank - Principal" }
+        component: () => import("../components/Content/contenido.vue"),
+        meta: { title: "Game Rank - Catalog" }
     },
     {
         path: "/game/:id",
-        component: GameDetail,
-        meta: { title: "Game Rank - Detalles" }
+        component: () => import("../components/GameDetail/GameDetail.vue"),
+        meta: { title: "Game Rank - Game" }
     },
     {
         path: "/user/profile",
-        component: perfil_user,
-        meta: { title: "Game Rank - Perfil" }
+        component: () => import("../components/User/perfil_user.vue"),
+        meta: { title: "Game Rank - Your gallery" }
     },
     {
         path: "/profile",
-        component: perfil_user,
-        meta: { title: "Game Rank - Perfil" }
+        component: () => import("../components/User/perfil_user.vue"),
+        meta: { title: "Game Rank - Your gallery" }
     },
     {
         path: "/admin/users",
-        component: AdminUsers,
-        meta: { title: "Game Rank - Gestión de Usuarios", requiresAdmin: true }
+        component: () => import("../components/Admin/AdminUsers.vue"),
+        meta: { title: "Game Rank - Manage users", requiresAdmin: true }
     },
     {
         path: "/admin/comments",
-        component: AdminComments,
-        meta: { title: "Game Rank - Moderación de Comentarios", requiresAdmin: true }
+        component: () => import("../components/Admin/AdminComments.vue"),
+        meta: { title: "Game Rank - Moderate comments", requiresAdmin: true }
     },
     {
         path: "/tendencias",
-        component: Tendencias,
-        meta: { title: "Game Rank - Tendencias" }
+        component: () => import("../components/Tendencias/Tendencias.vue"),
+        meta: { title: "Game Rank - Trends" }
     },
     {
         path: "/:pathMatch(.*)*",
         name: "not-found",
-        component: NotFound,
-        meta: { title: "Game Rank - Página no encontrada" }
+        component: () => import("../components/NotFound/NotFound.vue"),
+        meta: { title: "Game Rank - Page not found" }
     }
 ];
-
 
 const router = createRouter({
     history: createWebHistory(),
     routes: routes,
 
-    scrollBehavior: function () {
-        return { top: 0, behavior: 'smooth' };
+    // al cambiar de vista se empieza arriba sin animar el salto (respeta
+    // reducir movimiento); atras y adelante recuperan la posicion guardada
+    scrollBehavior: function (to, from, guardada) {
+        if (guardada) {
+            return guardada;
+        }
+        return { top: 0 };
     }
 });
 
@@ -100,8 +95,13 @@ router.beforeEach(function (to) {
     var rutasPublicas = ['/login', '/register', '/', '/terminos'];
     var token = localStorage.getItem("token");
 
-    if (!token && rutasPublicas.indexOf(to.path) === -1) {
-        return "/login";
+    // una direccion que no existe es un 404 tambien para el invitado,
+    // no una invitacion a iniciar sesion
+    var esDesconocida = to.name === 'not-found';
+
+    if (!token && !esDesconocida && rutasPublicas.indexOf(to.path) === -1) {
+        // guardamos a donde iba para devolverle alli tras iniciar sesion
+        return { path: "/login", query: { redirect: to.fullPath } };
     }
 
     if (to.meta && to.meta.requiresAdmin) {

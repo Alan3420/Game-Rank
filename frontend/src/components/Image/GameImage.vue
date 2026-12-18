@@ -17,6 +17,7 @@
 // etc.) cambia automaticamente al SVG placeholder. Asi evitamos cards
 // rotas en el catalogo cuando RAWG no devuelve imagen valida.
 import placeholder from '../../assets/game-placeholder.svg';
+import { imagenRawg } from '../../utils/rawgImagen.js';
 
 export default {
   name: 'GameImage',
@@ -48,13 +49,18 @@ export default {
     eager: {
       type: Boolean,
       default: false
+    },
+    // Tamano que se pide a RAWG: 'crop', 'thumb', 'wide' o nada (original)
+    variant: {
+      type: String,
+      default: null
     }
   },
 
   data() {
     var imagenInicial = '';
     if (this.src) {
-      imagenInicial = this.src;
+      imagenInicial = imagenRawg(this.src, this.variant);
     } else {
       imagenInicial = placeholder;
     }
@@ -70,7 +76,7 @@ export default {
     // reseteamos la imagen para intentar la nueva URL.
     src(nuevoValor) {
       if (nuevoValor) {
-        this.imagenActual = nuevoValor;
+        this.imagenActual = imagenRawg(nuevoValor, this.variant);
       }
     }
   },

@@ -20,6 +20,12 @@ export default {
 
   computed: {
 
+    // el destino tras entrar viaja tambien a registro y vuelta
+    consultaRedirect() {
+      var destino = this.$route.query.redirect;
+      return typeof destino === 'string' ? { redirect: destino } : {};
+    },
+
     errorVisible() {
       if (!this.intentado) {
         return { email: '', password: '' };
@@ -76,7 +82,12 @@ export default {
           { title: "Welcome back!" }
         );
 
-        this.$router.push('/');
+        // vuelve a la pagina que pidio antes del login; solo rutas internas
+        var destino = this.$route.query.redirect;
+        if (typeof destino !== 'string' || destino.charAt(0) !== '/' || destino.charAt(1) === '/') {
+          destino = '/';
+        }
+        this.$router.push(destino);
 
       } catch (error) {
 
@@ -94,6 +105,7 @@ export default {
           });
 
         } else {
+          this.errorMessage = "We couldn't reach Game Rank. Check your connection and try again.";
           notificaciones.error("Server unreachable. Check your connection and try again in a few minutes.", {
             title: "Connection error"
           });

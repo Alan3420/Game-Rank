@@ -547,7 +547,7 @@ export default {
         async alternarFavorito() {
 
             if (!estadoAutenticacion.usuario) {
-                notificaciones.info("Sign in to add games to favorites.", {
+                notificaciones.info("Sign in to add games to your gallery.", {
                     title: "Sign in required"
                 });
                 return;
@@ -565,16 +565,16 @@ export default {
                     this.isFavorite = false;
                     this.gameStatus = null;
                     this.showStatusModal = false;
-                    notificaciones.success("Game removed from favorites.", { title: "Favorite removed" });
+                    notificaciones.success("Game removed from your gallery.", { title: "Removed" });
                 } else {
                     await agregarAFavoritos(this.game.id);
                     this.isFavorite = true;
-                    notificaciones.success("Game added to favorites.", { title: "Favorite added" });
+                    notificaciones.success("Game added to your gallery.", { title: "Added" });
                 }
 
             } catch (error) {
                 console.error('Error al cambiar favorito:', error);
-                notificaciones.error("Favorites weren't updated. Check your connection and try again.", {
+                notificaciones.error("Your gallery wasn't updated. Check your connection and try again.", {
                     title: "Error"
                 });
 
@@ -646,7 +646,7 @@ export default {
 
         async alternarFavoritoSaga(gameId) {
             if (!estadoAutenticacion.usuario) {
-                notificaciones.info("Sign in to add games to favorites.", { title: "Sign in required" });
+                notificaciones.info("Sign in to add games to your gallery.", { title: "Sign in required" });
                 return;
             }
 
@@ -655,18 +655,18 @@ export default {
                 if (eraFavorito) {
                     await quitarDeFavoritos(gameId);
                     this.sagaFavoritos.delete(gameId);
-                    notificaciones.success("Game removed from favorites.", { title: "Favorite removed" });
+                    notificaciones.success("Game removed from your gallery.", { title: "Removed" });
                 } else {
                     await agregarAFavoritos(gameId);
                     this.sagaFavoritos.add(gameId);
-                    notificaciones.success("Game added to favorites.", { title: "Favorite added" });
+                    notificaciones.success("Game added to your gallery.", { title: "Added" });
                 }
             } catch (error) {
-                var mensaje = "Game wasn't added to favorites. Check your connection and try again.";
+                var mensaje = "Game wasn't added to your gallery. Check your connection and try again.";
                 if (eraFavorito) {
-                    mensaje = "Game wasn't removed from favorites. Check your connection and try again.";
+                    mensaje = "Game wasn't removed from your gallery. Check your connection and try again.";
                 }
-                notificaciones.error(mensaje, { title: "Favorites error" });
+                notificaciones.error(mensaje, { title: "Gallery not updated" });
             }
         },
 

@@ -47,10 +47,7 @@ export default {
             if (this.game_name) {
                 return 'Results for "' + this.game_name + '"';
             }
-            if (this.tieneFiltrosActivos) {
-                return 'Filtered catalog';
-            }
-            return 'Game catalog';
+            return 'Catalog';
         },
 
         etiquetaOrden() {
@@ -138,6 +135,7 @@ export default {
         if (this.$route.query.view === 'checklist') {
             this.vista = 'checklist';
         }
+        this.filters = this.filtrosDesdeUrl(this.$route.query);
 
         var paginaInicial = parseInt(this.$route.query.page);
         if (!paginaInicial || isNaN(paginaInicial)) {
@@ -192,18 +190,9 @@ export default {
             this.loading = true;
             this.currentPage = pagina;
 
-            // Reflejamos la pagina en la URL para que se mantenga al
-            // recargar o al compartir el enlace
-            var consulta = {};
-            for (var clave in this.$route.query) {
-                consulta[clave] = this.$route.query[clave];
-            }
-            if (pagina > 1) {
-                consulta.page = pagina;
-            } else {
-                delete consulta.page;
-            }
-            this.$router.replace({ query: consulta });
+            // Pagina y filtros viven en la URL: se mantienen al recargar
+            // y el enlace se puede compartir
+            this.$router.replace({ query: this.consultaActual() });
 
             try {
 
@@ -328,20 +317,22 @@ export default {
                 if (eraFavorito) {
                     await quitarDeFavoritos(gameId);
                     this.favorites.delete(gameId);
-                    notificaciones.success("Game removed from your favorites.", { title: "Favorite removed" });
+                    // el backend borra tambien su estado al quitar el favorito
+                    this.manejarActualizacionEstado({ gameId: gameId, status: null });
+                    notificaciones.success("Game removed from your gallery.", { title: "Removed" });
                 } else {
                     await agregarAFavoritos(gameId);
                     this.favorites.add(gameId);
-                    notificaciones.success("Game added to your favorites.", { title: "Favorite added" });
+                    notificaciones.success("Game added to your gallery.", { title: "Added" });
                 }
             } catch (error) {
                 console.error("Error al cambiar favorito:", error);
 
-                var mensaje = "Game wasn't added to favorites. Check your connection and try again.";
+                var mensaje = "Game wasn't added to your gallery. Check your connection and try again.";
                 if (eraFavorito) {
-                    mensaje = "Game wasn't removed from favorites. Check your connection and try again.";
+                    mensaje = "Game wasn't removed from your gallery. Check your connection and try again.";
                 }
-                notificaciones.error(mensaje, { title: "Favorites error" });
+                notificaciones.error(mensaje, { title: "Gallery not updated" });
             }
         },
 
@@ -372,16 +363,41 @@ export default {
 
         cambiarVista(nueva) {
             this.vista = nueva;
+            this.$router.replace({ query: this.consultaActual() });
+        },
+
+        // Estado de la vista como query de la URL; solo lo que no es el
+        // valor por defecto, para que el enlace limpio siga siendo limpio
+        consultaActual() {
+            var f = this.filters;
             var consulta = {};
-            for (var clave in this.$route.query) {
-                consulta[clave] = this.$route.query[clave];
-            }
-            if (nueva === 'checklist') {
-                consulta.view = 'checklist';
-            } else {
-                delete consulta.view;
-            }
-            this.$router.replace({ query: consulta });
+            if (this.game_name) consulta.q = this.game_name;
+            if (this.vista === 'checklist') consulta.view = 'checklist';
+            if (f.ordering) consulta.sort = f.ordering;
+            if (f.genres.length) consulta.genres = f.genres.join(',');
+            if (f.platforms.length) consulta.platforms = f.platforms.join(',');
+            if (f.dateFrom) consulta.from = String(f.dateFrom);
+            if (f.dateTo) consulta.to = String(f.dateTo);
+            if (this.currentPage > 1) consulta.page = String(this.currentPage);
+            return consulta;
+        },
+
+        // Lee los filtros de la URL descartando valores que no son validos
+        filtrosDesdeUrl(query) {
+            var lista = function (valor) {
+                return typeof valor === 'string' && valor ? valor.split(',').filter(Boolean) : [];
+            };
+            var anio = function (valor) {
+                var n = parseInt(valor, 10);
+                return n >= 1970 && n <= 2100 ? n : '';
+            };
+            return {
+                ordering: typeof query.sort === 'string' && /^-?[a-z]+$/.test(query.sort) ? query.sort : '',
+                genres: lista(query.genres).filter(function (g) { return /^[a-z0-9-]+$/.test(g); }),
+                platforms: lista(query.platforms).filter(function (p) { return /^[0-9]+$/.test(p); }),
+                dateFrom: anio(query.from),
+                dateTo: anio(query.to)
+            };
         },
 
         // Orden desde la cabecera de la checklist: alterna descendente y
@@ -396,6 +412,23 @@ export default {
             }
             this.filters = Object.assign({}, this.filters, { ordering: nuevo });
             this.cargarPagina(1);
+        },
+
+        iconoOrden(campo) {
+            var sentido = this.ariaSort(campo);
+            if (sentido === 'ascending') return 'pi-arrow-up';
+            if (sentido === 'descending') return 'pi-arrow-down';
+            return 'pi-sort-alt cat-sort__idle';
+        },
+
+        limpiarBusqueda() {
+            var consulta = {};
+            for (var clave in this.$route.query) {
+                if (clave !== 'q' && clave !== 'page') {
+                    consulta[clave] = this.$route.query[clave];
+                }
+            }
+            this.$router.push({ path: this.$route.path, query: consulta });
         },
 
         ariaSort(campo) {

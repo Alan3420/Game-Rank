@@ -1,11 +1,10 @@
 import { estadoAutenticacion } from '../../store/autenticacion';
-import { obtenerListaDeFavoritos, quitarDeFavoritos, agregarAFavoritos } from "../../services/favorites_area";
-import { listarEstadosDeJuego, listarEstadosDeJuegoCompletos } from "../../services/user_game_status";
-import { cambiarContrasena, actualizarUsuario, obtenerEstadisticasUsuario } from "../../services/user_service";
+import { obtenerListaDeFavoritos, quitarDeFavoritos } from "../../services/favorites_area";
+import { cambiarContrasena, actualizarUsuario } from "../../services/user_service";
 import { notificaciones } from '../../store/notificaciones';
 import { confirmacion } from '../../store/confirmacion';
 import { useRouter } from 'vue-router';
-import { STATUS_META, STATUS_LIST } from '../../utils/statusMeta.js';
+import { STATUS_META } from '../../utils/statusMeta.js';
 import { obtenerMisComentarios } from '../../services/comment_services';
 import { formatearFechaCorta } from '../../utils/formatoFecha.js';
 import { mensajeDeError } from '../../utils/mensajeError.js';
@@ -17,22 +16,11 @@ export default {
     return {
       estadoAutenticacion: estadoAutenticacion,
       STATUS_META: STATUS_META,
-      STATUS_LIST: STATUS_LIST,
 
+      // Los favoritos traen ya su estado: con ellos se cuelgan las salas
       favoritos: [],
       favoritosLoading: true,
       remover: null,
-      paginaFavoritos: 1,
-      FAVS_POR_PAGINA: 8,
-
-      statuses: new Map(),
-      coleccion: [],
-      coleccionLoading: true,
-      filtroColeccion: 'todos',
-      favLoadingId: null,
-
-      stats: null,
-      statsLoading: true,
 
       // Reseñas propias (el backend solo da el id del juego)
       misResenas: [],
@@ -66,15 +54,63 @@ export default {
 
   computed: {
 
+    nombreCompleto() {
+      var u = estadoAutenticacion.usuario;
+      return [u.name, u.last_name].filter(Boolean).join(' ') || (u.nickname ? '@' + u.nickname : 'Your gallery');
+    },
+
+    // Una sala por estado, en el orden en que se juega, y un almacen para
+    // los favoritos que aun no tienen estado
+    salas() {
+      var textos = {
+        jugando: { titulo: 'Playing', descripcion: 'What you are in the middle of.', vacia: 'Nothing on the wall. Set a game to playing and it hangs here.' },
+        pendiente: { titulo: 'Pending', descripcion: 'Saved for later.', vacia: 'No games waiting. Mark one as pending to queue it.' },
+        pausado: { titulo: 'Paused', descripcion: 'On hold for now.', vacia: 'Nothing on hold.' },
+        completado: { titulo: 'Completed', descripcion: 'Finished, and yours to keep.', vacia: 'No finished games yet.' }
+      };
+      var orden = ['jugando', 'pendiente', 'pausado', 'completado'];
+      var grupos = { sin: [] };
+      orden.forEach(function (k) { grupos[k] = []; });
+      this.favoritos.forEach(function (f) {
+        (grupos[f.status] || grupos.sin).push(f);
+      });
+      var lista = orden.map(function (k) {
+        return Object.assign({ clave: k, estado: k, juegos: grupos[k] }, textos[k]);
+      });
+      // el almacen solo aparece si hay algo esperando sala
+      if (grupos.sin.length === 0) return lista;
+      lista.push({
+        clave: 'storage',
+        estado: null,
+        titulo: 'No status yet',
+        descripcion: 'In your gallery, waiting for a room.',
+        juegos: grupos.sin
+      });
+      return lista;
+    },
+
+    resumenSalas() {
+      var partes = [];
+      this.salas.forEach(function (sala) {
+        if (sala.estado && sala.juegos.length) {
+          partes.push(sala.juegos.length + ' ' + sala.titulo.toLowerCase());
+        }
+      });
+      return partes.join(', ');
+    },
+
+    mediaResenas() {
+      var notas = this.misResenas.filter(function (r) { return r.rating; }).map(function (r) { return r.rating; });
+      if (!notas.length) return '';
+      var media = notas.reduce(function (a, b) { return a + b; }, 0) / notas.length;
+      return (Math.round(media * 10) / 10).toString();
+    },
+
     resenasVisibles() {
       if (this.verTodasResenas) {
         return this.misResenas;
       }
       return this.misResenas.slice(0, 4);
-    },
-
-    pestanas() {
-      return ['todos'].concat(STATUS_LIST);
     },
 
     tituloPanel() {
@@ -87,44 +123,14 @@ export default {
       return 'Account settings';
     },
 
-    // Nombre de juego por id, a partir de lo que ya tenemos cargado
-    // (favoritos y coleccion); evita pedir cada juego a RAWG
+    // Nombre de juego por id, a partir de los favoritos ya cargados;
+    // evita pedir cada juego a RAWG
     nombrePorJuego() {
       var mapa = {};
       for (var i = 0; i < this.favoritos.length; i++) {
         mapa[this.favoritos[i].id] = this.favoritos[i].name;
       }
-      for (var j = 0; j < this.coleccion.length; j++) {
-        if (this.coleccion[j].game) {
-          mapa[this.coleccion[j].game.id] = this.coleccion[j].game.name;
-        }
-      }
       return mapa;
-    },
-
-    // Reparto de la coleccion para la barra de avance
-    repartoColeccion() {
-      var total = this.coleccion.length;
-      var partes = [];
-      var orden = ['completado', 'jugando', 'pausado', 'pendiente'];
-      for (var i = 0; i < orden.length; i++) {
-        var n = this.coleccionPorEstado[orden[i]].length;
-        partes.push({
-          key: orden[i],
-          n: n,
-          pct: total ? (n / total) * 100 : 0
-        });
-      }
-      return partes;
-    },
-
-    resumenReparto() {
-      var textos = [];
-      for (var i = 0; i < this.repartoColeccion.length; i++) {
-        var p = this.repartoColeccion[i];
-        textos.push(p.n + ' ' + STATUS_META[p.key].label.toLowerCase());
-      }
-      return this.coleccion.length + ' games in your album: ' + textos.join(', ');
     },
 
     esAdministrador() {
@@ -137,36 +143,6 @@ export default {
       return false;
     },
 
-    coleccionFiltrada() {
-
-      if (this.filtroColeccion === 'todos') {
-        return this.coleccion;
-      }
-
-      var resultado = [];
-      for (var i = 0; i < this.coleccion.length; i++) {
-        if (this.coleccion[i].status === this.filtroColeccion) {
-          resultado.push(this.coleccion[i]);
-        }
-      }
-      return resultado;
-    },
-
-    coleccionPorEstado() {
-      var resultado = {};
-      for (var i = 0; i < STATUS_LIST.length; i++) {
-        var clave = STATUS_LIST[i];
-        resultado[clave] = [];
-      }
-      for (var j = 0; j < this.coleccion.length; j++) {
-        var item = this.coleccion[j];
-        if (resultado[item.status]) {
-          resultado[item.status].push(item);
-        }
-      }
-      return resultado;
-    },
-
     // Set con los id de juego que ya estan en favoritos. Usar Set
     // permite preguntar ".has(id)" en O(1) desde el template.
     favoritosIds() {
@@ -177,19 +153,6 @@ export default {
       return ids;
     },
 
-    totalPaginasFavoritos() {
-      var calculado = Math.ceil(this.favoritos.length / this.FAVS_POR_PAGINA);
-      if (calculado < 1) {
-        return 1;
-      }
-      return calculado;
-    },
-
-    favoritosPaginados() {
-      var inicio = (this.paginaFavoritos - 1) * this.FAVS_POR_PAGINA;
-      var fin = inicio + this.FAVS_POR_PAGINA;
-      return this.favoritos.slice(inicio, fin);
-    }
   },
 
   async mounted() {
@@ -197,9 +160,6 @@ export default {
 
     await Promise.all([
       this.cargarFavoritos(),
-      this.cargarEstadosDeColeccion(),
-      this.cargarColeccion(),
-      this.cargarEstadisticas(),
       this.cargarResenas()
     ]);
   },
@@ -225,45 +185,6 @@ export default {
       } finally {
         this.resenasLoading = false;
       }
-    },
-
-    // Placa de estado sin juegos: ranura vacia, sin el tono del estado
-    placaVacia(key) {
-      if (this.statsLoading) {
-        return false;
-      }
-      var n = 0;
-      if (this.stats && this.stats.coleccion && this.stats.coleccion[key]) {
-        n = this.stats.coleccion[key];
-      }
-      return n === 0;
-    },
-
-    // Flechas, Inicio y Fin mueven el foco y la seleccion entre pestañas
-    moverPestana(e) {
-      var lista = this.pestanas;
-      var actual = lista.indexOf(this.filtroColeccion);
-      var siguiente = -1;
-      if (e.key === 'ArrowRight') {
-        siguiente = (actual + 1) % lista.length;
-      } else if (e.key === 'ArrowLeft') {
-        siguiente = (actual - 1 + lista.length) % lista.length;
-      } else if (e.key === 'Home') {
-        siguiente = 0;
-      } else if (e.key === 'End') {
-        siguiente = lista.length - 1;
-      }
-      if (siguiente === -1) {
-        return;
-      }
-      e.preventDefault();
-      this.filtroColeccion = lista[siguiente];
-      this.$nextTick(function () {
-        var tab = document.getElementById('pf-tab-' + lista[siguiente]);
-        if (tab) {
-          tab.focus();
-        }
-      });
     },
 
     enfocar(id) {
@@ -309,17 +230,6 @@ export default {
       var origen = this.vistaPanel === 'contrasena' ? 'pf-pwd-btn' : 'pf-edit-btn';
       this.limpiarFormularios();
       this.enfocar(origen);
-    },
-
-    async cargarEstadisticas() {
-      this.statsLoading = true;
-      try {
-        this.stats = await obtenerEstadisticasUsuario();
-      } catch (error) {
-        this.stats = null;
-      } finally {
-        this.statsLoading = false;
-      }
     },
 
     // True si el juego ya esta a la venta. Lo usamos para ocultar el
@@ -484,63 +394,21 @@ export default {
       }
     },
 
-    async cargarEstadosDeColeccion() {
-      try {
-        var data = await listarEstadosDeJuego();
-        var mapa = new Map();
-        for (var i = 0; i < data.statuses.length; i++) {
-          mapa.set(data.statuses[i].id_game_api, data.statuses[i].status);
-        }
-        this.statuses = mapa;
-      } catch (error) {
-        // Fallo silencioso, no es critico para la pantalla.
-      }
-    },
-
+    // El juego cambia de sala: se actualiza su estado en la lista de
+    // favoritos y las salas se recalculan solas
     manejarActualizacionEstado(datos) {
-      var gameId = datos.gameId;
-      var status = datos.status;
-
-      var mapa = new Map(this.statuses);
-      if (status) {
-        mapa.set(gameId, status);
-      } else {
-        mapa.delete(gameId);
-      }
-      this.statuses = mapa;
-
-      if (status) {
-        // Si el juego ya estaba en coleccion lo actualizamos in-place.
-        for (var i = 0; i < this.coleccion.length; i++) {
-          if (this.coleccion[i].game.id === gameId) {
-            this.coleccion[i] = {
-              game: this.coleccion[i].game,
-              status: status
-            };
-            break;
-          }
-        }
-      } else {
-        var nueva = [];
-        for (var j = 0; j < this.coleccion.length; j++) {
-          if (this.coleccion[j].game.id !== gameId) {
-            nueva.push(this.coleccion[j]);
-          }
-        }
-        this.coleccion = nueva;
-      }
+      this.favoritos = this.favoritos.map(function (f) {
+        if (f.id !== datos.gameId) return f;
+        return Object.assign({}, f, { status: datos.status || null });
+      });
     },
 
-    async cargarColeccion() {
-      this.coleccionLoading = true;
-      try {
-        var data = await listarEstadosDeJuegoCompletos();
-        this.coleccion = data.statuses;
-      } catch (error) {
-        this.coleccion = [];
-      } finally {
-        this.coleccionLoading = false;
-      }
+    irASala(clave) {
+      var sala = document.getElementById('pf-room-' + clave);
+      if (!sala) return;
+      var suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      sala.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
+      sala.focus({ preventScroll: true });
     },
 
     async cargarFavoritos() {
@@ -560,62 +428,11 @@ export default {
       }
     },
 
-    async alternarFavoritoColeccion(gameId) {
-
-      if (this.favLoadingId === gameId) {
-        return;
-      }
-      this.favLoadingId = gameId;
-
-      try {
-        if (this.favoritosIds.has(gameId)) {
-          await quitarDeFavoritos(gameId);
-
-          var nuevaLista = [];
-          for (var i = 0; i < this.favoritos.length; i++) {
-            if (this.favoritos[i].id !== gameId) {
-              nuevaLista.push(this.favoritos[i]);
-            }
-          }
-          this.favoritos = nuevaLista;
-
-          if (this.paginaFavoritos > this.totalPaginasFavoritos) {
-            this.paginaFavoritos = this.totalPaginasFavoritos;
-          }
-
-          notificaciones.success("Game removed from your favorites.", { title: "Favorite removed" });
-
-        } else {
-          await agregarAFavoritos(gameId);
-
-          // Recuperamos los datos del juego desde la coleccion para
-          // pintarlo en favoritos sin pedir otra vez al backend.
-          var datosJuego = null;
-          for (var j = 0; j < this.coleccion.length; j++) {
-            if (this.coleccion[j].game.id === gameId) {
-              datosJuego = this.coleccion[j].game;
-              break;
-            }
-          }
-          if (datosJuego) {
-            this.favoritos.push(datosJuego);
-          }
-
-          notificaciones.success("Game added to your favorites.", { title: "Favorite added" });
-        }
-      } catch (error) {
-        console.error('Error al alternar favorito:', error);
-        notificaciones.error("Favorites weren't updated. Check your connection and try again.", { title: "Error" });
-      } finally {
-        this.favLoadingId = null;
-      }
-    },
-
     async quitarFavorito(idGame) {
       var juego = this.favoritos.find(function (f) { return f.id === idGame; });
       var confirmado = await confirmacion.pedir({
-        title: 'Remove from favorites?',
-        message: (juego ? juego.name : 'This game') + ' will leave your favorites. You can add it again from the catalog.',
+        title: 'Take it off the wall?',
+        message: (juego ? juego.name : 'This game') + ' will leave your gallery, along with its status. You can add it again from the catalog.',
         confirmLabel: 'Remove'
       });
       if (!confirmado) {
@@ -634,27 +451,16 @@ export default {
         }
         this.favoritos = nuevaLista;
 
-        // Quitar el favorito borra tambien su estado: sale de la coleccion
-        this.manejarActualizacionEstado({ gameId: idGame, status: null });
-
-        if (this.paginaFavoritos > this.totalPaginasFavoritos) {
-          this.paginaFavoritos = this.totalPaginasFavoritos;
-        }
-
-        notificaciones.success("Game removed from your favorites.", { title: "Favorite removed" });
+        notificaciones.success("Game removed from your gallery.", { title: "Removed" });
 
       } catch (error) {
         console.error("Error al quitar favorito:", error);
-        notificaciones.error("Game wasn't removed from favorites. Check your connection and try again.", {
-          title: "Favorites error"
+        notificaciones.error("Game wasn't removed from your gallery. Check your connection and try again.", {
+          title: "Gallery not updated"
         });
       } finally {
         this.remover = null;
       }
-    },
-
-    irADetalle(gameId) {
-      this.router.push('/game/' + gameId);
     },
 
     irAPanelAdmin() {

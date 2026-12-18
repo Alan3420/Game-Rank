@@ -2,222 +2,142 @@
   <div class="profile card-world">
 
     <!-- Cargando la sesion -->
-    <div v-if="estadoAutenticacion.cargando" class="pf-shell" aria-busy="true">
-      <Skeleton width="320px" height="2.6rem" radius="10px" />
-      <div class="pf-shelf pf-shelf--skel">
-        <Skeleton v-for="n in 7" :key="n" height="104px" radius="14px" />
-      </div>
-      <Skeleton width="100%" height="56px" radius="12px" />
+    <div v-if="estadoAutenticacion.cargando" class="pf-shell pf-loading" aria-busy="true">
+      <Skeleton width="min(420px, 80%)" height="4rem" radius="2px" />
+      <Skeleton width="min(560px, 90%)" height="1.2rem" radius="2px" />
     </div>
 
     <div v-else-if="estadoAutenticacion.usuario" class="pf-shell">
 
-      <!-- ── BANDA DE NOMBRE ── -->
+      <!-- ── ENTRADA: nombre del dueño y texto de sala ── -->
       <header class="pf-head">
-        <span class="pf-avatar" aria-hidden="true">
-          {{ estadoAutenticacion.usuario.name?.charAt(0)?.toUpperCase() }}{{ estadoAutenticacion.usuario.last_name?.charAt(0)?.toUpperCase() }}
-        </span>
         <div class="pf-head__id">
-          <h1 class="pf-name">{{ estadoAutenticacion.usuario.name }} {{ estadoAutenticacion.usuario.last_name }}</h1>
+          <h1 class="pf-name">{{ nombreCompleto }}</h1>
           <p class="pf-handle">
             <span v-if="estadoAutenticacion.usuario.nickname">@{{ estadoAutenticacion.usuario.nickname }}</span>
-            <span class="pf-role">
-              <i aria-hidden="true" :class="esAdministrador ? 'pi pi-crown' : 'pi pi-user'"></i>
-              {{ esAdministrador ? 'Administrator' : 'Player' }}
-            </span>
+            <span>{{ esAdministrador ? 'Administrator' : 'Player' }}</span>
           </p>
         </div>
-        <button id="pf-settings-btn" type="button" class="pf-btn pf-btn--ghost" aria-haspopup="dialog"
+        <button id="pf-settings-btn" type="button" class="pf-btn pf-btn--line" aria-haspopup="dialog"
           :aria-expanded="panelCuenta" aria-controls="pf-panel" @click="abrirPanelCuenta">
           <i aria-hidden="true" class="pi pi-cog"></i>
           Account settings
         </button>
       </header>
 
-      <!-- ── VITRINA: ESTANTE DE PLACAS ── -->
-      <section class="pf-shelf" aria-labelledby="pf-shelf-title">
-        <h2 id="pf-shelf-title" class="sr-only">Your totals</h2>
+      <!-- resumen en prosa, como el texto de pared de una sala -->
+      <p v-if="favoritosLoading" class="pf-wall-text"><Skeleton width="min(640px, 100%)" height="1.4rem" radius="2px" /></p>
+      <p v-else-if="favoritos.length" class="pf-wall-text">
+        <strong>{{ favoritos.length }}</strong> {{ favoritos.length === 1 ? 'game hangs' : 'games hang' }} in your gallery<template v-if="resumenSalas">: {{ resumenSalas }}</template>.
+        <template v-if="!resenasLoading && misResenas.length">
+          You've written <strong>{{ misResenas.length }}</strong> {{ misResenas.length === 1 ? 'review' : 'reviews' }}<template v-if="mediaResenas">, rating games <strong>{{ mediaResenas }}</strong> out of 5 on average</template>.
+        </template>
+      </p>
 
-        <div class="pf-shelf__group">
-          <h3 class="pf-shelf__label">Album</h3>
-          <ul class="pf-plates pf-plates--album">
-            <!-- una placa solo lleva el tono del estado si hay algo con ese estado -->
-            <li v-for="key in ['completado', 'jugando', 'pausado', 'pendiente']" :key="key" class="pf-plate"
-              :class="placaVacia(key) ? 'pf-plate--empty' : ['cw-frame', statsLoading ? '' : 'cw-frame--' + key]">
-              <span class="pf-plate__stamp">
-                <StatusIcon :status="key" class="pi" />
-                {{ STATUS_META[key].label }}
-              </span>
-              <span class="pf-plate__face">
-                <Skeleton v-if="statsLoading" width="2.5rem" height="2.2rem" />
-                <span v-else class="pf-plate__value">{{ stats?.coleccion?.[key] ?? 0 }}</span>
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="pf-shelf__group pf-shelf__group--record">
-          <h3 class="pf-shelf__label">Activity</h3>
-          <ul class="pf-plates pf-plates--record">
-            <li class="pf-plate cw-frame">
-              <span class="pf-plate__stamp"><i aria-hidden="true" class="pi pi-heart-fill"></i>Favorites</span>
-              <span class="pf-plate__face">
-                <Skeleton v-if="statsLoading" width="2.5rem" height="2.2rem" />
-                <span v-else class="pf-plate__value">{{ stats?.favoritos ?? 0 }}</span>
-              </span>
-            </li>
-            <li class="pf-plate cw-frame">
-              <span class="pf-plate__stamp"><i aria-hidden="true" class="pi pi-comments"></i>Reviews</span>
-              <span class="pf-plate__face">
-                <Skeleton v-if="statsLoading" width="2.5rem" height="2.2rem" />
-                <span v-else class="pf-plate__value">{{ stats?.comentarios ?? 0 }}</span>
-              </span>
-            </li>
-            <li class="pf-plate cw-frame">
-              <span class="pf-plate__stamp"><i aria-hidden="true" class="pi pi-star-fill pf-plate__star"></i>Avg. rating</span>
-              <span class="pf-plate__face">
-                <Skeleton v-if="statsLoading" width="2.5rem" height="2.2rem" />
-                <span v-else class="pf-plate__value">{{ stats?.rating_medio ?? '—' }}</span>
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <!-- reparto del album por estado -->
-        <div class="pf-split">
-          <p class="pf-split__total">
-            <strong>{{ coleccion.length }}</strong> {{ coleccion.length === 1 ? 'game' : 'games' }} in your album
-          </p>
-          <div v-if="coleccion.length" class="pf-split__bar" role="img" :aria-label="resumenReparto">
-            <span v-for="parte in repartoColeccion" v-show="parte.n > 0" :key="parte.key"
-              class="pf-split__seg cw-frame" :class="'cw-frame--' + parte.key" :style="{ flexGrow: parte.n }"></span>
-          </div>
-          <div v-else class="pf-split__bar pf-split__bar--empty" aria-hidden="true"></div>
-          <ul class="pf-split__legend" aria-hidden="true">
-            <li v-for="parte in repartoColeccion" :key="parte.key" class="cw-frame" :class="'cw-frame--' + parte.key">
-              <span class="pf-split__dot"></span>{{ STATUS_META[parte.key].label }} <strong>{{ parte.n }}</strong>
-            </li>
-          </ul>
+      <!-- ── GALERIA VACIA ── -->
+      <section v-if="!favoritosLoading && favoritos.length === 0" class="pf-empty" aria-labelledby="pf-empty-title">
+        <div class="pf-empty__frame" aria-hidden="true"></div>
+        <div class="pf-empty__text">
+          <h2 id="pf-empty-title" class="pf-empty__title">Your walls are bare.</h2>
+          <p>Add games from the catalog with the heart, then give each one a status: playing, pending, paused or completed. Each status is a room here.</p>
+          <router-link to="/content/overview" class="pf-btn pf-btn--solid">Browse the catalog</router-link>
         </div>
       </section>
 
-      <!-- ── COLECCION + FAVORITOS + RESEÑAS ── -->
-      <div class="pf-lower">
+      <template v-else>
+        <!-- indice de salas: salta a cada una -->
+        <nav class="pf-rooms-nav" aria-label="Rooms">
+          <a v-for="sala in salas" :key="sala.clave" :href="'#pf-room-' + sala.clave" class="pf-rooms-nav__link cw-frame"
+            :class="sala.estado ? 'cw-frame--' + sala.estado : ''" @click.prevent="irASala(sala.clave)">
+            <StatusIcon v-if="sala.estado" :status="sala.estado" />
+            {{ sala.titulo }}
+            <span class="pf-rooms-nav__n">{{ favoritosLoading ? '–' : sala.juegos.length }}</span>
+          </a>
+        </nav>
 
-        <section class="pf-collection" aria-labelledby="pf-col-title">
-          <h2 id="pf-col-title" class="cw-h2">Your collection</h2>
+        <!-- ── SALAS ── -->
+        <section v-for="sala in salas" :id="'pf-room-' + sala.clave" :key="sala.clave" class="pf-room cw-frame"
+          :class="sala.estado ? 'cw-frame--' + sala.estado : ''" :aria-labelledby="'pf-room-title-' + sala.clave" tabindex="-1">
+          <header class="pf-room__head">
+            <h2 :id="'pf-room-title-' + sala.clave" class="pf-room__title">
+              {{ sala.titulo }}
+              <span class="pf-room__n">{{ favoritosLoading ? '' : sala.juegos.length }}</span>
+            </h2>
+            <p class="pf-room__desc">{{ sala.descripcion }}</p>
+          </header>
 
-          <div class="pf-tabs" role="tablist" aria-label="Filter collection by status" @keydown="moverPestana">
-            <button v-for="key in pestanas" :id="'pf-tab-' + key" :key="key" type="button" role="tab"
-              class="pf-tab cw-frame" :class="key !== 'todos' ? 'cw-frame--' + key : ''"
-              aria-controls="pf-col-panel" :aria-selected="filtroColeccion === key"
-              :tabindex="filtroColeccion === key ? 0 : -1" @click="filtroColeccion = key">
-              <StatusIcon v-if="key !== 'todos'" :status="key" class="pi" />
-              {{ key === 'todos' ? 'All' : STATUS_META[key].label }}
-              <span class="pf-tab__count">{{ key === 'todos' ? coleccion.length : coleccionPorEstado[key].length }}</span>
-            </button>
-          </div>
+          <div class="pf-room__body">
+          <ul v-if="favoritosLoading" class="pf-wall" aria-hidden="true">
+            <li v-for="n in 3" :key="n" class="pf-skel">
+              <Skeleton class="pf-skel__art" radius="0" />
+              <Skeleton width="70%" height="1.1rem" radius="2px" />
+            </li>
+          </ul>
 
-          <div id="pf-col-panel" role="tabpanel" :aria-labelledby="'pf-tab-' + filtroColeccion">
-            <ul v-if="coleccionLoading" class="pf-grid" aria-busy="true">
-              <li v-for="n in 6" :key="n"><Skeleton class="pf-card-skel" radius="16px" /></li>
-            </ul>
+          <p v-else-if="sala.juegos.length === 0" class="pf-room__empty">
+            <span class="pf-room__slot" aria-hidden="true"></span>
+            {{ sala.vacia }}
+          </p>
 
-            <div v-else-if="coleccion.length === 0" class="pf-empty">
-              <i aria-hidden="true" class="pi pi-bookmark"></i>
-              <p>Your album is empty. Favorite a game and set its status to start your collection.</p>
-              <router-link to="/content/overview" class="pf-btn pf-btn--ghost pf-btn--sm">Browse the catalog</router-link>
-            </div>
-
-            <div v-else-if="coleccionFiltrada.length === 0" class="pf-empty">
-              <StatusIcon :status="filtroColeccion" class="pi" />
-              <p>No games marked as {{ STATUS_META[filtroColeccion]?.label.toLowerCase() }}.</p>
-            </div>
-
-            <ul v-else class="pf-grid">
-              <li v-for="item in coleccionFiltrada" :key="item.game.id">
-                <MiniCard
-                  :game="item.game"
-                  :status="item.status"
-                  favorite
-                  show-favorite
-                  :can-change-status="juegoYaSalio(item.game)"
-                  @toggle-favorite="quitarFavorito"
-                  @update:status="manejarActualizacionEstado"
-                />
-              </li>
-            </ul>
+          <TransitionGroup v-else tag="ul" name="pf-piece" class="pf-wall">
+            <li v-for="juego in sala.juegos" :key="juego.id">
+              <MiniCard
+                :game="juego"
+                :status="juego.status || null"
+                favorite
+                show-favorite
+                :can-change-status="juegoYaSalio(juego)"
+                :show-status-label="false"
+                @toggle-favorite="quitarFavorito"
+                @update:status="manejarActualizacionEstado"
+              />
+            </li>
+          </TransitionGroup>
           </div>
         </section>
+      </template>
 
-        <!-- Favoritos: checklist del set -->
-        <section class="pf-panel pf-panel--fav" aria-labelledby="pf-fav-title">
-          <h2 id="pf-fav-title" class="pf-panel__title">Favorites <span class="cw-count">{{ favoritos.length }}</span></h2>
+      <!-- ── LIBRO DE VISITAS: reseñas propias ── -->
+      <section class="pf-reviews-block" aria-labelledby="pf-rev-title">
+        <header class="pf-room__head">
+          <h2 id="pf-rev-title" class="pf-room__title">
+            Your reviews
+            <span class="pf-room__n">{{ resenasLoading ? '' : misResenas.length }}</span>
+          </h2>
+          <p class="pf-room__desc">What you've said about the games you've played.</p>
+        </header>
 
-          <div v-if="favoritosLoading" class="pf-rows-skel" aria-busy="true">
-            <Skeleton v-for="n in 4" :key="n" width="100%" height="48px" radius="8px" />
-          </div>
-          <p v-else-if="favoritos.length === 0" class="pf-muted">
-            No favorites yet. Tap the heart on any game to save it here.
-          </p>
-          <ul v-else class="pf-rows">
-            <li v-for="fav in favoritosPaginados" :key="fav.id" class="pf-row cw-frame"
-              :class="statuses.get(fav.id) ? 'cw-frame--' + statuses.get(fav.id) : ''">
-              <router-link :to="'/game/' + fav.id" class="pf-row__link">
-                <span class="pf-row__thumb"><GameImage :src="fav.imge_url" alt="" width="160" height="120" /></span>
-                <span class="pf-row__text">
-                  <span class="pf-row__name">{{ fav.name }}</span>
-                  <span class="pf-row__meta">
-                    <span class="pf-row__no">No. {{ fav.id }}</span>
-                    <span v-if="statuses.get(fav.id)" class="pf-pill">{{ STATUS_META[statuses.get(fav.id)].label }}</span>
-                    <span v-else>No status</span>
-                  </span>
-                </span>
+        <div class="pf-room__body">
+        <div v-if="resenasLoading" class="pf-reviews" aria-busy="true">
+          <Skeleton v-for="n in 2" :key="n" width="100%" height="96px" radius="2px" />
+        </div>
+        <p v-else-if="misResenas.length === 0" class="pf-room__empty">
+          <span class="pf-room__slot pf-room__slot--line" aria-hidden="true"></span>
+          You haven't reviewed a game yet. Open any game and rate it from its page.
+        </p>
+        <ul v-else class="pf-reviews">
+          <li v-for="r in resenasVisibles" :key="r.id_comment" class="pf-review">
+            <div class="pf-review__head">
+              <router-link :to="'/game/' + r.id_game_api" class="pf-review__game">
+                {{ nombrePorJuego[r.id_game_api] || 'Game No. ' + r.id_game_api }}
               </router-link>
-              <button type="button" class="pf-icon-btn" :disabled="remover === fav.id"
-                :aria-label="'Remove ' + fav.name + ' from favorites'" @click="quitarFavorito(fav.id)">
-                <i aria-hidden="true" :class="remover === fav.id ? 'pi pi-spin pi-spinner' : 'pi pi-trash'"></i>
-              </button>
-            </li>
-          </ul>
-          <Pagination
-            v-if="!favoritosLoading && totalPaginasFavoritos > 1"
-            :current-page="paginaFavoritos"
-            :total-pages="totalPaginasFavoritos"
-            @update:current-page="paginaFavoritos = $event"
-          />
-        </section>
-
-        <!-- Reseñas propias: bajo la coleccion en escritorio -->
-        <section class="pf-reviews-block" aria-labelledby="pf-rev-title">
-          <h2 id="pf-rev-title" class="cw-h2">Your reviews <span class="cw-count">{{ misResenas.length }}</span></h2>
-
-          <div v-if="resenasLoading" class="pf-reviews" aria-busy="true">
-            <Skeleton v-for="n in 2" :key="n" width="100%" height="96px" radius="12px" />
-          </div>
-          <p v-else-if="misResenas.length === 0" class="pf-muted">
-            You haven't reviewed any game yet. Rate one from its page.
-          </p>
-          <ul v-else class="pf-reviews">
-            <li v-for="r in resenasVisibles" :key="r.id_comment" class="pf-review">
-              <div class="pf-review__head">
-                <router-link :to="'/game/' + r.id_game_api" class="pf-review__game">
-                  {{ nombrePorJuego[r.id_game_api] || 'Game No. ' + r.id_game_api }}
-                </router-link>
-                <span v-if="r.rating" class="pf-review__rating" :aria-label="`Rated ${r.rating} of 5`">
-                  <i aria-hidden="true" class="pi pi-star-fill"></i>{{ r.rating }}
+              <span v-if="r.rating" class="pf-review__rating">
+                <span class="pf-review__stars" aria-hidden="true">
+                  <i v-for="n in 5" :key="n" class="pi" :class="n <= r.rating ? 'pi-star-fill' : 'pi-star'"></i>
                 </span>
-              </div>
-              <p class="pf-review__body">{{ r.description }}</p>
-              <span class="pf-muted pf-review__date">{{ formatearFecha(r.date_of_update || r.date_of_comment) }}</span>
-            </li>
-          </ul>
-          <button v-if="!resenasLoading && misResenas.length > 4" type="button" class="pf-btn pf-btn--ghost pf-btn--sm pf-reviews-more"
-            :aria-expanded="verTodasResenas" @click="verTodasResenas = !verTodasResenas">
-            {{ verTodasResenas ? 'Show fewer' : 'Show all ' + misResenas.length + ' reviews' }}
-          </button>
-        </section>
-      </div>
+                <span class="sr-only">Rated {{ r.rating }} out of 5</span>
+              </span>
+            </div>
+            <p class="pf-review__body">{{ r.description }}</p>
+            <span class="pf-review__date">{{ formatearFecha(r.date_of_update || r.date_of_comment) }}</span>
+          </li>
+        </ul>
+        <button v-if="!resenasLoading && misResenas.length > 4" type="button" class="pf-text-btn"
+          :aria-expanded="verTodasResenas" @click="verTodasResenas = !verTodasResenas">
+          {{ verTodasResenas ? 'Show fewer' : 'Show all ' + misResenas.length + ' reviews' }}
+        </button>
+        </div>
+      </section>
 
       <!-- ── PANEL DE CUENTA (datos, editar y contraseña en el mismo panel) ── -->
       <Teleport to="body">
@@ -244,11 +164,11 @@
                 </dl>
 
                 <div class="pf-drawer__actions">
-                  <button id="pf-edit-btn" type="button" class="pf-btn pf-btn--primary" @click="abrirEdicion">
+                  <button id="pf-edit-btn" type="button" class="pf-btn pf-btn--solid" @click="abrirEdicion">
                     <i aria-hidden="true" class="pi pi-pencil"></i>
                     Edit profile
                   </button>
-                  <button id="pf-pwd-btn" type="button" class="pf-btn pf-btn--ghost" @click="abrirCambioContrasena">
+                  <button id="pf-pwd-btn" type="button" class="pf-btn pf-btn--line" @click="abrirCambioContrasena">
                     <i aria-hidden="true" class="pi pi-lock"></i>
                     Change password
                   </button>
@@ -307,8 +227,8 @@
                 </div>
 
                 <div class="pf-form__footer">
-                  <button type="button" class="pf-btn pf-btn--ghost" @click="volverAInfo" :disabled="guardandoEditar">Cancel</button>
-                  <button type="submit" class="pf-btn pf-btn--primary" :disabled="guardandoEditar">
+                  <button type="button" class="pf-btn pf-btn--line" @click="volverAInfo" :disabled="guardandoEditar">Cancel</button>
+                  <button type="submit" class="pf-btn pf-btn--solid" :disabled="guardandoEditar">
                     <i aria-hidden="true" :class="guardandoEditar ? 'pi pi-spin pi-spinner' : 'pi pi-check'"></i>
                     {{ guardandoEditar ? 'Saving…' : 'Save changes' }}
                   </button>
@@ -339,8 +259,8 @@
                 </div>
 
                 <div class="pf-form__footer">
-                  <button type="button" class="pf-btn pf-btn--ghost" @click="volverAInfo" :disabled="cambiandoContraseña">Cancel</button>
-                  <button type="submit" class="pf-btn pf-btn--primary" :disabled="cambiandoContraseña">
+                  <button type="button" class="pf-btn pf-btn--line" @click="volverAInfo" :disabled="cambiandoContraseña">Cancel</button>
+                  <button type="submit" class="pf-btn pf-btn--solid" :disabled="cambiandoContraseña">
                     <i aria-hidden="true" :class="cambiandoContraseña ? 'pi pi-spin pi-spinner' : 'pi pi-check'"></i>
                     {{ cambiandoContraseña ? 'Updating…' : 'Change password' }}
                   </button>
@@ -358,13 +278,11 @@
 import jsPerfil from "./script_perfil.js";
 import StatusIcon from "../CardWorld/StatusIcon.vue";
 import Skeleton from "../Skeleton/Skeleton.vue";
-import GameImage from "../Image/GameImage.vue";
 import MiniCard from "../CardWorld/MiniCard.vue";
-import Pagination from "../Pagination/Pagination.vue";
 
 export default {
   name: 'perfil',
-  components: { Skeleton, GameImage, MiniCard, Pagination, StatusIcon },
+  components: { Skeleton, MiniCard, StatusIcon },
   mixins: [jsPerfil]
 };
 </script>

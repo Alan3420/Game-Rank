@@ -1,116 +1,108 @@
 <template>
-  <div class="trends card-world">
+  <div class="tr card-world">
     <div class="tr-shell">
 
-      <!-- ── TITULO + SELECTOR ── -->
       <header class="tr-head">
-        <div class="tr-head__text">
-          <h1 class="tr-title">Trends</h1>
-          <p class="tr-lede">{{ seccionActiva.descripcion }}</p>
-        </div>
-
-        <div class="tr-tabs" role="tablist" aria-label="Ranking" @keydown="moverPestana">
-          <button v-for="sec in secciones" :id="'tr-tab-' + sec.slug" :key="sec.key" type="button" role="tab"
-            class="tr-tab" aria-controls="tr-board" :aria-selected="activa === sec.key"
-            :tabindex="activa === sec.key ? 0 : -1" @click="elegir(sec.key)">
-            <i aria-hidden="true" :class="'pi ' + sec.icono"></i>
-            {{ sec.titulo }}
-          </button>
-        </div>
+        <h1 class="tr-title">Trends</h1>
+        <p class="tr-lead-text">
+          What Game Rank players are hanging, rating and writing about.
+          Four rankings, counted from every gallery on the site.
+        </p>
       </header>
 
-      <!-- ── TABLERO ── -->
-      <section id="tr-board" class="tr-board" role="tabpanel" :aria-labelledby="'tr-tab-' + seccionActiva.slug"
-        :aria-busy="loading ? 'true' : 'false'">
+      <nav class="tr-index" aria-label="Rankings">
+        <a v-for="sala in salas" :key="sala.key" :href="'#tr-' + sala.slug" class="tr-index__link"
+          :aria-current="actual === sala.key ? 'true' : null" @click.prevent="irA(sala)">
+          {{ sala.titulo }}
+        </a>
+      </nav>
 
-        <div v-if="loading" class="tr-grid">
-          <Skeleton class="tr-champ-skel" radius="20px" />
-          <div class="tr-rows-skel">
-            <Skeleton v-for="n in 7" :key="n" width="100%" height="64px" radius="12px" />
+      <div v-if="error" class="tr-error" role="alert">
+        <p>{{ error }}</p>
+        <button type="button" class="tr-btn" @click="cargar">Try again</button>
+      </div>
+
+      <div v-else class="tr-rooms" :aria-busy="loading ? 'true' : 'false'">
+        <section v-for="sala in salas" :key="sala.key" :id="'tr-' + sala.slug" class="tr-room"
+          :aria-labelledby="'tr-' + sala.slug + '-title'" tabindex="-1">
+          <header class="tr-room__head">
+            <h2 :id="'tr-' + sala.slug + '-title'" class="tr-h2">{{ sala.titulo }}</h2>
+            <p class="tr-muted">{{ sala.descripcion }}</p>
+          </header>
+
+          <!-- cargando -->
+          <div v-if="loading" class="tr-room__skel" aria-hidden="true">
+            <div class="tr-first">
+              <Skeleton class="tr-first__skel" radius="2px" />
+              <div class="tr-first__text">
+                <Skeleton width="70%" height="1.75rem" radius="2px" />
+                <Skeleton width="40%" height="1rem" radius="2px" />
+              </div>
+            </div>
+            <Skeleton v-for="n in 4" :key="n" width="100%" height="56px" radius="2px" />
           </div>
-        </div>
 
-        <div v-else-if="error" class="tr-empty" role="alert">
-          <i aria-hidden="true" class="pi pi-exclamation-circle"></i>
-          <p>{{ error }}</p>
-        </div>
+          <p v-else-if="!sala.juegos.length" class="tr-empty">
+            Not enough activity for this ranking yet. It fills up as players hang and review games.
+          </p>
 
-        <div v-else-if="juegos.length === 0" class="tr-empty">
-          <i aria-hidden="true" :class="'pi ' + seccionActiva.icono"></i>
-          <p>Not enough community activity for this ranking yet.</p>
-        </div>
-
-        <Transition v-else name="tr-swap" mode="out-in">
-          <div :key="activa" class="tr-grid">
-
-            <!-- Numero 1: carta campeona -->
-            <router-link :to="'/game/' + campeon.id" class="tr-champ cw-frame"
-              :class="estadoDe(campeon.id) ? 'cw-frame--' + estadoDe(campeon.id) : ''">
-              <span class="tr-champ__band">
-                <span class="tr-champ__rank">No. 1</span>
-                <span class="tr-champ__lead">{{ ventaja }}</span>
+          <template v-else>
+            <!-- el primero, colgado en grande -->
+            <router-link :to="'/game/' + sala.juegos[0].id" class="tr-first">
+              <span class="tr-first__art">
+                <GameImage :src="sala.juegos[0].imge_url" variant="crop" alt="" width="600" height="400" />
               </span>
-              <span class="tr-champ__face">
-                <span class="tr-champ__art">
-                  <GameImage :src="campeon.imge_url" alt="" width="640" height="360" />
+              <span class="tr-first__text">
+                <span class="tr-first__rank" aria-hidden="true">1</span>
+                <span class="sr-only">Place 1: </span>
+                <span class="tr-first__name">{{ sala.juegos[0].name }}</span>
+                <span class="tr-first__stat">
+                  <strong>{{ valorDe(sala.key, sala.juegos[0]) }}</strong>
+                  {{ unidadDe(sala.key, sala.juegos[0]) }}
                 </span>
-                <span class="tr-champ__name">{{ campeon.name }}</span>
-                <span class="tr-champ__stat">
-                  <strong>{{ valorDe(campeon) }}</strong>
-                  <span>{{ unidadDe(campeon) }}</span>
-                  <span v-if="campeon.stat_count" class="tr-champ__count">from {{ resenas(campeon.stat_count) }}</span>
+                <span class="tr-first__meta">
+                  {{ unirDatos(anioDe(sala.juegos[0]), sala.ventaja, sala.juegos[0].stat_count ? resenas(sala.juegos[0].stat_count) : '') }}
                 </span>
-                <span class="tr-champ__foot">
-                  <span class="tr-no">No. {{ campeon.id }}</span>
-                  <span v-if="anioDe(campeon)" class="tr-year">{{ anioDe(campeon) }}</span>
-                  <span v-if="estadoDe(campeon.id)" class="tr-stamp">
-                    <StatusIcon :status="estadoDe(campeon.id)" class="pi" />
-                    {{ STATUS_META[estadoDe(campeon.id)].label }}
-                  </span>
-                  <span v-if="campeon.metacritic" class="cw-mc" :class="claseMetacritic(campeon.metacritic)">
-                    <span class="sr-only">Metacritic </span>{{ campeon.metacritic }}
-                  </span>
+                <span v-if="estadoDe(sala.juegos[0].id)" class="tr-owned cw-frame" :class="'cw-frame--' + estadoDe(sala.juegos[0].id)">
+                  <StatusIcon :status="estadoDe(sala.juegos[0].id)" class="pi" />
+                  {{ STATUS_META[estadoDe(sala.juegos[0].id)].label }}
                 </span>
               </span>
             </router-link>
 
-            <!-- Puestos 2 a 8 -->
-            <ol class="tr-rows">
-              <li v-for="(juego, i) in resto" :key="juego.id" class="tr-row cw-frame"
-                :class="estadoDe(juego.id) ? ['tr-row--owned', 'cw-frame--' + estadoDe(juego.id)] : ''">
-                <router-link :to="'/game/' + juego.id" class="tr-row__link">
-                  <span class="tr-row__rank">
-                    <span class="sr-only">Place </span>{{ puestos[i + 1] }}
+            <ol class="tr-list">
+              <li v-for="(juego, i) in sala.juegos.slice(1)" :key="juego.id">
+                <router-link :to="'/game/' + juego.id" class="tr-row">
+                  <span class="tr-row__rank"><span class="sr-only">Place </span>{{ sala.puestos[i + 1] }}</span>
+                  <span class="tr-row__thumb">
+                    <GameImage :src="juego.imge_url" variant="thumb" alt="" width="96" height="64" />
                   </span>
-                  <span class="tr-row__thumb"><GameImage :src="juego.imge_url" alt="" width="160" height="120" /></span>
-                  <span class="tr-row__id">
+                  <span class="tr-row__text">
                     <span class="tr-row__name">{{ juego.name }}</span>
                     <span class="tr-row__meta">
-                      <span class="tr-no">No. {{ juego.id }}</span>
-                      <span v-if="anioDe(juego)" class="tr-year">{{ anioDe(juego) }}</span>
-                      <span v-if="estadoDe(juego.id)" class="tr-stamp">
-                        <StatusIcon :status="estadoDe(juego.id)" class="pi" />
-                        <span class="tr-stamp__label">{{ STATUS_META[estadoDe(juego.id)].label }}</span>
+                      <span v-if="estadoDe(juego.id)" class="tr-owned cw-frame" :class="'cw-frame--' + estadoDe(juego.id)">
+                        {{ STATUS_META[estadoDe(juego.id)].label }}
                       </span>
+                      <span v-else>{{ anioDe(juego) || 'TBA' }}</span>
                     </span>
                   </span>
                   <span class="tr-row__stat">
                     <span class="tr-row__value">
-                      {{ valorDe(juego) }} <span class="tr-row__unit">{{ unidadDe(juego) }}</span>
-                      <span v-if="juego.stat_count" class="tr-row__unit tr-row__count">· {{ resenas(juego.stat_count) }}</span>
+                      {{ valorDe(sala.key, juego) }}
+                      <span class="tr-row__unit">{{ unidadDe(sala.key, juego) }}</span>
                     </span>
-                    <span class="tr-bar" aria-hidden="true"><span class="tr-bar__fill" :style="{ width: proporcion(juego) + '%' }"></span></span>
+                    <span class="tr-bar" aria-hidden="true">
+                      <span class="tr-bar__fill" :style="{ width: proporcion(sala, juego) + '%' }"></span>
+                    </span>
                   </span>
                 </router-link>
               </li>
             </ol>
-          </div>
-        </Transition>
+          </template>
 
-        <p v-if="!loading && !error && juegos.length" class="tr-note">
-          {{ seccionActiva.nota }} Equal values share a place. Counted from Game Rank players.
-        </p>
-      </section>
+          <p v-if="!loading" class="tr-note">{{ sala.nota }}</p>
+        </section>
+      </div>
     </div>
   </div>
 </template>

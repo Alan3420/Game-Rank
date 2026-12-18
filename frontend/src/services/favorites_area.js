@@ -1,47 +1,45 @@
 import api from "./api";
 
+// Sin sesion no hay a quien guardar el favorito: se avisa con un error en
+// lugar de devolver undefined, que la vista confundia con un exito
+function exigirSesion() {
+    if (!localStorage.getItem("token")) {
+        throw new Error("No hay sesion iniciada.");
+    }
+}
+
+function registrarError(contexto, error) {
+    var mensaje = error.message;
+    if (error.response && error.response.data && error.response.data.message) {
+        mensaje = error.response.data.message;
+    }
+    console.error(contexto, mensaje);
+}
+
+// Ambas relanzan el error: quien llama decide el aviso al usuario y no
+// debe dar por hecho un cambio que el servidor no ha guardado
 export const agregarAFavoritos = async (idJuego, estado = null) => {
+    exigirSesion();
+    const datos = { id_game: idJuego };
+    if (estado) datos.status = estado;
     try {
-        const token = localStorage.getItem("token");
-        if (!token) {
-            console.error("No se encontró el token de autenticación.");
-            return;
-        }
-
-        const datos = { id_game: idJuego };
-        if (estado) datos.status = estado;
-
         const respuesta = await api.post('/favorite/add', datos);
         return respuesta.data;
     } catch (error) {
-        if (error.response && error.response.data && error.response.data.message) {
-            console.error(error.response.data.message);
-        } else {
-            console.error(error);
-        }
+        registrarError("Error al añadir favorito:", error);
+        throw error;
     }
 }
 
 export const quitarDeFavoritos = async (idJuego) => {
+    exigirSesion();
     try {
-        const token = localStorage.getItem("token");
-        if (!token) {
-            console.error("No se encontró el token de autenticación.");
-            return;
-        }
-
         const respuesta = await api.delete('/favorite/remove', {
             data: { id_game: idJuego }
         });
         return respuesta.data;
     } catch (error) {
-        var mensaje = "";
-        if (error.response && error.response.data && error.response.data.message) {
-            mensaje = error.response.data.message;
-        } else {
-            mensaje = error.message;
-        }
-        console.error("Error al eliminar favorito:", mensaje);
+        registrarError("Error al eliminar favorito:", error);
         throw error;
     }
 }

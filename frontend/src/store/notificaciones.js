@@ -1,71 +1,84 @@
 import { reactive } from 'vue';
 
 const estado = reactive({
-    items: []
+    items: [],
+    // ultimo texto de cada tipo para las regiones vivas del lector de
+    // pantalla (existen siempre; los errores van por la de alerta)
+    anuncio: '',
+    alerta: ''
 });
 
 var siguienteId = 1;
+// id -> { restante, desde, timer }: los avisos se pausan mientras el
+// usuario los mira o tiene el foco dentro (WCAG 2.2.1)
+var temporizadores = {};
+var pausado = false;
 
 
 function eliminarNotificacion(id) {
-    var indice = -1;
-
-    for (var i = 0; i < estado.items.length; i++) {
-        if (estado.items[i].id === id) {
-            indice = i;
-            break;
-        }
-    }
-
+    var indice = estado.items.findIndex(function (item) { return item.id === id; });
     if (indice !== -1) {
         estado.items.splice(indice, 1);
     }
+    if (temporizadores[id]) {
+        clearTimeout(temporizadores[id].timer);
+        delete temporizadores[id];
+    }
+}
+
+
+function arrancar(id) {
+    var t = temporizadores[id];
+    if (!t) return;
+    t.desde = Date.now();
+    t.timer = setTimeout(function () {
+        eliminarNotificacion(id);
+    }, t.restante);
+}
+
+
+function pausar() {
+    pausado = true;
+    Object.keys(temporizadores).forEach(function (id) {
+        var t = temporizadores[id];
+        clearTimeout(t.timer);
+        t.restante = Math.max(1200, t.restante - (Date.now() - t.desde));
+    });
+}
+
+
+function reanudar() {
+    pausado = false;
+    Object.keys(temporizadores).forEach(arrancar);
 }
 
 
 function iconoPorTipo(tipo) {
-    if (tipo === 'success') {
-        return 'pi-check-circle';
-    } else if (tipo === 'error') {
-        return 'pi-times-circle';
-    } else if (tipo === 'warning') {
-        return 'pi-exclamation-triangle';
-    } else {
-        return 'pi-info-circle';
-    }
+    if (tipo === 'success') return 'pi-check';
+    if (tipo === 'error') return 'pi-exclamation-circle';
+    if (tipo === 'warning') return 'pi-exclamation-triangle';
+    return 'pi-info-circle';
 }
 
 
 function tituloPorDefecto(tipo) {
-    if (tipo === 'success') {
-        return 'Done';
-    } else if (tipo === 'error') {
-        return 'Something went wrong';
-    } else if (tipo === 'warning') {
-        return 'Warning';
-    } else {
-        return 'Info';
-    }
+    if (tipo === 'success') return 'Done';
+    if (tipo === 'error') return 'Something went wrong';
+    if (tipo === 'warning') return 'Warning';
+    return 'Info';
 }
 
 
 function agregarNotificacion(tipo, mensaje, opciones) {
-    if (!opciones) {
-        opciones = {};
-    }
+    opciones = opciones || {};
 
-    var duracion = 3500;
+    // los errores y avisos se leen mas despacio: duran mas
+    var duracion = (tipo === 'error' || tipo === 'warning') ? 8000 : 5000;
     if (opciones.duration !== undefined && opciones.duration !== null) {
         duracion = opciones.duration;
     }
 
-    var titulo = "";
-    if (opciones.title) {
-        titulo = opciones.title;
-    } else {
-        titulo = tituloPorDefecto(tipo);
-    }
-
+    var titulo = opciones.title || tituloPorDefecto(tipo);
     var id = siguienteId;
     siguienteId = siguienteId + 1;
 
@@ -77,12 +90,24 @@ function agregarNotificacion(tipo, mensaje, opciones) {
         icon: iconoPorTipo(tipo)
     });
 
-    // Si la duracion es 0 o menos dejamos el aviso fijo hasta que el
-    // usuario lo cierre con la X
+    // como mucho cuatro a la vista: el mas antiguo deja sitio
+    if (estado.items.length > 4) {
+        eliminarNotificacion(estado.items[0].id);
+    }
+
+    var texto = titulo + '. ' + mensaje;
+    if (tipo === 'error') {
+        estado.alerta = '';
+        setTimeout(function () { estado.alerta = texto; }, 50);
+    } else {
+        estado.anuncio = '';
+        setTimeout(function () { estado.anuncio = texto; }, 50);
+    }
+
+    // Duracion 0 o menos: fijo hasta que el usuario lo cierre
     if (duracion > 0) {
-        setTimeout(function () {
-            eliminarNotificacion(id);
-        }, duracion);
+        temporizadores[id] = { restante: duracion, desde: Date.now(), timer: null };
+        if (!pausado) arrancar(id);
     }
 
     return id;
@@ -103,5 +128,7 @@ export const notificaciones = {
     info: function (mensaje, opciones) {
         return agregarNotificacion('info', mensaje, opciones);
     },
-    remove: eliminarNotificacion
+    remove: eliminarNotificacion,
+    pausar: pausar,
+    reanudar: reanudar
 };

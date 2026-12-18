@@ -1,23 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 215" width="460" height="215">
-  <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#1a1f33;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#252d47;stop-opacity:1" />
-    </linearGradient>
-  </defs>
-  <rect width="460" height="215" fill="url(#grad)"/>
-
-  <!-- Icono de imagen grande -->
-  <g transform="translate(230, 95)">
-    <!-- Marco de la imagen -->
-    <rect x="-35" y="-30" width="70" height="60" fill="none" stroke="#6366f1" stroke-width="2" rx="4"/>
-
-    <!-- Círculo (sol/luna) -->
-    <circle cx="-18" cy="-15" r="8" fill="#6366f1" opacity="0.7"/>
-
-    <!-- Línea de montaña -->
-    <path d="M -32 15 L -10 -5 L 5 8 L 32 -10 L 32 18" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round"/>
-  </g>
-
-  <text x="230" y="165" font-family="Barlow, sans-serif" font-size="13" fill="#9ca3af" text-anchor="middle" font-weight="500">Sin imagen disponible</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="No image available">
+  <rect width="400" height="300" fill="#221D18"/>
+  <rect x="150" y="96" width="100" height="76" fill="none" stroke="#5A5045" stroke-width="2"/>
+  <path d="M158 164 L186 132 L204 150 L218 138 L242 164 Z" fill="#3A322A"/>
+  <circle cx="224" cy="116" r="7" fill="#3A322A"/>
+  <text x="200" y="204" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#968D80">No image available</text>
 </svg>

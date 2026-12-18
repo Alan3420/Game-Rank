@@ -8,10 +8,10 @@
         </div>
         <nav class="ad-nav" aria-label="Administration">
           <router-link to="/admin/users" class="ad-nav__link" aria-current="page">
-            <i aria-hidden="true" class="pi pi-users"></i> Users
+            Users
           </router-link>
           <router-link to="/admin/comments" class="ad-nav__link">
-            <i aria-hidden="true" class="pi pi-comments"></i> Comments
+            Comments
           </router-link>
         </nav>
       </header>
@@ -85,7 +85,6 @@
       </div>
 
       <div v-else class="ad-empty">
-        <i aria-hidden="true" class="pi pi-users"></i>
         <p>{{ filtro ? 'No users match "' + filtro + '".' : 'No users yet.' }}</p>
       </div>
     </div>

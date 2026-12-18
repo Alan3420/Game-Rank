@@ -1,0 +1,142 @@
+// La ficha del juego como una exposicion: el scroll cuelga la obra en la
+// pared, recorre el pasillo de capturas y va revelando las cartelas.
+// - Sin secuestrar el scroll: todo va ligado al scroll nativo (scrub).
+// - Con "reducir movimiento" no se monta nada y el CSS muestra la version
+//   estatica completa (clase is-animated ausente).
+// - El pasillo horizontal solo existe en pantallas anchas; en movil las
+//   capturas se deslizan con el dedo (scroll-snap nativo).
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+function parte(raiz, nombre) {
+  return raiz.querySelector('[data-expo="' + nombre + '"]');
+}
+
+// Escala que hace que la obra enmarcada cubra toda la pantalla fija,
+// calculada desde su centro (no tiene por que estar centrada en vertical)
+export function escalaParaCubrir(obra, escenario) {
+  var ancho = obra.offsetWidth;
+  var alto = obra.offsetHeight;
+  var centroX = obra.offsetLeft + ancho / 2;
+  var centroY = obra.offsetTop + alto / 2;
+  var vw = escenario.clientWidth;
+  var vh = escenario.clientHeight;
+  var necesarioX = (2 * Math.max(centroX, vw - centroX)) / ancho;
+  var necesarioY = (2 * Math.max(centroY, vh - centroY)) / alto;
+  return Math.max(necesarioX, necesarioY) * 1.02;
+}
+
+function montarEntrada(raiz) {
+  var escenario = parte(raiz, 'stage');
+  var fijo = parte(raiz, 'pin');
+  var obra = parte(raiz, 'hang');
+  if (!escenario || !fijo || !obra) return;
+
+  var imagen = obra.querySelector('img');
+
+  var tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: escenario,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 0.6,
+      invalidateOnRefresh: true
+    }
+  });
+
+  tl.fromTo(obra, { scale: function () { return escalaParaCubrir(obra, fijo); } }, { scale: 1, duration: 1 }, 0);
+  if (imagen) tl.fromTo(imagen, { scale: 1.14 }, { scale: 1, duration: 1 }, 0);
+  // el marco se cierra desde los bordes; la opacidad solo evita el primer pixel
+  tl.fromTo(parte(raiz, 'frame'), { opacity: 0, '--gx-frame': 0 }, { opacity: 1, duration: 0.02 }, 0.42);
+  tl.to(parte(raiz, 'frame'), { '--gx-frame': 1, duration: 0.46, ease: 'power2.out' }, 0.42);
+  tl.fromTo(parte(raiz, 'shade'), { opacity: 1 }, { opacity: 0, duration: 0.45 }, 0);
+  tl.fromTo(parte(raiz, 'title'), { opacity: 1, y: 0 }, { opacity: 0, y: -48, duration: 0.3 }, 0.04);
+  tl.fromTo(parte(raiz, 'cue'), { opacity: 1 }, { opacity: 0, duration: 0.08 }, 0);
+  tl.fromTo(parte(raiz, 'light'), { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.62);
+  tl.fromTo(parte(raiz, 'plate'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25 }, 0.8);
+  // un ultimo tramo quieto: la obra ya colgada antes de seguir bajando
+  tl.to({}, { duration: 0.2 });
+}
+
+function montarPasillo(raiz) {
+  var pasillo = parte(raiz, 'corridor');
+  var pista = parte(raiz, 'track');
+  if (!pasillo || !pista) return;
+
+  var distancia = function () {
+    return Math.max(0, pista.scrollWidth - pasillo.clientWidth);
+  };
+  if (distancia() < 40) return;
+
+  gsap.to(pista, {
+    x: function () { return -distancia(); },
+    ease: 'none',
+    scrollTrigger: {
+      trigger: pasillo,
+      start: 'top top',
+      end: function () { return '+=' + distancia(); },
+      pin: true,
+      scrub: 0.6,
+      invalidateOnRefresh: true,
+      anticipatePin: 1
+    }
+  });
+}
+
+function montarRevelados(raiz) {
+  raiz.querySelectorAll('[data-reveal]').forEach(function (el) {
+    gsap.from(el, {
+      opacity: 0,
+      y: 28,
+      duration: 0.9,
+      ease: 'expo.out',
+      scrollTrigger: { trigger: el, start: 'top 86%', once: true }
+    });
+  });
+
+  raiz.querySelectorAll('[data-reveal-group]').forEach(function (grupo) {
+    var hijos = grupo.children;
+    if (!hijos.length) return;
+    gsap.from(hijos, {
+      opacity: 0,
+      y: 20,
+      duration: 0.7,
+      ease: 'expo.out',
+      stagger: 0.04,
+      scrollTrigger: { trigger: grupo, start: 'top 88%', once: true }
+    });
+  });
+}
+
+export function montarExposicion(raiz) {
+  var mm = gsap.matchMedia();
+
+  mm.add(
+    {
+      movimiento: '(prefers-reduced-motion: no-preference)',
+      ancho: '(min-width: 900px)'
+    },
+    function (contexto) {
+      if (!contexto.conditions.movimiento) return;
+
+      raiz.classList.add('is-animated');
+      if (contexto.conditions.ancho) raiz.classList.add('is-wide');
+
+      montarEntrada(raiz);
+      if (contexto.conditions.ancho) montarPasillo(raiz);
+      montarRevelados(raiz);
+
+      return function () {
+        raiz.classList.remove('is-animated', 'is-wide');
+      };
+    }
+  );
+
+  return {
+    refrescar: function () { ScrollTrigger.refresh(); },
+    desmontar: function () { mm.revert(); }
+  };
+}

@@ -11,7 +11,7 @@
 
       <!-- TOC lateral -->
       <aside class="terminos-toc">
-        <p id="toc-title" class="toc-title">Contents</p>
+        <h2 id="toc-title" class="toc-title">Contents</h2>
         <nav aria-labelledby="toc-title">
           <a
             v-for="seccion in secciones"
@@ -239,11 +239,10 @@
           </a>
         </section>
 
-        <div class="terminos-footer-note">
-          <i aria-hidden="true" class="pi pi-info-circle"></i>
+        <p class="terminos-footer-note">
           These terms were drafted on May 15, 2026 and apply to all Game Rank users
           from that date.
-        </div>
+        </p>
 
       </article>
     </div>

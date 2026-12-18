@@ -1,33 +1,31 @@
 <template>
-  <div class="notfound card-world">
+  <div class="nf card-world">
     <div class="nf-shell">
 
-      <!-- ranura vacia del album: la carta que falta -->
-      <div class="nf-sleeve" aria-hidden="true">
-        <span class="nf-sleeve__art">
-          <i class="pi pi-question"></i>
-        </span>
-        <span class="nf-sleeve__name">Missing card</span>
-        <span class="nf-sleeve__set">
-          <span class="nf-sleeve__no">No. 404</span>
-          <span>Not in the set</span>
-        </span>
+      <!-- el marco vacio: la marca palida en la pared donde colgaba algo -->
+      <div class="nf-wall" aria-hidden="true">
+        <div class="nf-frame">
+          <span class="nf-lamp"></span>
+          <div class="nf-frame__ghost"></div>
+        </div>
+        <p class="nf-plate">
+          <span class="nf-plate__name">Untitled (404)</span>
+          <span>Removed from the wall</span>
+        </p>
       </div>
 
       <div class="nf-text">
-        <h1 class="nf-title">This page isn't in the set</h1>
-        <p class="nf-lede">The address doesn't match any page in Game Rank. It may have moved, or the link has a typo.</p>
-        <p class="nf-path"><span class="sr-only">Requested address: </span><code>{{ ruta }}</code></p>
+        <h1 class="nf-title">Nothing hangs here.</h1>
+        <p class="nf-lead">
+          This address doesn't match any page in Game Rank. The link may have a typo,
+          or the page was moved.
+        </p>
+        <p class="nf-path"><span class="sr-only">Requested address: </span><code>{{ $route.fullPath }}</code></p>
         <div class="nf-actions">
-          <router-link to="/" class="nf-btn nf-btn--primary">
-            <i aria-hidden="true" class="pi pi-home"></i>
-            Go home
-          </router-link>
-          <router-link to="/content/overview" class="nf-btn">
-            <i aria-hidden="true" class="pi pi-th-large"></i>
-            Browse the catalog
-          </router-link>
-          <button type="button" class="nf-btn nf-btn--quiet" @click="volver">
+          <router-link to="/" class="nf-btn nf-btn--solid">Go home</router-link>
+          <router-link v-if="conSesion" to="/content/overview" class="nf-btn nf-btn--line">Browse the catalog</router-link>
+          <router-link v-else to="/login" class="nf-btn nf-btn--line">Sign in</router-link>
+          <button type="button" class="nf-back" @click="volver">
             <i aria-hidden="true" class="pi pi-arrow-left"></i>
             Go back
           </button>

@@ -1,42 +1,53 @@
 <template>
-  <div ref="raiz" class="mini cw-frame" :class="[status ? `cw-frame--${status}` : '', { 'mini--menu': menuAbierto, 'mini--two-actions': showFavorite && canChangeStatus }]"
-    @keydown.esc="menuAbierto = false">
-    <component :is="game.id ? 'router-link' : 'div'" :to="game.id ? '/game/' + game.id : undefined" class="mini__link">
-      <span class="mini__band">
-        <span class="mini__name" :title="game.name">{{ game.name }}</span>
-        <span class="cw-mc mini__mc" :class="claseMetacritic(game.metacritic)">
-          <span class="sr-only">Metacritic</span>{{ game.metacritic ?? '—' }}
-        </span>
+  <article ref="raiz" class="pz cw-frame" :class="[status ? `cw-frame--${status}` : '', { 'pz--menu': menuAbierto }]"
+    @keydown.esc="cerrarMenu">
+    <component :is="game.id ? 'router-link' : 'div'" :to="game.id ? '/game/' + game.id : undefined" class="pz__link">
+      <span class="pz__art">
+        <GameImage :src="game.imge_url" alt="" variant="crop" width="600" height="400" />
       </span>
-      <span class="mini__art">
-        <GameImage :src="game.imge_url" alt="" width="640" height="480" />
-      </span>
-      <span class="mini__set">
-        <span class="mini__set-line">
-          <span v-if="game.id" class="mini__number">No. {{ game.id }}</span>
-          <span v-if="game.release_date || game.id">{{ game.release_date ? game.release_date.split('-')[0] : 'TBA' }}</span>
-        </span>
-        <span class="mini__set-line mini__set-line--stamp">
-          <span v-if="status" class="mini__stamp" :title="STATUS_META[status].label">
-            <StatusIcon :status="status" class="pi" />
-            <span class="mini__stamp-label">{{ STATUS_META[status].label }}</span>
-          </span>
-        </span>
-      </span>
+      <span class="pz__name">{{ game.name }}</span>
     </component>
-    <button
-      v-if="canChangeStatus"
-      type="button"
-      class="mini__action mini__status-btn"
-      aria-haspopup="menu"
-      :aria-expanded="menuAbierto"
-      :aria-label="'Change status of ' + game.name"
-      @click="menuAbierto = !menuAbierto"
-    >
-      <i aria-hidden="true" class="pi pi-bookmark"></i>
-    </button>
+
+    <div class="pz__foot">
+      <p class="pz__meta">
+        <span class="pz__year">{{ anio || 'TBA' }}</span>
+        <span v-if="game.metacritic" class="cw-mc pz__mc" :class="claseMetacritic(game.metacritic)">
+          <span class="sr-only">Metacritic </span>{{ game.metacritic }}
+        </span>
+        <span v-if="status && showStatusLabel" class="pz__status">
+          <StatusIcon :status="status" />
+          {{ STATUS_META[status].label }}
+        </span>
+      </p>
+
+      <div v-if="canChangeStatus || showFavorite" class="pz__actions">
+        <button
+          v-if="canChangeStatus"
+          ref="botonEstado"
+          type="button"
+          class="pz__btn pz__btn--status"
+          aria-haspopup="menu"
+          :aria-expanded="menuAbierto"
+          :aria-label="'Change status of ' + game.name"
+          @click="menuAbierto = !menuAbierto"
+        >
+          <i aria-hidden="true" class="pi pi-bookmark"></i>
+        </button>
+        <button
+          v-if="showFavorite"
+          type="button"
+          class="pz__btn"
+          :aria-pressed="favorite"
+          :aria-label="(favorite ? 'Remove ' + game.name + ' from' : 'Add ' + game.name + ' to') + ' your gallery'"
+          @click="$emit('toggle-favorite', game.id)"
+        >
+          <i aria-hidden="true" :class="favorite ? 'pi pi-heart-fill' : 'pi pi-heart'"></i>
+        </button>
+      </div>
+    </div>
+
     <Transition name="gsd">
-      <div v-if="menuAbierto" class="mini__menu">
+      <div v-if="menuAbierto" class="pz__menu">
         <GameStatusDropdown
           :game-id="game.id"
           :current-status="status"
@@ -45,46 +56,49 @@
         />
       </div>
     </Transition>
-    <button
-      v-if="showFavorite"
-      type="button"
-      class="mini__action mini__fav"
-      :aria-pressed="favorite"
-      :aria-label="(favorite ? 'Remove ' : 'Add ') + game.name + (favorite ? ' from favorites' : ' to favorites')"
-      @click="$emit('toggle-favorite', game.id)"
-    >
-      <i aria-hidden="true" :class="favorite ? 'pi pi-heart-fill' : 'pi pi-heart'"></i>
-    </button>
-  </div>
+  </article>
 </template>
 
 <script setup>
-import { ref, watch, onBeforeUnmount } from 'vue';
+import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import GameImage from '../Image/GameImage.vue';
 import GameStatusDropdown from '../Cards/GameStatusDropdown.vue';
 import StatusIcon from './StatusIcon.vue';
 import { STATUS_META } from '../../utils/statusMeta.js';
 import { claseMetacritic } from '../../utils/metacritic.js';
 
-// Carta pequena del mundo "carta coleccionable". La comparten la ficha
-// (saga) y la Home (album, tendencias...). El marco toma el color del
-// estado del jugador, igual que la carta grande de la ficha.
+// Pieza de galeria: la portada colgada con su cartela debajo (nombre,
+// año, Metacritic y estado). La comparten catalogo, perfil, Home y la
+// saga de la ficha. El estado tiñe el texto del sello, no la pieza.
 
-defineProps({
+const props = defineProps({
   game: { type: Object, required: true },
   status: { type: String, default: null },
   favorite: { type: Boolean, default: false },
   showFavorite: { type: Boolean, default: false },
   // Muestra el boton y el menu de estado (solo favoritos ya lanzados)
-  canChangeStatus: { type: Boolean, default: false }
+  canChangeStatus: { type: Boolean, default: false },
+  // En las salas del perfil el estado ya lo dice la sala
+  showStatusLabel: { type: Boolean, default: true }
 });
 
 defineEmits(['toggle-favorite', 'update:status']);
 
 const raiz = ref(null);
+const botonEstado = ref(null);
 const menuAbierto = ref(false);
 
-// El menu se cierra al pulsar fuera de la carta
+const anio = computed(function () {
+  return props.game.release_date ? String(props.game.release_date).slice(0, 4) : '';
+});
+
+function cerrarMenu() {
+  if (!menuAbierto.value) return;
+  menuAbierto.value = false;
+  if (botonEstado.value) botonEstado.value.focus();
+}
+
+// El menu se cierra al pulsar fuera de la pieza
 function cerrarSiFuera(evento) {
   if (raiz.value && !raiz.value.contains(evento.target)) {
     menuAbierto.value = false;
@@ -102,141 +116,170 @@ watch(menuAbierto, function (abierto) {
 onBeforeUnmount(function () {
   document.removeEventListener('mousedown', cerrarSiFuera);
 });
-
 </script>
 
 <style scoped>
-.mini {
+.pz {
   position: relative;
-  height: 100%;
-  padding: 6px;
-  border-radius: 16px;
-  background: var(--gd-frame);
-  box-shadow: var(--gd-raise);
-  transition: transform 200ms var(--ease-out), background-color 320ms var(--ease-out);
-}
-
-.mini__link {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  height: 100%;
-  padding: 10px;
-  border-radius: 11px;
-  background: var(--gd-face);
+  gap: 12px;
+  min-width: 0;
+}
+
+.pz--menu {
+  z-index: 30;
+}
+
+.pz__link {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   color: var(--gd-ink);
   text-decoration: none;
 }
 
-.mini__band {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  height: 2.35rem;
+/* la portada cuelga de la pared: sombra con caida, no halo */
+.pz__art {
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--gd-skel);
+  box-shadow: 0 18px 30px -20px rgba(0, 0, 0, 0.7), 0 2px 4px rgba(0, 0, 0, 0.12);
+  transition: transform 420ms var(--gd-ease), box-shadow 420ms var(--gd-ease);
 }
 
-.mini__name {
+.pz__art :deep(img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--gd-ease);
+}
+
+.pz__name {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
-  font-size: 1.1rem;
-  font-weight: 800;
-  line-height: 1.05;
+  font-family: var(--gd-font-display);
+  font-size: 1.1875rem;
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
   overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 200ms ease;
 }
 
-.mini__art {
-  display: block;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 7px;
-  background: var(--gd-ground);
-}
-
-.mini__art :deep(img) {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* pie de set fijo de dos lineas: todas las cartas miden lo mismo tengan
-   o no sello, y las acciones se alinean con la segunda linea */
-.mini__set {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.8rem;
-  color: var(--gd-ink-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.mini__set-line {
+.pz__foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 32px;
+  margin-top: -4px;
 }
 
-.mini__set-line--stamp {
-  min-height: 24px;
-  padding-right: 34px;
+.pz__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+  margin: 0;
+  color: var(--gd-ink-3);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.mini--two-actions .mini__set-line--stamp {
-  padding-right: 68px;
-}
-
-.mini__number {
-  white-space: nowrap;
-  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
-  font-size: 0.9rem;
+.pz__mc {
+  min-width: 0;
+  padding: 0 5px;
+  border-radius: 2px;
+  font-family: var(--gd-font-text);
+  font-size: 0.75rem;
   font-weight: 700;
-  color: var(--gd-ink-2);
+  line-height: 1.5;
 }
 
-.mini__stamp {
+.pz__status {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--gd-frame);
-  color: var(--gd-on-frame-now);
-  font-size: 0.72rem;
-  font-weight: 700;
+  gap: 5px;
+  color: var(--gd-frame);
+  font-weight: 600;
 }
 
-.mini__stamp .pi {
-  font-size: 0.65rem;
+.pz__status .status-icon {
+  width: 1.1em;
+  height: 1.1em;
 }
 
-.mini--menu {
-  z-index: 30;
+.pz__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  margin-right: -6px;
 }
 
-.mini__status-btn {
-  right: 44px;
+.pz__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gd-ink-3);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--gd-ease);
 }
 
-.mini__menu {
+.pz__btn .pi {
+  font-size: 0.9375rem;
+}
+
+.pz__btn[aria-pressed="true"],
+.pz__btn[aria-expanded="true"] {
+  color: var(--gd-ink);
+}
+
+.pz__btn[aria-pressed="true"] .pi-heart-fill {
+  color: var(--gd-brass);
+}
+
+.pz__btn--status {
+  color: var(--gd-frame);
+}
+
+.pz:not([class*="cw-frame--"]) .pz__btn--status {
+  color: var(--gd-ink-3);
+}
+
+.pz__btn:active {
+  transform: scale(0.9);
+}
+
+.pz__menu {
   position: absolute;
-  right: 6px;
-  bottom: 46px;
+  right: 0;
+  bottom: 44px;
   z-index: 40;
   transform-origin: bottom right;
 }
 
 .gsd-enter-active {
-  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  transition: opacity 160ms var(--gd-ease), transform 160ms var(--gd-ease);
 }
 
 .gsd-leave-active {
-  transition: opacity 100ms var(--ease-out);
+  transition: opacity 100ms ease;
 }
 
 .gsd-enter-from {
@@ -248,88 +291,54 @@ onBeforeUnmount(function () {
   opacity: 0;
 }
 
-.mini__action {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--gd-ink-3);
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
-}
-
-.mini__fav[aria-pressed="true"],
-.mini__status-btn[aria-expanded="true"] {
-  color: var(--gd-ink);
-}
-
-.mini__status-btn {
-  right: 44px;
-  color: var(--gd-frame);
-}
-
-.mini:not([class*="cw-frame--"]) .mini__status-btn {
-  color: var(--gd-ink-3);
-}
-
-.mini__action:active {
-  transform: scale(0.92);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .mini:hover {
-    transform: translateY(-3px);
+  .pz__link:hover .pz__art {
+    transform: translateY(-4px);
+    box-shadow: 0 28px 40px -22px rgba(0, 0, 0, 0.75), 0 4px 8px rgba(0, 0, 0, 0.14);
   }
 
-  .mini__action:hover {
-    background: var(--gd-ground);
+  .pz__link:hover .pz__art :deep(img) {
+    transform: scale(1.035);
+  }
+
+  .pz__link:hover .pz__name {
+    text-decoration-color: currentColor;
+  }
+
+  .pz__btn:hover {
+    background: var(--gd-face);
     color: var(--gd-ink);
   }
 }
 
-/* carta estrecha: el nombre ocupa toda la banda y la nota de Metacritic
-   pasa a la esquina de la portada */
+.pz__link:focus-visible {
+  outline: none;
+}
+
+.pz__link:focus-visible .pz__art {
+  outline: 2px solid var(--gd-focus);
+  outline-offset: 4px;
+}
+
+.pz__link:focus-visible .pz__name {
+  text-decoration-color: currentColor;
+}
+
 @media (max-width: 480px) {
-  .mini__link {
-    position: relative;
+  .pz__name {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz__art,
+  .pz__art :deep(img) {
+    transition: none;
   }
 
-  .mini__band {
-    display: block;
-    height: 2.15rem;
-  }
-
-  .mini__name {
-    font-size: 0.95rem;
-  }
-
-  /* en la carta estrecha el sello queda solo con el icono: el marco ya
-     dice el estado y las acciones necesitan su sitio */
-  .mini__stamp-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
-  .mini__stamp {
-    padding: 3px 7px;
-  }
-
-  .mini__mc {
-    position: absolute;
-    top: calc(10px + 2.15rem + 8px + 6px);
-    right: 16px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  .pz__link:hover .pz__art,
+  .pz__link:hover .pz__art :deep(img) {
+    transform: none;
   }
 }
 </style>
