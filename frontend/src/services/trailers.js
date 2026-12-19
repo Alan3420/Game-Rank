@@ -47,14 +47,17 @@ export async function recogerTrailers(cuantos, alLlegar) {
 
     var vistos = new Map();
     var peticiones = [];
+    // con los que hacen falta, las de reserva que sigan en camino sobran
+    var sobrantes = new AbortController();
     // un par de peticiones de mas por si el azar repite juego
     for (var i = 0; i < cuantos + 2; i++) {
-        peticiones.push(api.get('/content/hero-video').then(function (respuesta) {
+        peticiones.push(api.get('/content/hero-video', { signal: sobrantes.signal }).then(function (respuesta) {
             var datos = respuesta.data;
             if (!datos || !datos.id || !datos.video_url || vistos.has(datos.id) || vistos.size >= cuantos) return;
             var trailer = aTrailer(datos);
             vistos.set(datos.id, trailer);
             alLlegar(trailer);
+            if (vistos.size >= cuantos) sobrantes.abort();
         }));
     }
     // un fallo suelto (limite de peticiones, 404) no tumba a los demas

@@ -2,6 +2,7 @@ import { recogerTrailers, trailerLigero } from '../../services/trailers.js';
 import { agregarAFavoritos, quitarDeFavoritos } from '../../services/favorites_area.js';
 import { peticionesHome, claveHome, POR_PAGINA_PROXIMOS, TRAILERS_PARED } from './peticionesHome.js';
 import { recoger } from '../../store/precarga.js';
+import { tareaApertura } from '../../apertura/apertura.js';
 import { estadoAutenticacion } from '../../store/autenticacion.js';
 import { notificaciones } from '../../store/notificaciones.js';
 import { STATUS_META, STATUS_LIST } from '../../utils/statusMeta.js';
@@ -196,6 +197,8 @@ export default {
     // ── la sala de proyeccion ──
     async cargarTrailers() {
       var self = this;
+      // la apertura de la primera visita espera a que las pantallas se vean
+      var finApertura = tareaApertura();
       try {
         await recogerTrailers(TRAILERS, function (trailer) {
           if (self.trailers.length < TRAILERS) self.trailers.push(trailer);
@@ -206,6 +209,50 @@ export default {
       }
       this.trailersListos = true;
       this.$nextTick(this.prepararSala);
+      this.$nextTick(function () {
+        self.esperarPantallas().finally(finApertura);
+      });
+    },
+
+    // los trailers que se ven al entrar, listos para reproducirse (o su
+    // cartel, si los videos estan en pausa)
+    esperarPantallas() {
+      var sala = this.$refs.sala;
+      if (!sala) return Promise.resolve();
+      var self = this;
+      var ancho = window.innerWidth;
+      var alto = window.innerHeight;
+      var visibles = Array.from(sala.querySelectorAll('video')).filter(function (video) {
+        var caja = video.getBoundingClientRect();
+        return caja.width > 0 && caja.bottom > 0 && caja.top < alto && caja.right > 0 && caja.left < ancho;
+      });
+      return Promise.all(visibles.map(function (video) {
+        return self.videoListo(video);
+      }));
+    },
+
+    videoListo(video) {
+      var pausado = this.videoPausado;
+      return new Promise(function (resolve) {
+        if (pausado) {
+          if (!video.poster) return resolve();
+          var cartel = new Image();
+          cartel.onload = resolve;
+          cartel.onerror = resolve;
+          cartel.src = video.poster;
+          return;
+        }
+        if (video.readyState >= 3) return resolve();
+        var limite = setTimeout(listo, 8000);
+        function listo() {
+          clearTimeout(limite);
+          video.removeEventListener('canplay', listo);
+          video.removeEventListener('error', listo);
+          resolve();
+        }
+        video.addEventListener('canplay', listo);
+        video.addEventListener('error', listo);
+      });
     },
 
     // GSAP va aparte (import dinamico): la Home es la primera pagina que

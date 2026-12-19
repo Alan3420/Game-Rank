@@ -51,7 +51,7 @@ Not confirmed. The product combines catalog discovery, personal backlog tracking
 
 - Real game data via RAWG (covers, Metacritic scores, release dates, trailer wall on Home).
 - Seed data for local testing (`python -m app.cli seed`).
-- 61 backend unit tests covering comments, favorites, users and recommendations, plus 30 API contract tests over the 37 routes.
+- 91 backend unit tests covering comments, favorites, users, recommendations, the game label, the series order, author retrospectives, On this day and the daily puzzle, plus 33 API contract tests over the 41 routes.
 - Terms and Conditions page with content attribution.
 - No testimonials, user counts, press, or usage metrics exist. Do not fabricate them.
 

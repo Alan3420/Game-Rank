@@ -1,0 +1,6 @@
+{
+  "cuerpo": {
+    "message": "Fecha no valida, se espera AAAA-MM-DD"
+  },
+  "status": 400
+}

@@ -36,6 +36,32 @@ const routes = [
         component: () => import("../components/GameDetail/GameDetail.vue"),
         meta: { title: "Game Rank - Game" }
     },
+    // retrospectivas de autor: estudio, editora y creador comparten vista
+    {
+        path: "/studio/:id(\\d+)",
+        component: () => import("../components/Autor/Retrospectiva.vue"),
+        meta: { title: "Game Rank - Studio", autor: "developer" }
+    },
+    {
+        path: "/publisher/:id(\\d+)",
+        component: () => import("../components/Autor/Retrospectiva.vue"),
+        meta: { title: "Game Rank - Publisher", autor: "publisher" }
+    },
+    {
+        path: "/creator/:id(\\d+)",
+        component: () => import("../components/Autor/Retrospectiva.vue"),
+        meta: { title: "Game Rank - Creator", autor: "creator" }
+    },
+    {
+        path: "/compare",
+        component: () => import("../components/Comparador/Comparador.vue"),
+        meta: { title: "Game Rank - Compare" }
+    },
+    {
+        path: "/guess",
+        component: () => import("../components/Adivina/Adivina.vue"),
+        meta: { title: "Game Rank - Name the work" }
+    },
     {
         path: "/user/profile",
         component: () => import("../components/User/perfil_user.vue"),

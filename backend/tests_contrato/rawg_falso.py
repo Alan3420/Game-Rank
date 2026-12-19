@@ -37,8 +37,26 @@ def _detalle(id_juego):
     detalle.update({
         "description": f"<p>Descripcion de {detalle['name']}</p>",
         "genres": [{"id": 4, "name": "Action"}, {"id": 5, "name": "RPG"}],
-        "platforms": [{"platform": {"id": 4, "name": "PC"}}, {"platform": {"id": 187, "name": "PlayStation 5"}}],
+        "platforms": [
+            {"platform": {"id": 4, "name": "PC"},
+             "requirements": {"minimum": "Minimum:\nOS: Windows 10\nMemory: 8 GB RAM",
+                              "recommended": "Recommended:\nOS: Windows 11\nMemory: 16 GB RAM"}},
+            {"platform": {"id": 187, "name": "PlayStation 5"}},
+        ],
         "developers": [{"id": 9, "name": "Estudio Falso", "image_background": "https://media.example/dev.jpg"}],
+        # lo que lee la cartela
+        "publishers": [{"id": 21, "name": "Editora Falsa"}],
+        "alternative_names": ["Alfa Quest"],
+        "playtime": 12,
+        "website": "https://game.example",
+        "reddit_url": "https://reddit.example/r/juego",
+        "ratings_count": 40,
+        "ratings": [{"id": 5, "title": "exceptional", "count": 20}, {"id": 4, "title": "recommended", "count": 10},
+                    {"id": 3, "title": "meh", "count": 6}, {"id": 1, "title": "skip", "count": 4}],
+        "added_by_status": {"beaten": 30, "dropped": 10, "playing": 5, "toplay": 3, "yet": 2, "owned": 50},
+        # la de PlayStation 2 es de otro juego: la cartela la descarta
+        "metacritic_platforms": [{"metascore": 91, "platform": {"platform": 4, "name": "PC"}},
+                                 {"metascore": 70, "platform": {"platform": 15, "name": "PlayStation 2"}}],
     })
     return detalle
 
@@ -49,10 +67,29 @@ def _lista(resultados, siguiente=None):
 
 def peticion_falsa(endpoint, params=None):
     if endpoint == "/games":
+        if params and "." in str(params.get("dates", "")):
+            # tal dia como hoy: juegos del 1 de mayo de varios años
+            return _lista([
+                _juego(201, "Mayo Clasico", "1996-05-01", 88, 4.4, {"added": 900}),
+                _juego(202, "Mayo Moderno", "2016-05-01", 81, 4.0, {"added": 1200}),
+                _juego(203, "Mayo Raro", "2016-05-02", None, 3.0, {"added": 5000}),
+            ])
         return _lista(list(JUEGOS), "https://api.example/games?page=2")
 
     if endpoint == "/stores":
         return _lista([{"id": 1, "name": "Steam", "slug": "steam"}, {"id": 3, "name": "PlayStation Store", "slug": "playstation-store"}])
+
+    autor = re.fullmatch(r"/(developers|publishers|creators)/(\d+)", endpoint)
+    if autor:
+        if autor.group(2) == "999":
+            return None
+        detalle = {"id": int(autor.group(2)), "name": "Estudio Norte", "slug": "estudio-norte", "games_count": 4,
+                   "image_background": "https://media.example/fondo.jpg",
+                   "description": "<p>Estudio Norte hace juegos de aventura desde 2018.</p>"}
+        if autor.group(1) == "creators":
+            detalle.update({"name": "Ana Directora", "image": "https://media.example/ana.jpg",
+                            "positions": [{"id": 1, "name": "director", "slug": "director"}]})
+        return detalle
 
     m = re.fullmatch(r"/games/(\d+)(/[a-z-]+)?", endpoint)
     if not m:

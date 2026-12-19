@@ -11,8 +11,16 @@ from app.services.game_services import (
     obtener_juegos_filtrados,
     obtener_saga,
     obtener_adicciones_del_juego,
-    obtener_logros_del_juego
+    obtener_logros_del_juego,
+    obtener_retrospectiva,
+    obtener_tal_dia,
+    obtener_reto_diario,
+    comprobar_intento
 )
+from app.services.autor import TIPOS_DE_AUTOR
+from app.services.tal_dia import leer_fecha
+from app.services.adivina import PRIMER_RETO
+from datetime import date, timedelta
 from app.services.recomendaciones_service import obtener_para_ti, obtener_parecidos
 
 router = APIRouter(prefix="/content", tags=["Juegos (RAWG)"])
@@ -87,6 +95,76 @@ def logros_del_juego(game_id: int, id_usuario: str = Depends(id_usuario_actual))
         return responder(obtener_logros_del_juego(id_juego=game_id), 200)
     except Exception:
         return responder({"message": "Error al obtener logros"}, 500)
+
+
+# retrospectiva de un estudio, una editora o un creador
+@router.get("/autor/{tipo}/{autor_id}")
+@limiter.limit("30 per minute")
+def retrospectiva_de_autor(request: Request, tipo: str, autor_id: int, id_usuario: str = Depends(id_usuario_actual)):
+    if tipo not in TIPOS_DE_AUTOR:
+        return responder({"message": "Tipo de autor no valido"}, 404)
+    try:
+        resultado = obtener_retrospectiva(tipo=tipo, id_autor=autor_id)
+    except Exception:
+        return responder({"message": "Error al obtener el autor"}, 500)
+    if resultado is None:
+        return responder({"message": "Autor no encontrado"}, 404)
+    return responder(resultado, 200)
+
+
+# juegos que salieron tal dia como hoy en otros años; la fecha la manda el
+# navegador porque "hoy" depende de la zona horaria del jugador
+@router.get("/tal-dia")
+@limiter.limit("30 per minute")
+def tal_dia_como_hoy(request: Request, id_usuario: str = Depends(id_usuario_actual)):
+    fecha = leer_fecha(texto_de_query(request, "fecha"))
+    if fecha is None:
+        return responder({"message": "Fecha no valida, se espera AAAA-MM-DD"}, 400)
+    try:
+        return responder(obtener_tal_dia(fecha=fecha), 200)
+    except Exception:
+        return responder({"message": "Error al obtener los juegos de este dia"}, 500)
+
+
+def _fecha_de_reto(request):
+    # hasta mañana por las zonas horarias; nunca retos futuros
+    fecha = leer_fecha(texto_de_query(request, "fecha"))
+    if fecha is None or fecha < PRIMER_RETO or fecha > date.today() + timedelta(days=1):
+        return None
+    return fecha
+
+
+# reto diario "Name the work": la respuesta no viaja con el reto
+@router.get("/adivina")
+@limiter.limit("30 per minute")
+def reto_diario(request: Request, id_usuario: str = Depends(id_usuario_actual)):
+    fecha = _fecha_de_reto(request)
+    if fecha is None:
+        return responder({"message": "Fecha de reto no valida"}, 400)
+    try:
+        reto = obtener_reto_diario(fecha=fecha)
+    except Exception:
+        return responder({"message": "Error al preparar el reto"}, 500)
+    if reto is None:
+        return responder({"message": "No hay reto para este dia"}, 404)
+    return responder(reto, 200)
+
+
+@router.get("/adivina/intento")
+@limiter.limit("60 per minute")
+def intento_del_reto(request: Request, id_usuario: str = Depends(id_usuario_actual)):
+    fecha = _fecha_de_reto(request)
+    rendirse = texto_de_query(request, "rendirse") == "1"
+    id_juego = entero_de_query(request, "id", None)
+    if fecha is None or (id_juego is None and not rendirse):
+        return responder({"message": "Intento no valido"}, 400)
+    try:
+        resultado = comprobar_intento(fecha=fecha, id_juego=id_juego, rendirse=rendirse)
+    except Exception:
+        return responder({"message": "Error al comprobar el intento"}, 500)
+    if resultado is None:
+        return responder({"message": "No hay reto para este dia"}, 404)
+    return responder(resultado, 200)
 
 
 # recomendaciones a partir de la galeria y las reseñas del jugador

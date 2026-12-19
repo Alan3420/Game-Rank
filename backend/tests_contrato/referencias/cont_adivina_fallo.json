@@ -1,0 +1,18 @@
+{
+  "cuerpo": {
+    "answer": null,
+    "correct": false,
+    "feedback": {
+      "name": "Juego 999",
+      "same_studio": true,
+      "shared_genres": [
+        "Action",
+        "RPG"
+      ],
+      "shared_platforms": 2,
+      "target_year": "earlier",
+      "year": 2022
+    }
+  },
+  "status": 200
+}

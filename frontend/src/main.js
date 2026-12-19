@@ -3,6 +3,7 @@ import App from "./base/App.vue";
 import router from "./router/index.js";
 import PrimeVue from "primevue/config";
 import { activable } from "./utils/activable.js";
+import { iniciarApertura } from "./apertura/apertura.js";
 
 import 'primeicons/primeicons.css';
 import "./style.css";
@@ -17,4 +18,5 @@ app.use(router);
 app.use(PrimeVue);
 app.directive("activable", activable);
 
+iniciarApertura(router);
 app.mount("#app");

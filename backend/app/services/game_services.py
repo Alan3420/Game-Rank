@@ -11,9 +11,17 @@ from app.client.clientRAWG import (
     obtener_saga_del_juego,
     obtener_equipo_desarrollo,
     obtener_adicciones_juego,
-    obtener_logros_juego
+    obtener_logros_juego,
+    obtener_autor,
+    obtener_juegos_de_autor,
+    obtener_juegos_por_fechas,
+    obtener_mas_coleccionados
 )
-from app.services.adapter import formatear_detalle_juego, formatear_resumen_juego, formatear_logros
+from app.services.adapter import formatear_detalle_juego, formatear_resumen_juego, formatear_logros, es_contenido_adulto
+from app.services.autor import TIPOS_DE_AUTOR, MAX_OBRAS, formatear_autor
+from app.services.tal_dia import rangos_del_dia, formatear_tal_dia
+from app.services import adivina
+from app.services.saga import ordenar_saga
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
 import random
@@ -150,9 +158,67 @@ def obtener_adicciones_del_juego(id_juego) -> list:
 
 def obtener_saga(id_juego) -> list:
     juegos = obtener_saga_del_juego(game_id=id_juego)
-    return formatear_resumen_juego(juegos)
+    return ordenar_saga(formatear_resumen_juego(juegos), juegos)
 
 
 def obtener_logros_del_juego(id_juego) -> list:
     logros = obtener_logros_juego(game_id=id_juego)
     return formatear_logros(logros)
+
+
+def obtener_retrospectiva(tipo, id_autor) -> dict | None:
+    coleccion = TIPOS_DE_AUTOR[tipo]
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        f_autor = executor.submit(obtener_autor, coleccion, id_autor)
+        f_juegos = executor.submit(obtener_juegos_de_autor, coleccion, id_autor, MAX_OBRAS)
+
+    detalle = f_autor.result()
+    if not detalle.get("id"):
+        return None
+
+    respuesta = f_juegos.result()
+    juegos = [j for j in respuesta.get("results", []) if not es_contenido_adulto(j)]
+    return formatear_autor(tipo, detalle, juegos, total=respuesta.get("count"))
+
+
+def obtener_tal_dia(fecha) -> dict:
+    respuesta = obtener_juegos_por_fechas(rangos_del_dia(fecha))
+    juegos = [j for j in respuesta.get("results", []) if not es_contenido_adulto(j)]
+    return formatear_tal_dia(fecha, juegos, total=respuesta.get("count"))
+
+
+def _juego_del_reto(fecha):
+    # el elegido por la semilla; si no tiene dos capturas distintas de su
+    # portada, el siguiente de la lista
+    respuesta = obtener_mas_coleccionados(adivina.pagina_del_reto(fecha), adivina.POR_PAGINA)
+    juegos = [j for j in respuesta.get("results", []) if not es_contenido_adulto(j)]
+    for indice in adivina.orden_de_candidatos(fecha, len(juegos))[:8]:
+        juego = juegos[indice]
+        portada = juego.get("background_image")
+        capturas = [c for c in get_game_screenshots(game_id=juego["id"]) if c.get("image") and c.get("image") != portada]
+        if len(capturas) >= 2:
+            detalle = get_game_by_id_api(game_id=juego["id"])
+            if detalle.get("id"):
+                return detalle, capturas
+    return None, []
+
+
+def obtener_reto_diario(fecha) -> dict | None:
+    detalle, capturas = _juego_del_reto(fecha)
+    if detalle is None:
+        return None
+    return adivina.formatear_reto(fecha, detalle, capturas)
+
+
+def comprobar_intento(fecha, id_juego=None, rendirse=False) -> dict | None:
+    objetivo, _ = _juego_del_reto(fecha)
+    if objetivo is None:
+        return None
+    if rendirse:
+        return {"correct": False, "answer": adivina.respuesta(objetivo), "feedback": None}
+    if id_juego == objetivo.get("id"):
+        return {"correct": True, "answer": adivina.respuesta(objetivo), "feedback": None}
+    intento = get_game_by_id_api(game_id=id_juego)
+    if not intento.get("id"):
+        return {"correct": False, "answer": None, "feedback": None}
+    return {"correct": False, "answer": None, "feedback": adivina.comparar(objetivo, intento)}

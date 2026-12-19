@@ -1,5 +1,7 @@
 import re
 
+from app.services.cartela import formatear_cartela
+
 
 # Listas para filtrar juegos adultos del catalogo, la app no tiene control
 # parental ni verificacion de edad asi que toca cortarlo por aqui
@@ -250,6 +252,8 @@ def formatear_detalle_juego(datos) -> dict | list[dict]:
             "developers":  formatear_desarrolladoras(datos=datos.get("developers")),
             "stores":      formatear_tiendas(datos=datos.get("stores", [])),
             "team":        formatear_equipo(datos=datos.get("team", [])),
+            # lo que cuenta la cartela: comunidad, duracion, requisitos...
+            **formatear_cartela(datos),
         }
 
     resultado = []

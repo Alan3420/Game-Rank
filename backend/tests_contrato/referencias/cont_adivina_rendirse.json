@@ -1,0 +1,14 @@
+{
+  "cuerpo": {
+    "answer": {
+      "id": 103,
+      "imge_url": "https://media.example/103.jpg",
+      "metacritic": null,
+      "name": "Gamma Tactics",
+      "release_date": "2021-02-20"
+    },
+    "correct": false,
+    "feedback": null
+  },
+  "status": 200
+}

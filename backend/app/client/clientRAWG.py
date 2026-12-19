@@ -148,11 +148,51 @@ def obtener_adicciones_juego(game_id, page_size=6):
     return []
 
 
-def obtener_saga_del_juego(game_id, page_size=8):
+def obtener_saga_del_juego(game_id, page_size=40):
     resultado = _peticion_con_cache(f"/games/{game_id}/game-series", {"page_size": page_size})
     if resultado:
         return resultado.get("results", [])
     return []
+
+
+def obtener_autor(coleccion, autor_id) -> dict:
+    # coleccion: developers, publishers o creators
+    resultado = _peticion_con_cache(f"/{coleccion}/{autor_id}")
+    return resultado or {}
+
+
+def obtener_juegos_de_autor(coleccion, autor_id, page_size=40) -> dict:
+    # los mas coleccionados primero: si el autor tiene mas de page_size
+    # juegos, la retrospectiva cuelga los que mas gente tiene
+    resultado = _peticion_con_cache("/games", {
+        coleccion: autor_id,
+        "ordering": "-added",
+        "page_size": page_size,
+        "exclude_additions": "true"
+    })
+    return resultado or {}
+
+
+def obtener_juegos_por_fechas(rangos, page_size=40) -> dict:
+    # rangos: "AAAA-MM-DD,AAAA-MM-DD.AAAA-MM-DD,AAAA-MM-DD..." (RAWG los
+    # trata como "cualquiera de")
+    resultado = _peticion_con_cache("/games", {
+        "dates": rangos,
+        "ordering": "-added",
+        "page_size": page_size,
+        "exclude_additions": "true"
+    })
+    return resultado or {}
+
+
+def obtener_mas_coleccionados(pagina, page_size=40) -> dict:
+    resultado = _peticion_con_cache("/games", {
+        "ordering": "-added",
+        "page": pagina,
+        "page_size": page_size,
+        "exclude_additions": "true"
+    })
+    return resultado or {}
 
 
 def obtener_logros_juego(game_id, page_size=12):

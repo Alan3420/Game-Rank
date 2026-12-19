@@ -39,3 +39,10 @@ export async function obtenerLogrosJuego(idJuego) {
         return [];
     }
 }
+
+// tipo: developer, publisher o creator. Lanza el error para que la vista
+// distinga "no existe" (404) de un fallo
+export async function obtenerRetrospectiva(tipo, idAutor) {
+    const respuesta = await api.get(`/content/autor/${tipo}/${idAutor}`);
+    return respuesta.data;
+}

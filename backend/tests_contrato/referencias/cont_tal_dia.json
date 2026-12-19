@@ -1,0 +1,32 @@
+{
+  "cuerpo": {
+    "date": "2026-05-01",
+    "featured": 202,
+    "total": 3,
+    "years": [
+      {
+        "added": 900,
+        "id": 201,
+        "imge_url": "https://media.example/201.jpg",
+        "metacritic": 88,
+        "name": "Mayo Clasico",
+        "rating": 4.4,
+        "release_date": "1996-05-01",
+        "year": 1996,
+        "years_ago": 30
+      },
+      {
+        "added": 1200,
+        "id": 202,
+        "imge_url": "https://media.example/202.jpg",
+        "metacritic": 81,
+        "name": "Mayo Moderno",
+        "rating": 4.0,
+        "release_date": "2016-05-01",
+        "year": 2016,
+        "years_ago": 10
+      }
+    ]
+  },
+  "status": 200
+}

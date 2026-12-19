@@ -1,0 +1,27 @@
+{
+  "cuerpo": {
+    "attempts": 6,
+    "clues": {
+      "developers": [
+        "Estudio Falso"
+      ],
+      "genres": [
+        "Action",
+        "RPG"
+      ],
+      "platforms": 2,
+      "year": 2021
+    },
+    "date": "2026-12-05",
+    "focus": {
+      "x": 0.36,
+      "y": 0.44
+    },
+    "number": 5,
+    "screenshots": [
+      "https://media.example/s1.jpg",
+      "https://media.example/s2.jpg"
+    ]
+  },
+  "status": 200
+}

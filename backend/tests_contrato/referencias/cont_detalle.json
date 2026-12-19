@@ -1,5 +1,9 @@
 {
   "cuerpo": {
+    "age_rating": "Mature",
+    "alternative_names": [
+      "Alfa Quest"
+    ],
     "description": "<p>Descripcion de Alpha Quest</p>",
     "developers": [
       {
@@ -21,6 +25,12 @@
     "id": 101,
     "imge_url": "https://media.example/101.jpg",
     "metacritic": 90,
+    "metacritic_platforms": [
+      {
+        "platform": "PC",
+        "score": 91
+      }
+    ],
     "movies": [
       {
         "id": 7,
@@ -30,6 +40,28 @@
       }
     ],
     "name": "Alpha Quest",
+    "pc_requirements": {
+      "minimum": [
+        {
+          "label": "OS",
+          "value": "Windows 10"
+        },
+        {
+          "label": "Memory",
+          "value": "8 GB RAM"
+        }
+      ],
+      "recommended": [
+        {
+          "label": "OS",
+          "value": "Windows 11"
+        },
+        {
+          "label": "Memory",
+          "value": "16 GB RAM"
+        }
+      ]
+    },
     "platforms": [
       {
         "id": 4,
@@ -40,7 +72,22 @@
         "name": "PlayStation 5"
       }
     ],
+    "players": {
+      "beaten": 30,
+      "dropped": 10,
+      "finish_rate": 75,
+      "pending": 5,
+      "playing": 5
+    },
+    "playtime": 12,
+    "publishers": [
+      {
+        "id": 21,
+        "name": "Editora Falsa"
+      }
+    ],
     "rating": 4.5,
+    "reddit_url": "https://reddit.example/r/juego",
     "release_date": "2020-05-01",
     "screenshots": [
       {
@@ -69,7 +116,33 @@
           "Director"
         ]
       }
-    ]
+    ],
+    "verdict": {
+      "breakdown": [
+        {
+          "count": 20,
+          "key": "exceptional",
+          "percent": 50.0
+        },
+        {
+          "count": 10,
+          "key": "recommended",
+          "percent": 25.0
+        },
+        {
+          "count": 6,
+          "key": "meh",
+          "percent": 15.0
+        },
+        {
+          "count": 4,
+          "key": "skip",
+          "percent": 10.0
+        }
+      ],
+      "count": 40
+    },
+    "website": "https://game.example"
   },
   "status": 200
 }

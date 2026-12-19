@@ -8,6 +8,7 @@
       <nav v-if="estadoAutenticacion.usuario" class="sh-nav" aria-label="Main">
         <router-link to="/content/overview" class="sh-nav__link">Catalog</router-link>
         <router-link to="/tendencias" class="sh-nav__link">Trends</router-link>
+        <router-link to="/compare" class="sh-nav__link">Compare</router-link>
       </nav>
 
       <!-- en movil el buscador se pliega tras un boton para que la cabecera
@@ -140,6 +141,8 @@
         <RouterLink to="/" class="sh-foot__link">Home</RouterLink>
         <RouterLink v-if="estadoAutenticacion.usuario" to="/content/overview" class="sh-foot__link">Catalog</RouterLink>
         <RouterLink v-if="estadoAutenticacion.usuario" to="/tendencias" class="sh-foot__link">Trends</RouterLink>
+        <RouterLink v-if="estadoAutenticacion.usuario" to="/compare" class="sh-foot__link">Compare</RouterLink>
+        <RouterLink v-if="estadoAutenticacion.usuario" to="/guess" class="sh-foot__link">Daily puzzle</RouterLink>
         <RouterLink v-if="estadoAutenticacion.usuario" to="/user/profile" class="sh-foot__link">Your gallery</RouterLink>
         <RouterLink v-if="esAdministrador" to="/admin/users" class="sh-foot__link">Manage users</RouterLink>
       </nav>

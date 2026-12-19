@@ -78,6 +78,14 @@
                         </div>
                     </div>
 
+                    <!-- la nota de cada plataforma, cuando hay mas de una -->
+                    <p v-if="game.metacritic_platforms?.length > 1" class="gx-by-platform">
+                        <span class="sr-only">Metacritic by platform:</span>
+                        <span v-for="nota in game.metacritic_platforms" :key="nota.platform" class="gx-by-platform__item">
+                            {{ nota.platform }} <span class="gx-by-platform__score">{{ nota.score }}</span>
+                        </span>
+                    </p>
+
                     <dl class="gx-facts">
                         <div>
                             <dt>Released</dt>
@@ -85,7 +93,21 @@
                         </div>
                         <div v-if="desarrolladores">
                             <dt>{{ game.developers.length === 1 ? 'Studio' : 'Studios' }}</dt>
-                            <dd>{{ desarrolladores }}</dd>
+                            <dd class="gx-makers">
+                                <template v-for="(d, i) in game.developers" :key="d.id">
+                                    <router-link v-if="d.id" :to="'/studio/' + d.id" class="gx-maker">{{ d.name }}</router-link>
+                                    <span v-else>{{ d.name }}</span><span v-if="i < game.developers.length - 1">, </span>
+                                </template>
+                            </dd>
+                        </div>
+                        <div v-if="editoras">
+                            <dt>{{ game.publishers.length === 1 ? 'Publisher' : 'Publishers' }}</dt>
+                            <dd class="gx-makers">
+                                <template v-for="(p, i) in game.publishers" :key="p.id">
+                                    <router-link v-if="p.id" :to="'/publisher/' + p.id" class="gx-maker">{{ p.name }}</router-link>
+                                    <span v-else>{{ p.name }}</span><span v-if="i < game.publishers.length - 1">, </span>
+                                </template>
+                            </dd>
                         </div>
                         <div v-if="generos">
                             <dt>Genres</dt>
@@ -95,7 +117,24 @@
                             <dt>Platforms</dt>
                             <dd>{{ game.platforms.map(function (p) { return p.name; }).join(', ') }}</dd>
                         </div>
+                        <div v-if="game.age_rating">
+                            <dt>Age rating</dt>
+                            <dd>ESRB {{ game.age_rating }}</dd>
+                        </div>
+                        <div v-if="game.alternative_names?.length">
+                            <dt>Also known as</dt>
+                            <dd lang="und">{{ game.alternative_names.join(' · ') }}</dd>
+                        </div>
                     </dl>
+
+                    <ul v-if="enlacesDelJuego.length" class="gx-links">
+                        <li v-for="enlace in enlacesDelJuego" :key="enlace.url">
+                            <button type="button" class="gx-link" @click="abrirEnlaceExterno(enlace.url, enlace.destino)">
+                                {{ enlace.label }}
+                                <i aria-hidden="true" class="pi pi-arrow-up-right"></i>
+                            </button>
+                        </li>
+                    </ul>
 
                     <p class="gx-label__credit">Catalog no. {{ game.id }} · Data from RAWG</p>
                 </div>
@@ -114,7 +153,8 @@
                         <h3 class="gx-h3">Credits</h3>
                         <ul class="gx-credits__list">
                             <li v-for="member in game.team" :key="member.id">
-                                <span class="gx-credits__name">{{ member.name }}</span>
+                                <router-link v-if="member.id" :to="'/creator/' + member.id" class="gx-credits__name gx-maker">{{ member.name }}</router-link>
+                                <span v-else class="gx-credits__name">{{ member.name }}</span>
                                 <span class="gx-muted">{{ member.roles.join(', ') || 'Team' }}</span>
                             </li>
                         </ul>
@@ -133,6 +173,15 @@
                         </ul>
                     </div>
                 </div>
+            </section>
+
+            <!-- 2b · Entre jugadores: lo que cuenta la comunidad de RAWG -->
+            <section v-if="hayDatosDeJugadores" class="gx-room" aria-labelledby="gd-players-title">
+                <header class="gx-room__head" data-reveal>
+                    <h2 id="gd-players-title" class="gx-h2">Among players</h2>
+                    <p class="gx-muted">From RAWG's community</p>
+                </header>
+                <SalaJugadores :game="game" @cambia-altura="cambiosSalaJugadores++" />
             </section>
 
             <!-- 3 · El pasillo: trailers y capturas -->
@@ -288,16 +337,14 @@
                 </ul>
             </section>
 
+            <!-- La saga como coleccion: en orden de salida, con lo que falta -->
             <section v-if="juegosSaga.length" class="gx-room" aria-labelledby="gd-series-title">
-                <header class="gx-room__head" data-reveal>
-                    <h2 id="gd-series-title" class="gx-h2">More from this series</h2>
+                <header class="gx-room__head">
+                    <h2 id="gd-series-title" class="gx-h2">The series</h2>
+                    <p class="gx-muted">In release order</p>
                 </header>
-                <ul class="gx-series" data-reveal-group>
-                    <li v-for="juego in juegosSaga" :key="juego.id">
-                        <MiniCard :game="juego" :favorite="sagaFavoritos.has(juego.id)" show-favorite
-                            @toggle-favorite="alternarFavoritoSaga" />
-                    </li>
-                </ul>
+                <ColeccionSaga :juego="game" :saga="juegosSaga" :estados="sagaEstados"
+                    :en-galeria="isFavorite" :estado-actual="gameStatus" @alternar="alternarFavoritoSaga" />
             </section>
 
             <!-- 7 · Parecidos: lo que comparte etiquetas con este juego -->
@@ -351,6 +398,11 @@
                     <i aria-hidden="true" class="pi pi-star"></i>
                     {{ formRating && !editingId ? `Your rating ${formRating} of 5` : 'Rate it' }}
                 </a>
+
+                <router-link :to="'/compare?a=' + game.id" class="gx-bar__btn gx-bar__btn--compare">
+                    <i aria-hidden="true" class="pi pi-arrow-right-arrow-left"></i>
+                    <span class="gx-bar__label">Compare</span>
+                </router-link>
             </aside>
         </article>
     </div>
@@ -384,18 +436,20 @@ import { montarExposicion } from "./exposicion.js";
 import Skeleton from '../Skeleton/Skeleton.vue';
 import GameImage from '../Image/GameImage.vue';
 import GameStatusDropdown from '../Cards/GameStatusDropdown.vue';
-import MiniCard from '../CardWorld/MiniCard.vue';
 import StatusIcon from '../CardWorld/StatusIcon.vue';
+import SalaJugadores from './SalaJugadores.vue';
+import ColeccionSaga from './ColeccionSaga.vue';
 
 export default {
     name: 'GameDetail',
-    components: { Skeleton, GameImage, GameStatusDropdown, MiniCard, StatusIcon },
+    components: { Skeleton, GameImage, GameStatusDropdown, StatusIcon, SalaJugadores, ColeccionSaga },
     mixins: [jsDetalles],
 
     data() {
         return {
             descripcionAbierta: false,
-            barraFuera: false
+            barraFuera: false,
+            cambiosSalaJugadores: 0
         };
     },
 
@@ -418,11 +472,39 @@ export default {
             return this.game.developers.map(function (d) { return d.name; }).join(', ');
         },
 
+        hayDatosDeJugadores() {
+            var g = this.game;
+            if (!g) return false;
+            var requisitos = g.pc_requirements && ((g.pc_requirements.minimum || []).length || (g.pc_requirements.recommended || []).length);
+            return Boolean(g.verdict || g.players || g.playtime || requisitos);
+        },
+
+        // la editora solo se nombra si no es el mismo estudio
+        editoras() {
+            if (!this.game || !this.game.publishers || !this.game.publishers.length) return '';
+            var texto = this.game.publishers.map(function (p) { return p.name; }).join(', ');
+            return texto.toLowerCase() === this.desarrolladores.toLowerCase() ? '' : texto;
+        },
+
+        enlacesDelJuego() {
+            if (!this.game) return [];
+            var enlaces = [];
+            if (this.game.website) {
+                enlaces.push({ url: this.game.website, label: 'Official site', destino: 'the official site' });
+            }
+            if (this.game.reddit_url) {
+                var sub = this.game.reddit_url.match(/reddit\.com\/(r\/[^/?#]+)/i);
+                var nombre = sub ? sub[1] : 'Reddit';
+                enlaces.push({ url: this.game.reddit_url, label: nombre, destino: nombre });
+            }
+            return enlaces;
+        },
+
         // cualquier cambio de altura por datos que llegan tarde obliga a
         // recalcular los puntos de la exposicion
         alturaCambiante() {
             return [this.logros.length, this.comments.length, this.adiciones.length,
-                this.juegosSaga.length, this.descripcionAbierta].join('-');
+                this.juegosSaga.length, this.descripcionAbierta, this.cambiosSalaJugadores].join('-');
         }
     },
 

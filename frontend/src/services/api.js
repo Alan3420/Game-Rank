@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { estadoAutenticacion } from '../store/autenticacion';
+import { tareaApertura } from '../apertura/apertura.js';
 
 var urlBase = 'http://localhost:5000';
 if (import.meta.env.VITE_API_URL) {
@@ -16,6 +17,8 @@ api.interceptors.request.use(function (config) {
     if (token) {
         config.headers.Authorization = 'Bearer ' + token;
     }
+    // la apertura espera a que llegue lo que pide la primera vista
+    config.finApertura = tareaApertura();
     return config;
 });
 
@@ -27,9 +30,11 @@ var sesionExpirada = false;
 
 api.interceptors.response.use(
     function (response) {
+        if (response.config && response.config.finApertura) response.config.finApertura();
         return response;
     },
     function (error) {
+        if (error.config && error.config.finApertura) error.config.finApertura();
 
         var status = null;
         if (error.response && error.response.status) {

@@ -1,0 +1,53 @@
+{
+  "cuerpo": {
+    "about": [
+      "Estudio Norte hace juegos de aventura desde 2018."
+    ],
+    "background": "https://media.example/fondo.jpg",
+    "best_rated": 101,
+    "extras": [
+      {
+        "id": 103,
+        "name": "Gamma Tactics",
+        "release_date": "2021-02-20"
+      }
+    ],
+    "games_count": 4,
+    "id": 7,
+    "image": null,
+    "kind": "developer",
+    "latest": 2020,
+    "metacritic_average": 82,
+    "metacritic_count": 2,
+    "most_collected": 102,
+    "name": "Estudio Norte",
+    "positions": [],
+    "since": 2019,
+    "upcoming": [],
+    "works": [
+      {
+        "added": 0,
+        "genres": [],
+        "id": 102,
+        "imge_url": "https://media.example/102.jpg",
+        "metacritic": 75,
+        "name": "Beta Racer",
+        "rating": 3.9,
+        "release_date": "2019-11-12",
+        "upcoming": false
+      },
+      {
+        "added": 0,
+        "genres": [],
+        "id": 101,
+        "imge_url": "https://media.example/101.jpg",
+        "metacritic": 90,
+        "name": "Alpha Quest",
+        "rating": 4.5,
+        "release_date": "2020-05-01",
+        "upcoming": false
+      }
+    ]
+  },
+  "status": 200
+}

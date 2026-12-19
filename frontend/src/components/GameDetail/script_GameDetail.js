@@ -1,7 +1,7 @@
 import { obtenerDetalleDeJuego, obtenerSagaDelJuego, obtenerAdiccionesJuego, obtenerLogrosJuego } from '../../services/gameDetail';
 import { obtenerParecidos } from '../../services/recomendaciones';
 import { obtenerComentariosDelJuego, crearComentario, eliminarComentario, actualizarComentario, obtenerPromedioDeCalificacion } from '../../services/comment_services';
-import { agregarAFavoritos, quitarDeFavoritos, consultarSiEsFavorito, obtenerEstadoDeJuego } from '../../services/favorites_area';
+import { agregarAFavoritos, quitarDeFavoritos, consultarSiEsFavorito, obtenerEstadoDeJuego, obtenerListaDeFavoritos } from '../../services/favorites_area';
 import { estadoAutenticacion } from '../../store/autenticacion';
 import { notificaciones } from '../../store/notificaciones';
 import { confirmacion } from '../../store/confirmacion';
@@ -31,7 +31,8 @@ export default {
             editDescription: '',
             isFavorite: false,
             favoriteLoading: false,
-            sagaFavoritos: new Set(),
+            // id -> estado de los juegos de la saga que estan en la galeria
+            sagaEstados: new Map(),
             formRating: 0,
             formHover: 0,
             communityAvg: 0,
@@ -185,7 +186,7 @@ export default {
             this.gameStatus = null;
             this.showStatusModal = false;
             this.juegosSaga = [];
-            this.sagaFavoritos = new Set();
+            this.sagaEstados = new Map();
             this.parecidos = [];
             this.adiciones = [];
             this.logros = [];
@@ -648,16 +649,17 @@ export default {
             if (!estadoAutenticacion.usuario || !this.juegosSaga.length) {
                 return;
             }
-            var nuevoSet = new Set();
-            for (var i = 0; i < this.juegosSaga.length; i++) {
-                try {
-                    var data = await consultarSiEsFavorito(this.juegosSaga[i].id);
-                    if (data && data.is_favorite) {
-                        nuevoSet.add(this.juegosSaga[i].id);
-                    }
-                } catch (e) {}
-            }
-            this.sagaFavoritos = nuevoSet;
+            // una sola peticion con toda la galeria (y su estado), en vez de
+            // preguntar juego a juego
+            var estados = new Map();
+            try {
+                var datos = await obtenerListaDeFavoritos();
+                var enSaga = new Set(this.juegosSaga.map(function (j) { return j.id; }));
+                ((datos && datos.favorites) || []).forEach(function (juego) {
+                    if (enSaga.has(juego.id)) estados.set(juego.id, juego.status || null);
+                });
+            } catch (e) {}
+            this.sagaEstados = estados;
         },
 
         async alternarFavoritoSaga(gameId) {
@@ -666,15 +668,15 @@ export default {
                 return;
             }
 
-            var eraFavorito = this.sagaFavoritos.has(gameId);
+            var eraFavorito = this.sagaEstados.has(gameId);
             try {
                 if (eraFavorito) {
                     await quitarDeFavoritos(gameId);
-                    this.sagaFavoritos.delete(gameId);
+                    this.sagaEstados.delete(gameId);
                     notificaciones.success("Game removed from your gallery.", { title: "Removed" });
                 } else {
                     await agregarAFavoritos(gameId);
-                    this.sagaFavoritos.add(gameId);
+                    this.sagaEstados.set(gameId, null);
                     notificaciones.success("Game added to your gallery.", { title: "Added" });
                 }
             } catch (error) {

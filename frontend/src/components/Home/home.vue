@@ -296,6 +296,12 @@
         </section>
       </div>
 
+      <!-- lo que salio tal dia como hoy en otros años -->
+      <SalaTalDia class="hm-shell hm-section" />
+
+      <!-- el reto diario -->
+      <BannerReto class="hm-shell hm-section" />
+
       <!-- avance de tendencias -->
       <section class="hm-shell hm-section hm-trend" aria-labelledby="hm-trend-title">
         <div class="hm-head">
@@ -335,10 +341,12 @@ import jsHome from "./script_home.js";
 import Skeleton from "../Skeleton/Skeleton.vue";
 import GameImage from "../Image/GameImage.vue";
 import MiniCard from "../CardWorld/MiniCard.vue";
+import SalaTalDia from "./SalaTalDia.vue";
+import BannerReto from "./BannerReto.vue";
 
 export default {
   name: 'Home',
-  components: { Skeleton, GameImage, MiniCard },
+  components: { Skeleton, GameImage, MiniCard, SalaTalDia, BannerReto },
   mixins: [jsHome]
 };
 </script>

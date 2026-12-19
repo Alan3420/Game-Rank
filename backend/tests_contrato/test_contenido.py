@@ -9,6 +9,32 @@ def test_contenido_de_juegos(api):
     verificar("cont_logros", *api.get("/content/overview/101/logros", token=t)[:2])
 
 
+def test_retrospectiva_de_autor(api):
+    t = api.usuario_con_token(1)
+    verificar("cont_autor_estudio", *api.get("/content/autor/developer/7", token=t)[:2])
+    verificar("cont_autor_creador", *api.get("/content/autor/creator/3", token=t)[:2])
+    verificar("cont_autor_no_encontrado", *api.get("/content/autor/publisher/999", token=t)[:2])
+    verificar("cont_autor_tipo_no_valido", *api.get("/content/autor/studio/7", token=t)[:2])
+    verificar("cont_autor_sin_token", *api.get("/content/autor/developer/7")[:2])
+
+
+def test_tal_dia_como_hoy(api):
+    t = api.usuario_con_token(1)
+    verificar("cont_tal_dia", *api.get("/content/tal-dia", token=t, params={"fecha": "2026-05-01"})[:2])
+    verificar("cont_tal_dia_fecha_no_valida", *api.get("/content/tal-dia", token=t, params={"fecha": "mayo"})[:2])
+    verificar("cont_tal_dia_sin_token", *api.get("/content/tal-dia", params={"fecha": "2026-05-01"})[:2])
+
+
+def test_reto_diario(api):
+    t = api.usuario_con_token(1)
+    verificar("cont_adivina", *api.get("/content/adivina", token=t, params={"fecha": "2026-12-05"})[:2])
+    verificar("cont_adivina_fecha_no_valida", *api.get("/content/adivina", token=t, params={"fecha": "2020-01-01"})[:2])
+    verificar("cont_adivina_fallo", *api.get("/content/adivina/intento", token=t, params={"fecha": "2026-12-05", "id": 999})[:2])
+    verificar("cont_adivina_rendirse", *api.get("/content/adivina/intento", token=t, params={"fecha": "2026-12-05", "rendirse": "1"})[:2])
+    verificar("cont_adivina_intento_no_valido", *api.get("/content/adivina/intento", token=t, params={"fecha": "2026-12-05"})[:2])
+    verificar("cont_adivina_sin_token", *api.get("/content/adivina", params={"fecha": "2026-12-05"})[:2])
+
+
 def test_listados(api):
     t = api.usuario_con_token(1)
     verificar("cont_catalogo", *api.get("/content/catalog", token=t, params={"page": 2, "per_page": 5})[:2])

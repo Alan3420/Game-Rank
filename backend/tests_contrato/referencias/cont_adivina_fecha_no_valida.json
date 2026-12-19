@@ -1,0 +1,6 @@
+{
+  "cuerpo": {
+    "message": "Fecha de reto no valida"
+  },
+  "status": 400
+}
