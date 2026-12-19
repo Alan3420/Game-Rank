@@ -9,6 +9,7 @@
         <router-link to="/content/overview" class="sh-nav__link">Catalog</router-link>
         <router-link to="/tendencias" class="sh-nav__link">Trends</router-link>
         <router-link to="/compare" class="sh-nav__link">Compare</router-link>
+        <router-link to="/guess" class="sh-nav__link sh-nav__link--puzzle">Puzzle</router-link>
       </nav>
 
       <!-- en movil el buscador se pliega tras un boton para que la cabecera
@@ -54,6 +55,10 @@
               <div class="sh-menu__group">
                 <router-link to="/user/profile" class="sh-menu__item" @click="menuAbierto = false">
                   <i aria-hidden="true" class="pi pi-images"></i>Your gallery
+                </router-link>
+                <!-- en pantallas estrechas el reto vive aqui: cuatro enlaces no caben en una fila -->
+                <router-link to="/guess" class="sh-menu__item sh-menu__item--puzzle" @click="menuAbierto = false">
+                  <i aria-hidden="true" class="pi pi-th-large"></i>Daily puzzle
                 </router-link>
                 <!-- en movil el cambio de tema vive aqui, no en la cabecera -->
                 <button type="button" class="sh-menu__item sh-menu__item--theme" @click="cambiarTema">

@@ -351,7 +351,7 @@
 
 /* en movil la cabecera solo lleva el simbolo; el enlace ya se llama
    "Game Rank home" para los lectores de pantalla */
-@media (max-width: 480px) {
+@media (max-width: 520px) {
   .sh-top .sh-mark > span {
     display: none;
   }
@@ -564,8 +564,19 @@
 
 /* boton del buscador y tema en el menu: solo existen en movil */
 .sh-search-toggle,
-.sh-menu__item--theme {
+.sh-menu__item--theme,
+.sh-menu__item--puzzle {
   display: none;
+}
+
+@media (max-width: 560px) {
+  .sh-nav__link--puzzle {
+    display: none;
+  }
+
+  .sh-menu__item--puzzle {
+    display: flex;
+  }
 }
 
 /* en movil todo cabe en una fila de 60px: el buscador se despliega
