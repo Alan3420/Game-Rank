@@ -214,6 +214,36 @@
     color: var(--gd-ink-2);
 }
 
+/* proveedores y almacenamiento: nombre a la izquierda, explicacion a la derecha */
+.terminos-ledger {
+    display: grid;
+    margin: 4px 0 20px;
+    border-top: 1px solid var(--gd-rule);
+}
+
+.terminos-ledger > div {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+    gap: 4px 24px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--gd-rule);
+}
+
+.terminos-ledger dt {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--gd-ink);
+}
+
+.terminos-ledger dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--gd-ink-2);
+    text-wrap: pretty;
+}
+
 .terminos-contact-link {
     display: inline-flex;
     align-items: center;
@@ -260,6 +290,7 @@
     }
 
     .terminos-section > *,
+    .terminos-section h2,
     .section-num {
         grid-column: 1;
         grid-row: auto;
@@ -272,6 +303,10 @@
 
     .terminos-footer-note {
         margin-left: 0;
+    }
+
+    .terminos-ledger > div {
+        grid-template-columns: 1fr;
     }
 }
 

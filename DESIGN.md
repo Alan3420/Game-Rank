@@ -157,7 +157,7 @@ A warm, low-chroma building: near-black umber walls at night, bone-white walls b
 - **Display** (Gloock 400, clamp(2.75rem, 6vw, 5rem), line-height 0.95, tracking -0.02em): one per page: Catalog, Trends, the game title, the gallery owner.
 - **Headline** (Gloock 400, clamp(2rem, 3.4vw, 3rem)): section and room titles, optionally followed by a small superscript count.
 - **Title** (Gloock 400, about 1.0625 to 1.25rem): piece names under a cover, toast titles, dialog titles (1.75rem).
-- **Body** (Hanken 400, 1rem, line-height 1.5, measure up to about 66ch on the terms page): prose and descriptions.
+- **Body** (Hanken 400, 1rem, line-height 1.5, measure up to about 66ch on the terms and privacy pages): prose and descriptions.
 - **Label** (Hanken 600, 0.8125 to 0.9375rem): buttons, metadata, table cells.
 - **Caption** (Hanken 600, 0.75rem, uppercase, tracking 0.08em): menu captions such as "Status". Use it sparingly.
 

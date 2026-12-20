@@ -96,7 +96,9 @@
                 :aria-invalid="errorVisible.terminos ? 'true' : 'false'" aria-describedby="terms-hint">
               <span>
                 I've read and accept the
-                <router-link to="/terminos" target="_blank" class="au-link">Terms and Conditions<span class="sr-only"> (opens in a new tab)</span></router-link>.
+                <router-link to="/terminos" target="_blank" class="au-link">Terms and Conditions<span class="sr-only"> (opens in a new tab)</span></router-link>,
+                including the
+                <router-link to="/privacidad" target="_blank" class="au-link">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></router-link>.
               </span>
             </label>
             <span id="terms-hint" class="au-hint au-hint--error">{{ errorVisible.terminos }}</span>

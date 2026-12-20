@@ -27,6 +27,11 @@ const routes = [
         meta: { title: "Game Rank - Terms and conditions" }
     },
     {
+        path: "/privacidad",
+        component: () => import("../components/Legal/PoliticaPrivacidad.vue"),
+        meta: { title: "Game Rank - Privacy policy" }
+    },
+    {
         path: "/content/overview",
         component: () => import("../components/Content/contenido.vue"),
         meta: { title: "Game Rank - Catalog" }
@@ -118,7 +123,7 @@ router.beforeEach(function (to) {
         document.title = 'GameRank';
     }
 
-    var rutasPublicas = ['/login', '/register', '/', '/terminos'];
+    var rutasPublicas = ['/login', '/register', '/', '/terminos', '/privacidad'];
     var token = localStorage.getItem("token");
 
     // una direccion que no existe es un 404 tambien para el invitado,

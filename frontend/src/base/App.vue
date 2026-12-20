@@ -160,6 +160,7 @@
       <nav class="sh-foot__col" aria-label="Legal">
         <span class="sh-foot__title">Legal</span>
         <RouterLink to="/terminos" class="sh-foot__link">Terms and conditions</RouterLink>
+        <RouterLink to="/privacidad" class="sh-foot__link">Privacy policy</RouterLink>
       </nav>
 
       <div class="sh-foot__col">

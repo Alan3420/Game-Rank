@@ -4,7 +4,8 @@
     <!-- Cabecera -->
     <header class="terminos-hero">
       <h1>Terms and Conditions</h1>
-      <p>Last updated May 15, 2026 · 11 sections</p>
+      <p>Last updated December 20, 2026 · 11 sections · Read with our
+        <router-link to="/privacidad" class="terminos-inline-link">Privacy Policy</router-link></p>
     </header>
 
     <div class="terminos-layout">
@@ -36,7 +37,8 @@
           <h2>Acceptance of Terms</h2>
           <p>
             By accessing or using Game Rank (hereinafter, "the Platform"), you agree to be bound by these
-            Terms and Conditions, as well as our Privacy Policy. If you disagree with any
+            Terms and Conditions, as well as our
+            <router-link to="/privacidad" class="terminos-inline-link">Privacy Policy</router-link>. If you disagree with any
             of these provisions, please do not use the Platform.
           </p>
           <p>
@@ -58,6 +60,9 @@
             <li>Management of personal collections and favorites lists.</li>
             <li>Game status tracking (pending, playing, paused and completed).</li>
             <li>Information on upcoming industry releases.</li>
+            <li>Personal recommendations based on the games in your collection.</li>
+            <li>Side-by-side comparison of two games, pages for studios, publishers and creators, and an "On this day" calendar of releases.</li>
+            <li>A daily puzzle to guess a game from a partial image.</li>
           </ul>
           <p>
             Video game information is obtained through the RAWG API (rawg.io), an
@@ -159,11 +164,15 @@
           <div class="section-num">07</div>
           <h2>Privacy and Personal Data</h2>
           <p>
-            Game Rank collects and processes personal data necessary to provide the service, such as
-            first name, last name and email address provided during registration.
+            Game Rank processes only the personal data needed to run the service: the first name, last
+            name, optional nickname and email address you give us when you register, and the reviews,
+            ratings and collection you create. What we collect, why, who else is involved and how long we
+            keep it is explained in full in the
+            <router-link to="/privacidad" class="terminos-inline-link">Privacy Policy</router-link>,
+            which forms part of these Terms.
           </p>
           <p>
-            We commit to:
+            In short, we commit to:
           </p>
           <ul class="terminos-list">
             <li>Not selling, renting or transferring your personal data to third parties for commercial purposes.</li>
@@ -172,8 +181,8 @@
             <li>Respecting your right of access, rectification and deletion of your data through the account deletion available in your profile.</li>
           </ul>
           <p>
-            Passwords are stored encrypted and are never accessible in plain text. Game Rank does not store
-            payment information, as the Platform is completely free.
+            Passwords are stored as a one-way hash, so nobody, including us, can read them. Game Rank does
+            not store payment information, as the Platform is completely free.
           </p>
         </section>
 
@@ -200,9 +209,8 @@
           <h2>Modifications to the Service and Terms</h2>
           <p>
             Game Rank reserves the right to modify these Terms and Conditions at any time.
-            Changes will take effect from the moment they are published on the Platform. We will notify you
-            of significant changes through a visible notice on the Platform or via the email address
-            associated with your account.
+            Changes will take effect from the moment they are published on this page, and the date at the
+            top always shows the latest revision, so please check it from time to time.
           </p>
           <p>
             Continued use of Game Rank after the publication of changes implies acceptance of the
@@ -240,8 +248,8 @@
         </section>
 
         <p class="terminos-footer-note">
-          These terms were drafted on May 15, 2026 and apply to all Game Rank users
-          from that date.
+          These terms were first drafted on May 15, 2026 and last revised on December 20, 2026.
+          They apply to all Game Rank users from that date.
         </p>
 
       </article>
@@ -250,18 +258,16 @@
 </template>
 
 <script>
-// Pagina estatica con los terminos y condiciones legales. El unico
-// "interactivo" es la tabla de contenidos lateral, que se subraya segun
-// la seccion visible mientras el usuario hace scroll, y permite saltar
-// a cualquier seccion con click.
+// Pagina estatica con los terminos y condiciones. El indice lateral sigue
+// la lectura (ver indiceLegal.js)
+import indiceLegal from './indiceLegal';
+
 export default {
   name: 'TerminosCondiciones',
+  mixins: [indiceLegal],
 
   data() {
     return {
-      seccionActiva: 'aceptacion',
-      observador: null,
-      observadorTamano: null,
       secciones: [
         { id: 'aceptacion',      num: '01', titulo: 'Acceptance' },
         { id: 'descripcion',     num: '02', titulo: 'Description of Service' },
@@ -276,74 +282,6 @@ export default {
         { id: 'contacto',        num: '11', titulo: 'Contact' }
       ]
     };
-  },
-
-  mounted() {
-    var self = this;
-
-    // Creamos un IntersectionObserver para detectar que seccion esta visible
-    // en pantalla mientras el usuario hace scroll. Los margenes acortan la
-    // "ventana" de deteccion al tercio superior, para que la seccion activa
-    // sea la que esta cerca de la parte alta y no la que asoma por debajo.
-    this.observador = new IntersectionObserver(this.alIntersectar, {
-      rootMargin: '-30% 0px -60% 0px'
-    });
-
-    // En el siguiente tick (cuando ya estan en el DOM) registramos cada
-    // seccion en el observador.
-    this.$nextTick(function () {
-      for (var i = 0; i < self.secciones.length; i++) {
-        var el = document.getElementById(self.secciones[i].id);
-        if (el) {
-          self.observador.observe(el);
-        }
-      }
-
-      // Si la maqueta cambia de alto (fuentes, transicion de ruta) las
-      // secciones se mueven sin cruzar la banda: recalculamos igualmente
-      var articulo = document.querySelector('.terminos-content');
-      if (articulo && window.ResizeObserver) {
-        self.observadorTamano = new ResizeObserver(self.alIntersectar);
-        self.observadorTamano.observe(articulo);
-      }
-    });
-  },
-
-  beforeUnmount() {
-    if (this.observador) {
-      this.observador.disconnect();
-    }
-    if (this.observadorTamano) {
-      this.observadorTamano.disconnect();
-    }
-  },
-
-  methods: {
-
-    // Click en la TOC lateral: hace scroll suave hasta la seccion indicada.
-    desplazarASeccion(id) {
-      var el = document.getElementById(id);
-      if (el) {
-        var reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        el.scrollIntoView({ behavior: reducir ? 'auto' : 'smooth', block: 'start' });
-      }
-    },
-
-    // Callback del IntersectionObserver. No nos fiamos solo de las
-    // entradas: al cargar, con la maqueta sin asentar, entran varias a la
-    // vez. Recalculamos con la posicion real: la activa es la ultima
-    // seccion cuyo inicio ya ha pasado el 35% superior de la ventana.
-    alIntersectar() {
-      var limite = window.innerHeight * 0.35;
-      var activa = this.secciones[0].id;
-      for (var i = 0; i < this.secciones.length; i++) {
-        var el = document.getElementById(this.secciones[i].id);
-        if (el && el.getBoundingClientRect().top <= limite) {
-          activa = this.secciones[i].id;
-        }
-      }
-      this.seccionActiva = activa;
-    }
   }
 };
 </script>

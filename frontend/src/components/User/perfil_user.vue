@@ -187,6 +187,9 @@
                   <router-link to="/terminos" class="pf-link-row" @click="panelCuenta = false">
                     <i aria-hidden="true" class="pi pi-file"></i> Terms and Conditions
                   </router-link>
+                  <router-link to="/privacidad" class="pf-link-row" @click="panelCuenta = false">
+                    <i aria-hidden="true" class="pi pi-shield"></i> Privacy Policy
+                  </router-link>
                 </div>
               </template>
 
