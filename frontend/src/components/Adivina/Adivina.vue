@@ -676,6 +676,9 @@ onBeforeUnmount(() => {
 
 .nw-modal__close {
   position: absolute;
+  /* el kicker y el titulo entran con animacion y forman su propia capa:
+     sin esto, en movil tapaban la cruz y el toque no la alcanzaba */
+  z-index: 2;
   top: 10px;
   right: 10px;
   display: grid;

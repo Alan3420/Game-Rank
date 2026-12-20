@@ -5,7 +5,7 @@ export default {
   data() {
     return {
       seccionActiva: '',
-      observador: null,
+      cuadroPendiente: 0,
       observadorTamano: null
     };
   },
@@ -14,35 +14,28 @@ export default {
     var self = this;
     this.seccionActiva = this.secciones[0].id;
 
-    // La "ventana" de deteccion se reduce al tercio superior, para que la
-    // seccion activa sea la que esta cerca de la parte alta y no la que
-    // asoma por debajo
-    this.observador = new IntersectionObserver(this.alIntersectar, {
-      rootMargin: '-30% 0px -60% 0px'
-    });
+    // Antes habia un IntersectionObserver, pero solo avisa al cruzar su
+    // banda: si el scroll terminaba con la seccion dentro de la banda y sin
+    // pasar el limite, el indice se quedaba en la anterior. Recalculamos en
+    // cada scroll, como mucho una vez por fotograma
+    window.addEventListener('scroll', this.programarCalculo, { passive: true });
 
     this.$nextTick(function () {
-      for (var i = 0; i < self.secciones.length; i++) {
-        var el = document.getElementById(self.secciones[i].id);
-        if (el) {
-          self.observador.observe(el);
-        }
-      }
+      self.alIntersectar();
 
       // Si la maqueta cambia de alto (fuentes, transicion de ruta) las
-      // secciones se mueven sin cruzar la banda: recalculamos igualmente
+      // secciones se mueven sin que haya scroll: recalculamos igualmente
       var articulo = self.$el.querySelector('.terminos-content');
       if (articulo && window.ResizeObserver) {
-        self.observadorTamano = new ResizeObserver(self.alIntersectar);
+        self.observadorTamano = new ResizeObserver(self.programarCalculo);
         self.observadorTamano.observe(articulo);
       }
     });
   },
 
   beforeUnmount() {
-    if (this.observador) {
-      this.observador.disconnect();
-    }
+    window.removeEventListener('scroll', this.programarCalculo);
+    cancelAnimationFrame(this.cuadroPendiente);
     if (this.observadorTamano) {
       this.observadorTamano.disconnect();
     }
@@ -57,9 +50,17 @@ export default {
       }
     },
 
-    // No nos fiamos solo de las entradas del observador: al cargar, con la
-    // maqueta sin asentar, entran varias a la vez. La activa es la ultima
-    // seccion cuyo inicio ya ha pasado el 35% superior de la ventana
+    programarCalculo() {
+      if (this.cuadroPendiente) return;
+      var self = this;
+      this.cuadroPendiente = requestAnimationFrame(function () {
+        self.cuadroPendiente = 0;
+        self.alIntersectar();
+      });
+    },
+
+    // La activa es la ultima seccion cuyo inicio ya ha pasado el 35%
+    // superior de la ventana; al llegar al final de la pagina, la ultima
     alIntersectar() {
       var limite = window.innerHeight * 0.35;
       var activa = this.secciones[0].id;
@@ -68,6 +69,10 @@ export default {
         if (el && el.getBoundingClientRect().top <= limite) {
           activa = this.secciones[i].id;
         }
+      }
+      var raiz = document.documentElement;
+      if (raiz.scrollTop > 0 && window.innerHeight + raiz.scrollTop >= raiz.scrollHeight - 2) {
+        activa = this.secciones[this.secciones.length - 1].id;
       }
       this.seccionActiva = activa;
     }

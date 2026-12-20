@@ -123,7 +123,13 @@ export function montarExposicion(raiz) {
       if (!contexto.conditions.movimiento) return;
 
       raiz.classList.add('is-animated');
-      if (contexto.conditions.ancho) raiz.classList.add('is-wide');
+      // En ancho el pasillo lo mueve el scroll de la pagina: la pista deja de
+      // desplazarse por si sola y no necesita parada de teclado
+      var pista = parte(raiz, 'track');
+      if (contexto.conditions.ancho) {
+        raiz.classList.add('is-wide');
+        if (pista) pista.removeAttribute('tabindex');
+      }
 
       montarEntrada(raiz);
       if (contexto.conditions.ancho) montarPasillo(raiz);
@@ -131,6 +137,7 @@ export function montarExposicion(raiz) {
 
       return function () {
         raiz.classList.remove('is-animated', 'is-wide');
+        if (pista) pista.setAttribute('tabindex', '0');
       };
     }
   );

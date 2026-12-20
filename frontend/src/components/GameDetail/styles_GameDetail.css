@@ -667,6 +667,12 @@
     scrollbar-color: var(--gd-rule-strong) transparent;
 }
 
+/* en movil la pista se recorre con las flechas cuando tiene el foco */
+.gx-corridor__track:focus-visible {
+    outline: 2px solid var(--gd-brass);
+    outline-offset: -2px;
+}
+
 .gx-piece {
     flex: 0 0 auto;
     width: min(84vw, 760px);

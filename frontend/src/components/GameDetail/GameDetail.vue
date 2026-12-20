@@ -190,7 +190,7 @@
                     <h2 id="gd-media-title" class="gx-h2">Trailers and screenshots</h2>
                     <p class="gx-muted">via RAWG</p>
                 </header>
-                <ul class="gx-corridor__track" data-expo="track">
+                <ul class="gx-corridor__track" data-expo="track" tabindex="0" aria-labelledby="gd-media-title">
                     <li v-for="(item, i) in mediaItems" :key="i" class="gx-piece">
                         <div class="gx-piece__frame" data-tema-vivo>
                             <video v-if="item.type === 'video'" :src="item.url" :poster="item.preview" controls preload="none"
