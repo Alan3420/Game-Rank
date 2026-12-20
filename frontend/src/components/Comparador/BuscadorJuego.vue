@@ -32,7 +32,8 @@ import { obtenerJuegosFiltrados } from '../../services/catalog_filters.js';
 
 // Combobox de busqueda (patron ARIA 1.2): escribir, flechas, Intro y Esc
 const props = defineProps({
-  excluir: { type: Number, default: null },
+  // un id o una lista de ids que no deben salir en los resultados
+  excluir: { type: [Number, Array], default: null },
   etiqueta: { type: String, default: 'Search for a game' },
   placeholder: { type: String, default: 'Find a game' },
   enfocar: { type: Boolean, default: false },
@@ -74,7 +75,8 @@ async function buscar(consulta) {
   try {
     const datos = await obtenerJuegosFiltrados(1, 7, { search: consulta });
     if (mio !== turno) return;
-    resultados.value = ((datos && datos.games) || []).filter((j) => j.id !== props.excluir).slice(0, 6);
+    const fuera = Array.isArray(props.excluir) ? props.excluir : [props.excluir];
+    resultados.value = ((datos && datos.games) || []).filter((j) => !fuera.includes(j.id)).slice(0, 6);
     activo.value = resultados.value.length ? 0 : -1;
     desplegado.value = true;
     anuncio.value = resultados.value.length

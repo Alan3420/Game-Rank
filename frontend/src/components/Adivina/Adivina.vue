@@ -1,7 +1,13 @@
 <template>
-  <div class="nw card-world" :class="{ 'is-win': partida.estado === 'ganada', 'is-celebrating': celebrando }">
+  <div class="nw card-world" :class="{
+    'is-win': partida.estado === 'ganada', 'is-celebrating': celebrando,
+    'is-loss': partida.estado === 'perdida', 'is-mourning': lamentando
+  }">
     <Transition name="nw-wash">
       <span v-if="celebrando" class="nw-wash" aria-hidden="true"></span>
+    </Transition>
+    <Transition name="nw-wash">
+      <span v-if="lamentando" class="nw-dim" aria-hidden="true"></span>
     </Transition>
     <canvas ref="lienzoConfeti" class="nw-confetti" aria-hidden="true"></canvas>
 
@@ -25,6 +31,8 @@
 
       <div v-else-if="reto" class="nw-layout">
 
+        <!-- columna del cuadro: el lienzo y, debajo, los intentos -->
+        <div class="nw-col">
         <!-- el lienzo: un detalle que se aleja con cada fallo -->
         <div class="nw-stage">
           <figure class="nw-canvas" :class="{ 'is-done': terminada }">
@@ -55,50 +63,8 @@
           </figure>
         </div>
 
-        <!-- el panel -->
-        <div class="nw-panel">
-          <p class="nw-kicker">Daily puzzle · No. {{ reto.number }}</p>
-          <h1 class="nw-title">Name the work</h1>
-          <p class="nw-lead">A detail from a well-known game. Each wrong guess steps back from the canvas and unlocks a clue.</p>
-
-          <ol class="nw-pips" :aria-label="'Guess ' + Math.min(usados + 1, reto.attempts) + ' of ' + reto.attempts">
-            <li v-for="n in reto.attempts" :key="n" class="nw-pip" :class="claseDePip(n - 1)"></li>
-          </ol>
-
-          <!-- jugando -->
-          <template v-if="!terminada">
-            <BuscadorJuego :enfocar="enfocarCampo" etiqueta="Your guess" placeholder="Type a game's name" @elegir="adivinar" />
-            <div class="nw-actions">
-              <button type="button" class="nw-text-btn" :disabled="enviando" @click="pasar">Pass and see a clue</button>
-              <button type="button" class="nw-text-btn nw-text-btn--quiet" :disabled="enviando" @click="abandonar">Give up</button>
-            </div>
-          </template>
-
-          <!-- terminada -->
-          <div v-else ref="resultado" class="nw-result" role="status" tabindex="-1">
-            <p class="nw-result__line">{{ partida.estado === 'ganada' ? fraseVictoria : 'It was ' + (partida.respuesta ? partida.respuesta.name : 'this one') + '.' }}</p>
-            <router-link v-if="partida.respuesta" :to="'/game/' + partida.respuesta.id" class="nw-text-btn">Open its page</router-link>
-          </div>
-
-          <p class="sr-only" aria-live="polite">{{ anuncio }}</p>
-
-          <!-- pistas -->
-          <section class="nw-block" aria-labelledby="nw-clues-title">
-            <h2 id="nw-clues-title" class="nw-h3">Clues</h2>
-            <dl class="nw-clues">
-              <div v-for="(pista, i) in pistas" :key="pista.clave" class="nw-clue" :class="{ 'is-open': pistaAbierta(i) }">
-                <dt>{{ pista.etiqueta }}</dt>
-                <dd v-if="pistaAbierta(i)">{{ pista.valor }}</dd>
-                <dd v-else class="nw-clue__locked">
-                  <i aria-hidden="true" class="pi pi-lock"></i>
-                  After {{ i + 1 }} {{ i === 0 ? 'guess' : 'guesses' }}
-                </dd>
-              </div>
-            </dl>
-          </section>
-
           <!-- intentos -->
-          <section v-if="partida.intentos.length" class="nw-block" aria-labelledby="nw-guesses-title">
+          <section v-if="partida.intentos.length" class="nw-block nw-block--guesses" aria-labelledby="nw-guesses-title">
             <h2 id="nw-guesses-title" class="nw-h3">Your guesses</h2>
             <ol class="nw-guesses">
               <li v-for="(intento, i) in partida.intentos" :key="i" class="nw-guess" :class="{ 'is-right': intento.correcto }">
@@ -121,9 +87,60 @@
               </li>
             </ol>
           </section>
+        </div>
+
+        <!-- el panel -->
+        <div class="nw-panel">
+          <p class="nw-kicker">Daily puzzle · No. {{ reto.number }}</p>
+          <h1 class="nw-title">Name the work</h1>
+          <p class="nw-lead">A detail from a well-known game. Each wrong guess steps back from the canvas and unlocks a clue.</p>
+
+          <ol class="nw-pips" :aria-label="'Guess ' + Math.min(usados + 1, reto.attempts) + ' of ' + reto.attempts">
+            <li v-for="n in reto.attempts" :key="n" class="nw-pip" :class="claseDePip(n - 1)"></li>
+          </ol>
+
+          <!-- jugando -->
+          <template v-if="!terminada && !sinIntentos">
+            <BuscadorJuego :enfocar="enfocarCampo" :excluir="idsProbados" etiqueta="Your guess" placeholder="Type a game's name" @elegir="adivinar" />
+            <div class="nw-actions">
+              <button type="button" class="nw-text-btn" :disabled="enviando" @click="pasar">Pass and see a clue</button>
+              <button type="button" class="nw-text-btn nw-text-btn--quiet" :disabled="enviando" @click="abandonar(true)">Give up</button>
+            </div>
+          </template>
+          <!-- se gastaron los intentos pero la respuesta no llego (sin red) -->
+          <div v-else-if="!terminada" class="nw-actions">
+            <button type="button" class="nw-btn" :disabled="enviando" @click="abandonar(false)">Reveal the answer</button>
+          </div>
+          <p v-if="aviso && !terminada" class="nw-notice" role="alert">
+            <i aria-hidden="true" class="pi pi-info-circle"></i>{{ aviso }}
+          </p>
+
+          <!-- terminada -->
+          <div v-if="terminada" ref="resultado" class="nw-result" role="status" tabindex="-1">
+            <p class="nw-result__line">{{ partida.estado === 'ganada' ? fraseVictoria : 'It was ' + (partida.respuesta ? partida.respuesta.name : 'this one') + '.' }}</p>
+            <router-link v-if="partida.respuesta" :to="'/game/' + partida.respuesta.id" class="nw-text-btn">Open its page</router-link>
+          </div>
+
+          <p class="sr-only" aria-live="polite">{{ anuncio }}</p>
+
+          <!-- pistas -->
+          <section class="nw-block nw-block--clues" aria-labelledby="nw-clues-title">
+            <h2 id="nw-clues-title" class="nw-h3">Clues</h2>
+            <dl class="nw-clues">
+              <div v-for="(pista, i) in pistas" :key="pista.clave" class="nw-clue" :class="{ 'is-open': pistaAbierta(i) }">
+                <dt>{{ pista.etiqueta }}</dt>
+                <dd v-if="pistaAbierta(i)">{{ pista.valor }}</dd>
+                <dd v-else class="nw-clue__locked">
+                  <i aria-hidden="true" class="pi pi-lock"></i>
+                  After {{ i + 1 }} {{ i === 0 ? 'guess' : 'guesses' }}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
 
           <!-- estadisticas al terminar -->
-          <section v-if="terminada" class="nw-block" aria-labelledby="nw-stats-title">
+          <section v-if="terminada" class="nw-block nw-block--stats" aria-labelledby="nw-stats-title">
             <h2 id="nw-stats-title" class="nw-h3">Your record</h2>
             <dl class="nw-stats">
               <div><dt>Played</dt><dd>{{ stats.jugadas }}</dd></div>
@@ -142,18 +159,18 @@
           </section>
         </div>
 
-        <!-- resumen de la victoria -->
-        <dialog ref="modal" class="nw-modal" :class="{ 'is-closing': cerrando }" aria-labelledby="nw-modal-title"
-          @cancel.prevent="cerrarModal" @click="clicEnFondo">
+        <!-- resumen al terminar: la victoria o la derrota -->
+        <dialog ref="modal" class="nw-modal" :class="{ 'is-closing': cerrando, 'nw-modal--loss': partida.estado === 'perdida' }"
+          aria-labelledby="nw-modal-title" @cancel.prevent="cerrarModal" @click="clicEnFondo">
           <div class="nw-modal__inner">
             <button type="button" class="nw-modal__close" aria-label="Close summary" @click="cerrarModal">
               <i aria-hidden="true" class="pi pi-times"></i>
             </button>
 
-            <p class="nw-modal__kicker">Daily puzzle · No. {{ reto.number }} · Solved</p>
-            <h2 id="nw-modal-title" class="nw-modal__title">{{ fraseVictoria }}</h2>
+            <p class="nw-modal__kicker">Daily puzzle · No. {{ reto.number }} · {{ etiquetaFinal }}</p>
+            <h2 id="nw-modal-title" class="nw-modal__title">{{ partida.estado === 'ganada' ? fraseVictoria : 'Not this time.' }}</h2>
 
-            <figure v-if="partida.respuesta" class="nw-modal__work">
+            <figure v-if="partida.respuesta && partida.estado === 'ganada'" class="nw-modal__work">
               <img v-if="partida.respuesta.imge_url" :src="imagenRawg(partida.respuesta.imge_url, 'crop')" alt="" decoding="async" />
               <figcaption>
                 <span class="nw-modal__name">{{ partida.respuesta.name }}</span>
@@ -161,7 +178,7 @@
               </figcaption>
             </figure>
 
-            <ol class="nw-trail" aria-label="Your guesses">
+            <ol v-if="partida.intentos.length" class="nw-trail" aria-label="Your guesses">
               <li v-for="(intento, i) in partida.intentos" :key="i" :style="{ '--i': i }"
                 :class="intento.correcto ? 'is-right' : intento.pase ? 'is-pass' : 'is-wrong'">
                 <span class="nw-trail__mark" aria-hidden="true">
@@ -179,9 +196,21 @@
               </li>
             </ol>
 
-            <div class="nw-modal__foot" :style="{ '--n': partida.intentos.length }">
+            <!-- en la derrota la respuesta se descubre al final, tras los fallos -->
+            <figure v-if="partida.respuesta && partida.estado === 'perdida'" class="nw-modal__work nw-modal__work--reveal"
+              :style="{ '--n': partida.intentos.length }">
+              <img v-if="partida.respuesta.imge_url" :src="imagenRawg(partida.respuesta.imge_url, 'crop')" alt="" decoding="async" />
+              <figcaption>
+                <span class="nw-modal__label">The answer</span>
+                <span class="nw-modal__name">{{ partida.respuesta.name }}</span>
+                <span class="nw-modal__year">{{ (partida.respuesta.release_date || '').slice(0, 4) }}</span>
+              </figcaption>
+            </figure>
+
+            <div class="nw-modal__foot" :style="{ '--n': partida.intentos.length + (partida.estado === 'perdida' ? 3 : 0) }">
               <p class="nw-modal__streak">
-                Streak <strong class="nw-tabular">{{ stats.racha }}</strong>
+                {{ partida.estado === 'perdida' ? 'Streak reset' : 'Streak' }}
+                <strong v-if="partida.estado === 'ganada'" class="nw-tabular">{{ stats.racha }}</strong>
                 <span aria-hidden="true">·</span>
                 Best <strong class="nw-tabular">{{ stats.mejorRacha }}</strong>
               </p>
@@ -229,6 +258,13 @@ let reloj = null;
 
 const idUsuario = computed(() => (estadoAutenticacion.usuario ? estadoAutenticacion.usuario.id_user : 'anon'));
 const usados = computed(() => partida.value.intentos.length);
+const aviso = ref('');
+const idsProbados = computed(() => partida.value.intentos.filter((i) => i.id).map((i) => i.id));
+const sinIntentos = computed(() => reto.value && usados.value >= reto.value.attempts);
+const etiquetaFinal = computed(() => {
+  if (partida.value.estado === 'ganada') return 'Solved';
+  return partida.value.rendida ? 'Given up' : 'Unsolved';
+});
 
 // la sesion se restaura despues de montar: hasta entonces el id es 'anon' y
 // la partida guardada del usuario no se ve. Al llegar el usuario se relee.
@@ -301,6 +337,7 @@ function terminar(ganada, respuesta) {
   stats.value = apuntarResultado(idUsuario.value, fecha, ganada, usados.value);
   anuncio.value = ganada ? 'Correct. ' + fraseVictoria.value : 'Out of guesses. It was ' + (respuesta ? respuesta.name : '') + '.';
   if (ganada) celebrar();
+  else lamentar();
 }
 
 // ── la victoria: velo verde, confeti y, cuando el cuadro ya se ha
@@ -309,6 +346,7 @@ const lienzoConfeti = ref(null);
 const modal = ref(null);
 const resultado = ref(null);
 const celebrando = ref(false);
+const lamentando = ref(false);
 const cerrando = ref(false);
 let detenerConfeti = null;
 let temporizadores = [];
@@ -327,12 +365,23 @@ function celebrar() {
   }, quieto ? 200 : 1350));
 }
 
+// la derrota: se apagan las luces, el cuadro vuelve del gris a la vista
+// completa y el resumen llega algo despues, sin confeti
+function lamentar() {
+  lamentando.value = true;
+  temporizadores.push(setTimeout(async () => {
+    await nextTick();
+    if (modal.value && !modal.value.open) modal.value.showModal();
+  }, sinMovimiento() ? 200 : 1700));
+}
+
 function cerrarModal() {
   if (!modal.value || !modal.value.open || cerrando.value) return;
   const terminarCierre = () => {
     cerrando.value = false;
     modal.value.close();
     celebrando.value = false;
+    lamentando.value = false;
     if (resultado.value) resultado.value.focus();
   };
   if (sinMovimiento()) {
@@ -352,50 +401,58 @@ function clicEnFondo(evento) {
 }
 
 async function adivinar(juego) {
-  if (terminada.value || enviando.value) return;
+  if (terminada.value || enviando.value || sinIntentos.value) return;
   if (partida.value.intentos.some((i) => i.id === juego.id)) {
-    anuncio.value = 'You already tried ' + juego.name + '.';
+    aviso.value = 'You already tried ' + juego.name + '. Pick another game.';
     return;
   }
+  aviso.value = '';
   enviando.value = true;
+  let r;
   try {
-    const r = await enviarIntento(fecha, juego.id);
-    partida.value.intentos.push({ id: juego.id, nombre: juego.name, correcto: r.correct, pista: r.feedback });
-    if (r.correct) {
-      terminar(true, r.answer);
-    } else if (usados.value >= reto.value.attempts) {
-      const final = await rendirse(fecha);
-      terminar(false, final.answer);
-    } else {
-      persistir();
-      anuncio.value = 'Not ' + juego.name + '. A new clue is open.';
-    }
+    r = await enviarIntento(fecha, juego.id);
   } catch (e) {
-    anuncio.value = 'That guess could not be checked. Try again.';
-  } finally {
+    aviso.value = 'That guess could not be checked. Try again.';
     enviando.value = false;
+    return;
+  }
+  partida.value.intentos.push({ id: juego.id, nombre: juego.name, correcto: r.correct, pista: r.feedback });
+  enviando.value = false;
+  if (r.correct) {
+    terminar(true, r.answer);
+  } else if (sinIntentos.value) {
+    // se guarda antes de pedir la respuesta: si falla, queda "Reveal the answer"
+    persistir();
+    await abandonar(false);
+  } else {
+    persistir();
+    anuncio.value = 'Not ' + juego.name + '. A new clue is open.';
   }
 }
 
 async function pasar() {
-  if (terminada.value || enviando.value) return;
+  if (terminada.value || enviando.value || sinIntentos.value) return;
+  aviso.value = '';
   partida.value.intentos.push({ pase: true, correcto: false, pista: null });
-  if (usados.value >= reto.value.attempts) {
-    await abandonar();
+  persistir();
+  if (sinIntentos.value) {
+    await abandonar(false);
     return;
   }
-  persistir();
   anuncio.value = 'Passed. A new clue is open.';
 }
 
-async function abandonar() {
-  if (terminada.value) return;
+// porRendicion: el jugador pulso "Give up"; si no, se le acabaron los intentos
+async function abandonar(porRendicion) {
+  if (terminada.value || enviando.value) return;
   enviando.value = true;
+  aviso.value = '';
   try {
     const r = await rendirse(fecha);
+    if (porRendicion === true) partida.value.rendida = true;
     terminar(false, r.answer);
   } catch (e) {
-    anuncio.value = 'Could not reveal the answer. Try again.';
+    aviso.value = 'The answer could not be revealed. Check your connection and try again.';
   } finally {
     enviando.value = false;
   }
@@ -443,6 +500,7 @@ onBeforeUnmount(() => {
   --nw-win: #2F6B45;
   --nw-win-wash: rgb(47 107 69 / 0.16);
   --nw-scrim: rgb(18 22 18 / 0.38);
+  --nw-dim: rgb(28 20 16 / 0.34);
   padding-bottom: 140px;
 }
 
@@ -450,6 +508,51 @@ onBeforeUnmount(() => {
   --nw-win: #86C99C;
   --nw-win-wash: rgb(110 190 140 / 0.14);
   --nw-scrim: rgb(6 9 7 / 0.62);
+  --nw-dim: rgb(0 0 0 / 0.6);
+}
+
+/* ── la derrota: se apagan las luces de la sala ── */
+.nw-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 65% at 50% 42%, transparent 30%, var(--nw-dim) 100%);
+  opacity: 0.8;
+  animation: nw-apagar 1500ms ease both;
+}
+
+/* el cuadro vuelve del gris mientras se aleja hasta la vista completa */
+.nw.is-mourning .nw-canvas__img {
+  animation: nw-luto 2600ms ease both;
+}
+
+.nw.is-loss .nw-canvas__frame {
+  outline-color: color-mix(in srgb, var(--gd-danger) 70%, transparent);
+  transition: outline-color 600ms ease;
+}
+
+.nw.is-mourning .nw-canvas__frame {
+  animation: nw-sacudida 520ms 120ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* aviso visible bajo el campo (repetido, sin red) */
+.nw-notice {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: -4px 0 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--gd-danger);
+  background: color-mix(in srgb, var(--gd-danger) 8%, transparent);
+  color: var(--gd-ink);
+  font-size: 0.9375rem;
+  animation: nw-aparecer 400ms var(--gd-ease) both;
+}
+
+.nw-notice .pi {
+  color: var(--gd-danger);
+  font-size: 0.875rem;
 }
 
 /* ── la victoria ── */
@@ -510,6 +613,7 @@ onBeforeUnmount(() => {
 
 /* el modal: una cartela que se descuelga sobre la sala */
 .nw-modal {
+  --nw-accent: var(--nw-win);
   box-sizing: border-box;
   width: min(560px, calc(100vw - 24px));
   max-width: none;
@@ -519,7 +623,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   border: clamp(6px, 1.2vw, 10px) solid var(--gd-face);
   border-radius: 2px;
-  outline: 1px solid var(--nw-win);
+  outline: 1px solid var(--nw-accent);
   background: var(--gd-ground);
   color: var(--gd-ink);
   box-shadow: 0 70px 140px -50px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(0 0 0 / 0.08);
@@ -565,7 +669,7 @@ onBeforeUnmount(() => {
   left: 0;
   right: 0;
   height: 3px;
-  background: var(--nw-win);
+  background: var(--nw-accent);
   transform-origin: left;
   animation: nw-trazo 900ms 260ms var(--gd-ease) both;
 }
@@ -594,7 +698,7 @@ onBeforeUnmount(() => {
 }
 
 .nw-modal__close:focus-visible {
-  outline: 2px solid var(--nw-win);
+  outline: 2px solid var(--nw-accent);
   outline-offset: 2px;
 }
 
@@ -605,7 +709,7 @@ onBeforeUnmount(() => {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--nw-win);
+  color: var(--nw-accent);
   animation: nw-aparecer 600ms 180ms var(--gd-ease) both;
 }
 
@@ -638,7 +742,7 @@ onBeforeUnmount(() => {
   height: 96px;
   object-fit: cover;
   border: 3px solid var(--gd-face);
-  outline: 1px solid var(--nw-win);
+  outline: 1px solid var(--nw-accent);
 }
 
 .nw-modal__work figcaption {
@@ -693,8 +797,8 @@ onBeforeUnmount(() => {
   inset: 0;
   z-index: -1;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--nw-win) 14%, transparent);
-  box-shadow: inset 2px 0 0 var(--nw-win);
+  background: color-mix(in srgb, var(--nw-accent) 14%, transparent);
+  box-shadow: inset 2px 0 0 var(--nw-accent);
   transform-origin: left;
   animation: nw-trazo 700ms var(--gd-ease) both;
   animation-delay: calc(760ms + var(--i) * 90ms);
@@ -718,8 +822,8 @@ onBeforeUnmount(() => {
 }
 
 .nw-trail li.is-right .nw-trail__mark {
-  border-color: var(--nw-win);
-  background: var(--nw-win);
+  border-color: var(--nw-accent);
+  background: var(--nw-accent);
   color: var(--gd-ground);
   animation: nw-sello 600ms var(--gd-ease) both;
   animation-delay: calc(900ms + var(--i) * 90ms);
@@ -778,6 +882,70 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
+}
+
+/* en la derrota el acento es el rojo de la casa y la caja entra cayendo,
+   mas pesada, en vez de subir */
+.nw-modal--loss {
+  --nw-accent: var(--gd-danger);
+}
+
+.nw-modal--loss[open] {
+  animation: nw-modal-cae 900ms var(--gd-ease) both;
+}
+
+.nw-modal__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gd-ink-3);
+}
+
+/* la respuesta se descubre como un telon que sube */
+.nw-modal__work--reveal {
+  border-bottom: 0;
+  animation-delay: calc(520ms + var(--n, 3) * 90ms);
+}
+
+.nw-modal__work--reveal img {
+  animation: nw-telon 1100ms var(--gd-ease) both;
+  animation-delay: calc(700ms + var(--n, 3) * 90ms);
+}
+
+.nw-modal__work--reveal figcaption {
+  animation: nw-aparecer 700ms var(--gd-ease) both;
+  animation-delay: calc(1000ms + var(--n, 3) * 90ms);
+}
+
+@keyframes nw-apagar {
+  0% { opacity: 0; }
+  45% { opacity: 1; }
+  100% { opacity: 0.8; }
+}
+
+@keyframes nw-luto {
+  0% { filter: grayscale(1) brightness(0.55); }
+  35% { filter: grayscale(1) brightness(0.55); }
+  100% { filter: grayscale(0) brightness(1); }
+}
+
+@keyframes nw-sacudida {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(3px); }
+  30%, 50%, 70% { transform: translateX(-5px); }
+  40%, 60% { transform: translateX(5px); }
+}
+
+@keyframes nw-modal-cae {
+  0% { opacity: 0; transform: translateY(-36px) scale(1.03); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes nw-telon {
+  from { clip-path: inset(0 0 100% 0); filter: brightness(0.4); }
+  to { clip-path: inset(0 0 0 0); filter: none; }
 }
 
 @keyframes nw-impacto {
@@ -868,9 +1036,14 @@ onBeforeUnmount(() => {
 }
 
 /* ── el lienzo ── */
+.nw-col {
+  display: grid;
+  gap: 32px;
+  align-content: start;
+  min-width: 0;
+}
+
 .nw-stage {
-  position: sticky;
-  top: calc(var(--sh-head, 72px) + 24px);
   display: grid;
   gap: 24px;
 }
@@ -1304,22 +1477,53 @@ onBeforeUnmount(() => {
     gap: 20px;
   }
 
-  .nw-panel {
+  .nw-panel,
+  .nw-col {
     display: contents;
   }
 
   .nw-stage {
-    position: static;
     order: 1;
     margin: 8px 0;
   }
 
+  /* titulo, cuadro, campo, intentos, pistas y registro */
   .nw-panel > :nth-child(n+4) {
     order: 2;
   }
 
+  .nw-block--guesses {
+    order: 3;
+  }
+
+  .nw-panel > .nw-block--clues {
+    order: 4;
+  }
+
+  .nw-panel > .nw-block--stats {
+    order: 5;
+  }
+
   .nw-title {
     font-size: clamp(2.5rem, 11vw, 3.5rem);
+  }
+}
+
+/* en el movil el resumen cabe sin scroll: las pistas de cada fallo ya
+   estan en la pagina, el modal deja solo los nombres */
+@media (max-width: 560px) {
+  .nw-trail li:not(.is-right) .nw-trail__hint {
+    display: none;
+  }
+
+  .nw-trail li {
+    align-items: center;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .nw-trail__mark {
+    margin-top: 0;
   }
 }
 
@@ -1352,7 +1556,13 @@ onBeforeUnmount(() => {
   .nw-trail li,
   .nw-trail li.is-right::before,
   .nw-trail li.is-right .nw-trail__mark,
-  .nw-modal__foot {
+  .nw-modal__foot,
+  .nw-dim,
+  .nw.is-mourning .nw-canvas__img,
+  .nw.is-mourning .nw-canvas__frame,
+  .nw-notice,
+  .nw-modal__work--reveal img,
+  .nw-modal__work--reveal figcaption {
     animation: none;
   }
 
@@ -1362,7 +1572,8 @@ onBeforeUnmount(() => {
   }
 
   /* sin movimiento el modal solo aparece, sin desplazarse */
-  .nw-modal[open] {
+  .nw-modal[open],
+  .nw-modal--loss[open] {
     animation: nw-fondo-entra 200ms ease both;
   }
 }
