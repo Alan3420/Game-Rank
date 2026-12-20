@@ -1,7 +1,7 @@
 """crear puzzle_plays: partidas del reto diario por usuario
 
-Revision ID: e2f3a4b5c6d7
-Revises: d1e2f3a4b5c6
+Revision ID: b7c8d9e0f1a2
+Revises: a6b7c8d9e0f1
 Create Date: 2026-12-20
 
 """
@@ -9,8 +9,8 @@ from alembic import op
 import sqlalchemy as sa
 
 
-revision = 'e2f3a4b5c6d7'
-down_revision = 'd1e2f3a4b5c6'
+revision = 'b7c8d9e0f1a2'
+down_revision = 'a6b7c8d9e0f1'
 branch_labels = None
 depends_on = None
 
