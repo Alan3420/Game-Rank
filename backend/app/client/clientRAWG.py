@@ -3,6 +3,7 @@ import os
 import time
 import threading
 from collections import OrderedDict
+from datetime import date
 
 
 CLAVE_API_RAWG = os.getenv('RAWG_API_KEY')
@@ -122,11 +123,12 @@ def get_future_releases(init_date, final_date, page=1, per_page=10):
 
 def get_games_by_ordering(ordering="-added", per_page=40):
     # Acotamos las fechas porque los juegos muy antiguos no suelen tener trailer
-    # y este metodo se usa para el video del hero
+    # y este metodo se usa para el video del hero. El final del rango sigue al
+    # ano en curso para no dejar fuera los lanzamientos de anos siguientes
     resultado = _peticion_con_cache("/games", {
         "ordering": ordering,
         "page_size": per_page,
-        "dates": "2018-01-01,2026-12-31",
+        "dates": f"2018-01-01,{date.today().year}-12-31",
         "exclude_additions": "true"
     })
     if resultado:

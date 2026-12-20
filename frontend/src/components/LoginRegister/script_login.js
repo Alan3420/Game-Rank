@@ -9,8 +9,10 @@ export default {
   name: "login",
 
   data() {
+    // recien registrado: la pantalla de cuenta creada trae el email
+    var recibido = window.history.state && window.history.state.email;
     return {
-      email: "",
+      email: typeof recibido === 'string' ? recibido : "",
       password: "",
       mostrarPassword: false,
       intentado: false,

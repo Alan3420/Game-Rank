@@ -4,7 +4,7 @@
       <ObraAcceso />
     </div>
 
-    <main class="au-main">
+    <div class="au-main">
       <div class="au-panel">
         <h1 class="au-title">Sign in</h1>
         <p class="au-lead">Your gallery is where you left it.</p>
@@ -46,7 +46,7 @@
           <router-link :to="{ path: '/register', query: consultaRedirect }" class="au-link">Open your gallery</router-link>
         </p>
       </div>
-    </main>
+    </div>
   </div>
 </template>
 

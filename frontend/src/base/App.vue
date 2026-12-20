@@ -31,7 +31,9 @@
         <button type="button" class="sh-icon-btn sh-theme" :class="{ 'sh-theme--guest': !estadoAutenticacion.usuario }" @click="cambiarTema"
           :aria-label="tema === 'dark' ? 'Switch to the day gallery (light theme)' : 'Switch to the night gallery (dark theme)'"
           :title="tema === 'dark' ? 'Day gallery' : 'Night gallery'">
-          <i aria-hidden="true" class="pi" :class="tema === 'dark' ? 'pi-sun' : 'pi-moon'"></i>
+          <Transition name="sh-astro" mode="out-in">
+            <i :key="tema" aria-hidden="true" class="pi" :class="tema === 'dark' ? 'pi-sun' : 'pi-moon'"></i>
+          </Transition>
         </button>
 
         <template v-if="estadoAutenticacion.cargando">
@@ -62,7 +64,9 @@
                 </router-link>
                 <!-- en movil el cambio de tema vive aqui, no en la cabecera -->
                 <button type="button" class="sh-menu__item sh-menu__item--theme" @click="cambiarTema">
-                  <i aria-hidden="true" class="pi" :class="tema === 'dark' ? 'pi-sun' : 'pi-moon'"></i>
+                  <Transition name="sh-astro" mode="out-in">
+                    <i :key="tema" aria-hidden="true" class="pi" :class="tema === 'dark' ? 'pi-sun' : 'pi-moon'"></i>
+                  </Transition>
                   {{ tema === 'dark' ? 'Day gallery' : 'Night gallery' }}
                 </button>
               </div>
@@ -103,6 +107,7 @@
 
   <NotificationToast />
   <PantallaCarga />
+  <RegistroCompletado />
   <ConfirmDialog />
 
   <Transition name="modal-fade">
@@ -176,10 +181,11 @@ import Skeleton from '../components/Skeleton/Skeleton.vue';
 import ConfirmDialog from '../components/Confirm/ConfirmDialog.vue';
 import BrandMark from '../components/Brand/BrandMark.vue';
 import PantallaCarga from '../components/Carga/PantallaCarga.vue';
+import RegistroCompletado from '../components/LoginRegister/RegistroCompletado.vue';
 
 export default {
   name: 'App',
-  components: { NotificationToast, Skeleton, ConfirmDialog, BrandMark, PantallaCarga },
+  components: { NotificationToast, Skeleton, ConfirmDialog, BrandMark, PantallaCarga, RegistroCompletado },
   mixins: [jsApp]
 };
 </script>

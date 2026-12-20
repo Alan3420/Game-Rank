@@ -47,15 +47,74 @@ export default {
       }
     },
 
-    cambiarTema() {
-      if (this.tema === 'light') {
-        this.tema = 'dark';
-      } else {
-        this.tema = 'light';
+    // cambiar de tema es encender o apagar las luces de la sala: el tema
+    // nuevo se extiende desde el interruptor (el boton pulsado) en un
+    // circulo de borde difuminado, con la View Transitions API
+    cambiarTema(evento) {
+      const siguiente = this.tema === 'light' ? 'dark' : 'light';
+      const aplicar = () => {
+        this.tema = siguiente;
+        this.aplicarTema();
+        localStorage.setItem('tema', siguiente);
+      };
+
+      const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!document.startViewTransition || quieto) {
+        aplicar();
+        return;
       }
 
-      this.aplicarTema();
-      localStorage.setItem('tema', this.tema);
+      const boton = evento && evento.currentTarget ? evento.currentTarget.getBoundingClientRect() : null;
+      const x = boton ? boton.left + boton.width / 2 : window.innerWidth - 64;
+      const y = boton ? boton.top + boton.height / 2 : 36;
+      // hasta la esquina mas lejana, para cubrir toda la pantalla
+      const radio = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+      // la View Transition pinta la pagina anterior como una foto fija: un
+      // video que esta sonando se veria congelado hasta que llega el circulo.
+      // Los bloques con video en marcha se capturan aparte y en vivo (cambian
+      // de tema al instante), y la cabecera tambien, para que quede por encima
+      // de ellos si el bloque pasa por debajo al hacer scroll.
+      const vivos = Array.from(document.querySelectorAll('[data-tema-vivo]')).filter((el) => {
+        const r = el.getBoundingClientRect();
+        const visible = r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+        return visible && Array.from(el.querySelectorAll('video')).some((v) => !v.paused);
+      });
+      const nombrados = [];
+      let hoja = null;
+      if (vivos.length) {
+        const reglas = vivos.map((el, i) => {
+          const nombre = 'tema-vivo-' + i;
+          el.style.viewTransitionName = nombre;
+          nombrados.push(el);
+          return '::view-transition-old(' + nombre + '){display:none}'
+            + '::view-transition-new(' + nombre + '){animation:none;mix-blend-mode:normal}';
+        });
+        const cabecera = document.querySelector('.sh-top');
+        if (cabecera) {
+          cabecera.style.viewTransitionName = 'tema-cabecera';
+          nombrados.push(cabecera);
+        }
+        hoja = document.createElement('style');
+        hoja.textContent = reglas.join('');
+        document.head.appendChild(hoja);
+      }
+
+      const raiz = document.documentElement;
+      raiz.style.setProperty('--tema-x', x + 'px');
+      raiz.style.setProperty('--tema-y', y + 'px');
+      raiz.style.setProperty('--tema-r', Math.ceil(radio) + 'px');
+      raiz.classList.add('tema-cambiando');
+
+      const transicion = document.startViewTransition(async () => {
+        aplicar();
+        await this.$nextTick();
+      });
+      transicion.finished.finally(() => {
+        raiz.classList.remove('tema-cambiando');
+        nombrados.forEach((el) => { el.style.viewTransitionName = ''; });
+        if (hoja) hoja.remove();
+      });
     },
 
     enviarBusquedaCabecera() {

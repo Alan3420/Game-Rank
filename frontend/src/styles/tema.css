@@ -1,0 +1,54 @@
+/* Cambio de tema: encender o apagar las luces de la sala.
+   script_app.js fija --tema-x/--tema-y (el interruptor) y --tema-r (hasta la
+   esquina mas lejana) y abre una View Transition. El tema nuevo se revela
+   desde el interruptor en un circulo de borde difuminado, como la luz que
+   se extiende por la pared, sin recorte duro. */
+
+@property --tema-radio {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(tema-cabecera),
+::view-transition-new(tema-cabecera) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* la cabecera, cuando va aparte (hay videos en marcha), recibe la misma luz:
+   esta en lo alto de la pantalla, asi que las coordenadas coinciden */
+html.tema-cambiando::view-transition-new(root),
+html.tema-cambiando::view-transition-new(tema-cabecera) {
+  --tema-borde: 140px;
+  -webkit-mask-image: radial-gradient(circle at var(--tema-x) var(--tema-y),
+    #000 calc(var(--tema-radio) - var(--tema-borde)), transparent var(--tema-radio));
+  mask-image: radial-gradient(circle at var(--tema-x) var(--tema-y),
+    #000 calc(var(--tema-radio) - var(--tema-borde)), transparent var(--tema-radio));
+  animation: tema-luz 1050ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* la sala anterior se apaga un poco mientras la cubre la nueva */
+html.tema-cambiando::view-transition-old(root),
+html.tema-cambiando::view-transition-old(tema-cabecera) {
+  animation: tema-atenuar 1050ms ease both;
+}
+
+@keyframes tema-luz {
+  from { --tema-radio: 0px; }
+  to { --tema-radio: calc(var(--tema-r) + 140px); }
+}
+
+@keyframes tema-atenuar {
+  to { filter: brightness(0.82) saturate(0.9); }
+}
+
+/* durante el cambio no corren las transiciones de color de cada elemento:
+   el tema nuevo entra ya asentado */
+html.tema-cambiando *:not(.sh-astro-enter-active):not(.sh-astro-leave-active),
+html.tema-cambiando *::before,
+html.tema-cambiando *::after {
+  transition: none !important;
+}

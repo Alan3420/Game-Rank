@@ -11,7 +11,7 @@
       </ObraAcceso>
     </div>
 
-    <main class="au-main">
+    <div class="au-main">
       <div class="au-panel">
         <h1 class="au-title">Open your gallery</h1>
         <p class="au-lead">Hang the games you play, give each one a room and review what you finish.</p>
@@ -115,7 +115,7 @@
           <router-link :to="{ path: '/login', query: consultaRedirect }" class="au-link">Sign in</router-link>
         </p>
       </div>
-    </main>
+    </div>
   </div>
 </template>
 

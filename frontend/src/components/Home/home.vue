@@ -6,7 +6,8 @@
          .is-wall (proyeccion.js) la convierte en la pared de tres pantallas
          que el scroll va montando. -->
     <section ref="sala" class="hm-sala" data-sala="stage" aria-labelledby="hm-title">
-      <div class="hm-sala__pin" data-sala="pin">
+      <!-- data-tema-vivo: al cambiar de tema se captura en vivo (ver cambiarTema) -->
+      <div class="hm-sala__pin" data-sala="pin" data-tema-vivo>
         <div class="hm-sala__light" data-sala="light" aria-hidden="true"></div>
 
         <figure v-if="laterales[0]" class="hm-screen hm-screen--side hm-screen--left" data-sala="left">

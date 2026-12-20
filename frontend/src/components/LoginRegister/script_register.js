@@ -1,6 +1,7 @@
 import { registrarUsuario } from "../../services/user_service";
 import { notificaciones } from '../../store/notificaciones';
 import { mensajeDeError } from '../../utils/mensajeError.js';
+import { mostrarRegistroCompletado } from '../../store/registroCompletado.js';
 
 
 export default {
@@ -174,11 +175,9 @@ export default {
           this.password
         );
 
-        notificaciones.success("Your gallery is ready. Sign in to start hanging games.", {
-          title: "Account created"
-        });
-
-        this.$router.push({ path: '/login', query: this.consultaRedirect });
+        // pantalla de cuenta creada (en App): ella lleva al login con el
+        // email ya escrito
+        mostrarRegistroCompletado(this.email.trim(), this.consultaRedirect);
 
       } catch (error) {
 

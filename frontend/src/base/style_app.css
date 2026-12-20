@@ -693,8 +693,29 @@
   }
 }
 
+/* el sol y la luna se relevan girando */
+.sh-astro-enter-active,
+.sh-astro-leave-active {
+  transition: transform 420ms var(--gd-ease), opacity 260ms ease;
+}
+
+.sh-astro-enter-from {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+
+.sh-astro-leave-to {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sh-nav__link::after {
+    transition: none;
+  }
+
+  .sh-astro-enter-active,
+  .sh-astro-leave-active {
     transition: none;
   }
 }

@@ -192,7 +192,7 @@
                 </header>
                 <ul class="gx-corridor__track" data-expo="track">
                     <li v-for="(item, i) in mediaItems" :key="i" class="gx-piece">
-                        <div class="gx-piece__frame">
+                        <div class="gx-piece__frame" data-tema-vivo>
                             <video v-if="item.type === 'video'" :src="item.url" :poster="item.preview" controls preload="none"
                                 playsinline width="1280" height="720" :aria-label="`${game.name}, trailer`"></video>
                             <img v-else :src="item.url" :alt="`${game.name}, screenshot ${i + 1}`" width="1280" height="720"

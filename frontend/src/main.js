@@ -10,6 +10,7 @@ import "./style.css";
 import "@fontsource/gloock/400.css";
 import "@fontsource-variable/hanken-grotesk";
 import "./styles/card-world.css";
+import "./styles/tema.css";
 
 
 const app = createApp(App);
