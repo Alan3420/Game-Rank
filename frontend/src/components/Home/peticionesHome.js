@@ -54,9 +54,8 @@ export const peticionesHome = {
     return obtenerTendencias();
   },
 
-  // /content/release solo mira hasta el 31 de diciembre del año en curso (a
-  // final de año se queda vacio): pedimos los mas esperados de los proximos
-  // doce meses al catalogo
+  // los mas esperados (orden -added) de los proximos doce meses; /content/release
+  // ordena por fecha de salida y aqui interesa la expectacion
   proximos: function (pagina) {
     var manana = new Date();
     manana.setDate(manana.getDate() + 1);

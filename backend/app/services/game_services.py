@@ -22,7 +22,7 @@ from app.services.autor import TIPOS_DE_AUTOR, MAX_OBRAS, formatear_autor
 from app.services.tal_dia import rangos_del_dia, formatear_tal_dia
 from app.services import adivina
 from app.services.saga import ordenar_saga
-from datetime import datetime
+from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
 import random
 
@@ -59,9 +59,11 @@ def obtener_detalle_del_videojuego(id_juego) -> dict:
 
 
 def obtener_proximos_lanzamientos(pagina, por_pagina):
+    # los proximos doce meses: con el fin de año como limite, en diciembre
+    # la lista se quedaba casi vacia
     ahora = datetime.now()
     fecha_inicio = ahora.strftime("%Y-%m-%d")
-    fecha_fin = datetime(ahora.year, 12, 31).strftime("%Y-%m-%d")
+    fecha_fin = (ahora + timedelta(days=365)).strftime("%Y-%m-%d")
 
     resultado = get_future_releases(
         init_date=fecha_inicio,

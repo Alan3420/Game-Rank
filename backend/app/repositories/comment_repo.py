@@ -11,10 +11,6 @@ def obtener_todos_los_comentarios() -> list[Comment]:
     ).all()
 
 
-def obtener_comentario_por_id(id_comentario) -> Comment:
-    return Comment.query.filter_by(id_comment=id_comentario).first()
-
-
 def obtener_comentarios_por_juego(id_juego):
     return Comment.query.filter_by(id_game_api=id_juego).all()
 
