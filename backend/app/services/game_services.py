@@ -21,6 +21,7 @@ from app.services.adapter import formatear_detalle_juego, formatear_resumen_jueg
 from app.services.autor import TIPOS_DE_AUTOR, MAX_OBRAS, formatear_autor
 from app.services.tal_dia import rangos_del_dia, formatear_tal_dia
 from app.services import adivina
+from app.repositories import puzzle_repo
 from app.services.saga import ordenar_saga
 from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
@@ -205,22 +206,86 @@ def _juego_del_reto(fecha):
     return None, []
 
 
-def obtener_reto_diario(fecha) -> dict | None:
+def _partida_del_reto(id_usuario, fecha):
+    return puzzle_repo.obtener_partida(id_usuario, fecha) or puzzle_repo.nueva_partida(id_usuario, fecha)
+
+
+def _estado(partida, objetivo):
+    return adivina.estado_de_partida(partida.guesses, partida.status, partida.gave_up, objetivo)
+
+
+def estadisticas_del_reto(id_usuario, fecha) -> dict:
+    resultados = [(p.puzzle_date, p.status == "won", len(p.guesses or []))
+                  for p in puzzle_repo.obtener_partidas_terminadas(id_usuario)]
+    estadisticas = adivina.estadisticas(resultados, fecha)
+    estadisticas["today"] = puzzle_repo.resumen_del_dia(fecha)
+    return estadisticas
+
+
+def obtener_reto_diario(fecha, id_usuario) -> dict | None:
     detalle, capturas = _juego_del_reto(fecha)
     if detalle is None:
         return None
-    return adivina.formatear_reto(fecha, detalle, capturas)
+    reto = adivina.formatear_reto(fecha, detalle, capturas)
+    reto["play"] = _estado(_partida_del_reto(id_usuario, fecha), detalle)
+    reto["stats"] = estadisticas_del_reto(id_usuario, fecha)
+    return reto
 
 
-def comprobar_intento(fecha, id_juego=None, rendirse=False) -> dict | None:
+def _terminar(partida, estado, rendida=False):
+    partida.status = estado
+    partida.gave_up = rendida
+    partida.finished_at = datetime.now()
+
+
+# La partida vive en el servidor: cada jugada se guarda y se valida aqui, asi
+# las estadisticas valen en cualquier dispositivo y no se pueden inventar.
+# Devuelve None si no hay reto ese dia y {"error": ...} si la jugada no vale
+def jugar_reto(fecha, id_usuario, id_juego=None, pase=False, rendirse=False, abandono=False) -> dict | None:
     objetivo, _ = _juego_del_reto(fecha)
     if objetivo is None:
         return None
+    partida = _partida_del_reto(id_usuario, fecha)
+    intentos = list(partida.guesses or [])
+    resultado = {"correct": False, "answer": None, "feedback": None}
+
     if rendirse:
-        return {"correct": False, "answer": adivina.respuesta(objetivo), "feedback": None}
-    if id_juego == objetivo.get("id"):
-        return {"correct": True, "answer": adivina.respuesta(objetivo), "feedback": None}
-    intento = get_game_by_id_api(game_id=id_juego)
-    if not intento.get("id"):
-        return {"correct": False, "answer": None, "feedback": None}
-    return {"correct": False, "answer": None, "feedback": adivina.comparar(objetivo, intento)}
+        # tambien sirve para volver a pedir la respuesta de una partida ya
+        # terminada (si la red fallo al acabarla)
+        if partida.status == "playing":
+            _terminar(partida, "lost", rendida=abandono and len(intentos) < adivina.INTENTOS)
+            puzzle_repo.guardar_partida(partida)
+        resultado["correct"] = partida.status == "won"
+        resultado["answer"] = adivina.respuesta(objetivo)
+    elif partida.status != "playing":
+        return {"error": "La partida de hoy ya ha terminado"}
+    elif len(intentos) >= adivina.INTENTOS:
+        return {"error": "No quedan intentos"}
+    elif pase:
+        intentos.append(adivina.entrada_de_intento(pase=True))
+    elif any(i.get("id") == id_juego for i in intentos):
+        return {"error": "Ese juego ya se ha probado"}
+    elif id_juego == objetivo.get("id"):
+        intentos.append(adivina.entrada_de_intento(id_juego, objetivo.get("name"), correcto=True))
+        resultado["correct"] = True
+        resultado["answer"] = adivina.respuesta(objetivo)
+    else:
+        intento = get_game_by_id_api(game_id=id_juego)
+        pista = adivina.comparar(objetivo, intento) if intento.get("id") else None
+        resultado["feedback"] = pista
+        intentos.append(adivina.entrada_de_intento(id_juego, intento.get("name"), pista=pista))
+
+    if not rendirse:
+        partida.guesses = intentos
+        if resultado["correct"]:
+            _terminar(partida, "won")
+        elif len(intentos) >= adivina.INTENTOS:
+            # sexto fallo: la partida acaba y la respuesta va en esta misma
+            # respuesta, sin otra peticion
+            _terminar(partida, "lost")
+            resultado["answer"] = adivina.respuesta(objetivo)
+        puzzle_repo.guardar_partida(partida)
+
+    resultado["play"] = _estado(partida, objetivo)
+    resultado["stats"] = estadisticas_del_reto(id_usuario, fecha)
+    return resultado

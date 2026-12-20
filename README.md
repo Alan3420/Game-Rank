@@ -272,11 +272,11 @@ python -m coverage report
 python -m coverage html
 ```
 
-Los tests cubren los servicios principales: comentarios, favoritos, usuarios, recomendaciones, la cartela de la ficha, el orden de la saga, las retrospectivas de autor, tal día como hoy y el reto diario (91 tests en total).
+Los tests cubren los servicios principales: comentarios, favoritos, usuarios, recomendaciones, la cartela de la ficha, el orden de la saga, las retrospectivas de autor, tal día como hoy y el reto diario y su partida guardada (101 tests en total).
 
 ### Tests de contrato de la API
 
-`backend/tests_contrato/` recorre las rutas con una base SQLite temporal y RAWG simulado, y compara cada respuesta (código, cuerpo y formato de fechas) con las referencias de `tests_contrato/referencias/`. Las de las 35 rutas originales se grabaron desde la versión Flask antes de migrar a FastAPI y garantizan que el frontend recibe exactamente lo mismo; las de las rutas de recomendaciones (`/content/para-ti` y `/content/overview/{id}/parecidos`), las de retrospectivas de autor (`/content/autor/{tipo}/{id}`), las de tal día como hoy (`/content/tal-dia`) y el reto diario (`/content/adivina` y `/content/adivina/intento`) se grabaron ya con FastAPI. La ficha (`/content/overview/{id}`) se regrabó al añadir los datos de la cartela ampliada: solo ganó campos, los que tenía no cambiaron. La saga (`/content/overview/{id}/saga`) se regrabó al ordenarla por fecha: cada juego gana el campo `tba`.
+`backend/tests_contrato/` recorre las rutas con una base SQLite temporal y RAWG simulado, y compara cada respuesta (código, cuerpo y formato de fechas) con las referencias de `tests_contrato/referencias/`. Las de las 35 rutas originales se grabaron desde la versión Flask antes de migrar a FastAPI y garantizan que el frontend recibe exactamente lo mismo; las de las rutas de recomendaciones (`/content/para-ti` y `/content/overview/{id}/parecidos`), las de retrospectivas de autor (`/content/autor/{tipo}/{id}`), las de tal día como hoy (`/content/tal-dia`) y el reto diario (`/content/adivina` y `/content/adivina/intento`) se grabaron ya con FastAPI. La ficha (`/content/overview/{id}`) se regrabó al añadir los datos de la cartela ampliada: solo ganó campos, los que tenía no cambiaron. La saga (`/content/overview/{id}/saga`) se regrabó al ordenarla por fecha: cada juego gana el campo `tba`. El reto diario se regrabó al guardar la partida en el servidor: el reto y cada intento ganan los campos `play` (intentos, estado y respuesta al terminar) y `stats` (récord, racha y cifras anónimas del día).
 
 ```bash
 # SQLite temporal (no toca ninguna base real)
@@ -287,6 +287,16 @@ CONTRATO_DB_URI=mysql+pymysql://root:rootpassword@localhost:3307/game_rank pytho
 ```
 
 Si un cambio de la API es intencionado, las referencias se regraban con `CONTRATO_GRABAR=1`.
+
+### Tests de extremo a extremo del frontend
+
+`frontend/e2e/` recorre en Chromium (escritorio y móvil) el reto diario, el registro, el inicio de sesión, las rutas protegidas, las páginas legales, la 404 y el cambio de tema. La API va simulada en cada test (`e2e/apiFalsa.js`), así que no hace falta backend y nunca se toca una base real.
+
+```bash
+cd frontend
+npx playwright install chromium   # solo la primera vez
+npm run test:e2e
+```
 
 ---
 

@@ -15,7 +15,7 @@ from app.services.game_services import (
     obtener_retrospectiva,
     obtener_tal_dia,
     obtener_reto_diario,
-    comprobar_intento
+    jugar_reto
 )
 from app.services.autor import TIPOS_DE_AUTOR
 from app.services.tal_dia import leer_fecha
@@ -142,7 +142,7 @@ def reto_diario(request: Request, id_usuario: str = Depends(id_usuario_actual)):
     if fecha is None:
         return responder({"message": "Fecha de reto no valida"}, 400)
     try:
-        reto = obtener_reto_diario(fecha=fecha)
+        reto = obtener_reto_diario(fecha=fecha, id_usuario=int(id_usuario))
     except Exception:
         return responder({"message": "Error al preparar el reto"}, 500)
     if reto is None:
@@ -155,15 +155,20 @@ def reto_diario(request: Request, id_usuario: str = Depends(id_usuario_actual)):
 def intento_del_reto(request: Request, id_usuario: str = Depends(id_usuario_actual)):
     fecha = _fecha_de_reto(request)
     rendirse = texto_de_query(request, "rendirse") == "1"
+    abandono = texto_de_query(request, "abandono") == "1"
+    pase = texto_de_query(request, "pase") == "1"
     id_juego = entero_de_query(request, "id", None)
-    if fecha is None or (id_juego is None and not rendirse):
+    if fecha is None or (id_juego is None and not rendirse and not pase):
         return responder({"message": "Intento no valido"}, 400)
     try:
-        resultado = comprobar_intento(fecha=fecha, id_juego=id_juego, rendirse=rendirse)
+        resultado = jugar_reto(fecha=fecha, id_usuario=int(id_usuario), id_juego=id_juego,
+                               pase=pase, rendirse=rendirse, abandono=abandono)
     except Exception:
         return responder({"message": "Error al comprobar el intento"}, 500)
     if resultado is None:
         return responder({"message": "No hay reto para este dia"}, 404)
+    if "error" in resultado:
+        return responder({"message": resultado["error"]}, 409)
     return responder(resultado, 200)
 
 

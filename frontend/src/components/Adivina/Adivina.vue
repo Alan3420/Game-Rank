@@ -154,6 +154,7 @@
                 <span class="nw-dist__bar" :style="{ '--w': cuenta / maxReparto }"><span>{{ cuenta }}</span></span>
               </li>
             </ol>
+            <p v-if="hoyEnGameRank" class="nw-next">Today on Game Rank: <strong class="nw-tabular">{{ hoyEnGameRank }}</strong></p>
             <p class="nw-next">Next work in <strong class="nw-tabular">{{ cuentaAtras }}</strong></p>
             <button type="button" class="nw-btn nw-btn--quiet" @click="copiar">{{ copiado ? 'Copied' : 'Copy result' }}</button>
           </section>
@@ -227,14 +228,13 @@
 </template>
 
 <script setup>
-import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
+import { computed, ref, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import Skeleton from '../Skeleton/Skeleton.vue';
 import BuscadorJuego from '../Comparador/BuscadorJuego.vue';
 import { imagenRawg } from '../../utils/rawgImagen.js';
-import { obtenerReto, enviarIntento, rendirse } from '../../services/talDia.js';
-import { estadoAutenticacion } from '../../store/autenticacion.js';
+import { obtenerReto, enviarIntento, enviarPase, rendirse } from '../../services/talDia.js';
 import { fechaISO } from '../Home/peticionesHome.js';
-import { partidaDelDia, guardarPartida, estadisticas, apuntarResultado } from './partida.js';
+import { partidaVacia, estadisticasVacias, partidaDesdeServidor, estadisticasDesdeServidor, olvidarPartidasLocales } from './partida.js';
 import { lanzarConfeti } from './confeti.js';
 
 // "Name the work": reto diario de adivinar un juego por un detalle
@@ -250,13 +250,12 @@ const enviando = ref(false);
 const anuncio = ref('');
 const copiado = ref(false);
 const ahora = ref(Date.now());
-const partida = ref({ intentos: [], estado: 'jugando', respuesta: null });
-const stats = ref(estadisticas('anon'));
+const partida = ref(partidaVacia());
+const stats = ref(estadisticasVacias());
 // en tactil el teclado taparia el cuadro nada mas entrar
 const enfocarCampo = typeof window !== 'undefined' && window.matchMedia('(pointer: fine) and (min-width: 901px)').matches;
 let reloj = null;
 
-const idUsuario = computed(() => (estadoAutenticacion.usuario ? estadoAutenticacion.usuario.id_user : 'anon'));
 const usados = computed(() => partida.value.intentos.length);
 const aviso = ref('');
 const idsProbados = computed(() => partida.value.intentos.filter((i) => i.id).map((i) => i.id));
@@ -266,13 +265,6 @@ const etiquetaFinal = computed(() => {
   return partida.value.rendida ? 'Given up' : 'Unsolved';
 });
 
-// la sesion se restaura despues de montar: hasta entonces el id es 'anon' y
-// la partida guardada del usuario no se ve. Al llegar el usuario se relee.
-watch(idUsuario, (id) => {
-  if (!reto.value) return;
-  partida.value = partidaDelDia(id, fecha);
-  stats.value = estadisticas(id);
-});
 const terminada = computed(() => partida.value.estado !== 'jugando');
 const fallos = computed(() => partida.value.intentos.filter((i) => !i.correcto).length);
 
@@ -308,6 +300,14 @@ const fraseVictoria = computed(() => {
   return 'Named in ' + n + '.';
 });
 
+// cifras de todos los jugadores de hoy, sin nombres; con uno solo seria
+// el propio jugador y no dice nada
+const hoyEnGameRank = computed(() => {
+  const hoy = stats.value.hoy;
+  if (!hoy || hoy.players < 2) return '';
+  return hoy.players + ' players, ' + Math.round(hoy.solved * 100 / hoy.players) + '% named it';
+});
+
 const maxReparto = computed(() => Math.max(1, ...stats.value.reparto));
 
 const cuentaAtras = computed(() => {
@@ -326,18 +326,51 @@ function textoAño(pista) {
   return 'Newer than ' + pista.year;
 }
 
-function persistir() {
-  guardarPartida(idUsuario.value, fecha, partida.value);
+// el servidor devuelve la partida y las estadisticas al dia con cada jugada
+function aplicar(r) {
+  partida.value = partidaDesdeServidor(r.play);
+  stats.value = estadisticasDesdeServidor(r.stats);
 }
 
-function terminar(ganada, respuesta) {
-  partida.value.estado = ganada ? 'ganada' : 'perdida';
-  partida.value.respuesta = respuesta;
-  persistir();
-  stats.value = apuntarResultado(idUsuario.value, fecha, ganada, usados.value);
+function alTerminar() {
+  const ganada = partida.value.estado === 'ganada';
+  const respuesta = partida.value.respuesta;
   anuncio.value = ganada ? 'Correct. ' + fraseVictoria.value : 'Out of guesses. It was ' + (respuesta ? respuesta.name : '') + '.';
   if (ganada) celebrar();
   else lamentar();
+}
+
+// una jugada rechazada (409) suele ser una partida avanzada en otro
+// dispositivo: se recoge el estado real
+async function sincronizar() {
+  try {
+    const r = await obtenerReto(fecha);
+    reto.value = r;
+    aplicar(r);
+  } catch (e) { /* se queda lo que habia */ }
+}
+
+async function jugar(peticion, textoFallo) {
+  aviso.value = '';
+  enviando.value = true;
+  let r;
+  try {
+    r = await peticion();
+  } catch (e) {
+    enviando.value = false;
+    if (e.response && e.response.status === 409) {
+      aviso.value = 'That move was not counted: your game changed elsewhere. It is up to date now.';
+      await sincronizar();
+    } else {
+      aviso.value = textoFallo;
+    }
+    return null;
+  }
+  const estabaTerminada = terminada.value;
+  aplicar(r);
+  enviando.value = false;
+  if (!estabaTerminada && terminada.value) alTerminar();
+  return r;
 }
 
 // ── la victoria: velo verde, confeti y, cuando el cuadro ya se ha
@@ -406,56 +439,20 @@ async function adivinar(juego) {
     aviso.value = 'You already tried ' + juego.name + '. Pick another game.';
     return;
   }
-  aviso.value = '';
-  enviando.value = true;
-  let r;
-  try {
-    r = await enviarIntento(fecha, juego.id);
-  } catch (e) {
-    aviso.value = 'That guess could not be checked. Try again.';
-    enviando.value = false;
-    return;
-  }
-  partida.value.intentos.push({ id: juego.id, nombre: juego.name, correcto: r.correct, pista: r.feedback });
-  enviando.value = false;
-  if (r.correct) {
-    terminar(true, r.answer);
-  } else if (sinIntentos.value) {
-    // se guarda antes de pedir la respuesta: si falla, queda "Reveal the answer"
-    persistir();
-    await abandonar(false);
-  } else {
-    persistir();
-    anuncio.value = 'Not ' + juego.name + '. A new clue is open.';
-  }
+  const r = await jugar(() => enviarIntento(fecha, juego.id), 'That guess could not be checked. Try again.');
+  if (r && !terminada.value) anuncio.value = 'Not ' + juego.name + '. A new clue is open.';
 }
 
 async function pasar() {
   if (terminada.value || enviando.value || sinIntentos.value) return;
-  aviso.value = '';
-  partida.value.intentos.push({ pase: true, correcto: false, pista: null });
-  persistir();
-  if (sinIntentos.value) {
-    await abandonar(false);
-    return;
-  }
-  anuncio.value = 'Passed. A new clue is open.';
+  const r = await jugar(() => enviarPase(fecha), 'The pass could not be saved. Try again.');
+  if (r && !terminada.value) anuncio.value = 'Passed. A new clue is open.';
 }
 
-// porRendicion: el jugador pulso "Give up"; si no, se le acabaron los intentos
+// porRendicion: el jugador pulso "Give up"; si no, solo pide ver la respuesta
 async function abandonar(porRendicion) {
   if (terminada.value || enviando.value) return;
-  enviando.value = true;
-  aviso.value = '';
-  try {
-    const r = await rendirse(fecha);
-    if (porRendicion === true) partida.value.rendida = true;
-    terminar(false, r.answer);
-  } catch (e) {
-    aviso.value = 'The answer could not be revealed. Check your connection and try again.';
-  } finally {
-    enviando.value = false;
-  }
+  await jugar(() => rendirse(fecha, porRendicion === true), 'The answer could not be revealed. Check your connection and try again.');
 }
 
 async function copiar() {
@@ -473,9 +470,9 @@ async function cargar() {
   cargando.value = true;
   error.value = false;
   try {
-    reto.value = await obtenerReto(fecha);
-    partida.value = partidaDelDia(idUsuario.value, fecha);
-    stats.value = estadisticas(idUsuario.value);
+    const r = await obtenerReto(fecha);
+    reto.value = r;
+    aplicar(r);
   } catch (e) {
     error.value = true;
   } finally {
@@ -484,6 +481,7 @@ async function cargar() {
 }
 
 onMounted(() => {
+  olvidarPartidasLocales();
   cargar();
   reloj = setInterval(() => { ahora.value = Date.now(); }, 1000);
 });

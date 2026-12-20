@@ -18,10 +18,34 @@
       "y": 0.44
     },
     "number": 5,
+    "play": {
+      "answer": null,
+      "gave_up": false,
+      "guesses": [],
+      "status": "playing"
+    },
     "screenshots": [
       "https://media.example/s1.jpg",
       "https://media.example/s2.jpg"
-    ]
+    ],
+    "stats": {
+      "best_streak": 0,
+      "distribution": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "played": 0,
+      "streak": 0,
+      "today": {
+        "players": 0,
+        "solved": 0
+      },
+      "won": 0
+    }
   },
   "status": 200
 }

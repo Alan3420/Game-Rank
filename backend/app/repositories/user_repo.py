@@ -63,12 +63,14 @@ def eliminar_usuario(id_usuario) -> bool:
         from app.models.Comment import Comment
         from app.models.AddFavorite import AddFavorite
         from app.models.Favorite import Favorite
+        from app.models.PuzzlePlay import PuzzlePlay
 
         fav_ids = []
         for row in db.session.query(AddFavorite.fav_id).filter(AddFavorite.id_user == id_usuario).all():
             fav_ids.append(row.fav_id)
 
         db.session.query(Comment).filter(Comment.id_user == id_usuario).delete()
+        db.session.query(PuzzlePlay).filter(PuzzlePlay.id_user == id_usuario).delete()
         db.session.query(AddFavorite).filter(AddFavorite.id_user == id_usuario).delete()
 
         if fav_ids:

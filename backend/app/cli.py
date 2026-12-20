@@ -10,6 +10,7 @@ from app.models.User import User
 from app.models.Comment import Comment
 from app.models.Favorite import Favorite
 from app.models.AddFavorite import AddFavorite
+from app.models.PuzzlePlay import PuzzlePlay  # noqa: F401  (crear-tablas)
 
 
 def main():

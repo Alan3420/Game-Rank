@@ -22,19 +22,17 @@
 import { computed, ref, onMounted } from 'vue';
 import { imagenRawg } from '../../utils/rawgImagen.js';
 import { obtenerReto } from '../../services/talDia.js';
-import { estadoAutenticacion } from '../../store/autenticacion.js';
 import { fechaISO } from './peticionesHome.js';
-import { partidaDelDia, estadisticas } from '../Adivina/partida.js';
+import { partidaDesdeServidor, estadisticasDesdeServidor } from '../Adivina/partida.js';
 
 // aviso del reto diario: un detalle minimo de la captura y como va la partida
 
 const fecha = fechaISO(new Date());
 const reto = ref(null);
 
-const idUsuario = computed(() => (estadoAutenticacion.usuario ? estadoAutenticacion.usuario.id_user : 'anon'));
-// se recalculan cuando llega el usuario (la sesion se restaura despues de montar)
-const partida = computed(() => (reto.value ? partidaDelDia(idUsuario.value, fecha) : null));
-const stats = computed(() => (reto.value ? estadisticas(idUsuario.value) : null));
+// la partida y la racha llegan con el reto, desde el servidor
+const partida = computed(() => (reto.value ? partidaDesdeServidor(reto.value.play) : null));
+const stats = computed(() => (reto.value ? estadisticasDesdeServidor(reto.value.stats) : null));
 
 const linea = computed(() => {
   const p = partida.value;

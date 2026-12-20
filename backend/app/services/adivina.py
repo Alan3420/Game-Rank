@@ -97,6 +97,52 @@ def comparar(objetivo, intento) -> dict:
     }
 
 
+def entrada_de_intento(id_juego=None, nombre=None, correcto=False, pase=False, pista=None) -> dict:
+    return {"id": id_juego, "name": nombre, "correct": correcto, "pass": pase, "feedback": pista}
+
+
+def estado_de_partida(intentos, estado, rendida, objetivo=None) -> dict:
+    # la respuesta solo viaja con la partida terminada
+    terminada = estado != "playing"
+    return {
+        "guesses": intentos,
+        "status": estado,
+        "gave_up": bool(rendida),
+        "answer": respuesta(objetivo) if terminada and objetivo else None,
+    }
+
+
+def estadisticas(resultados, hoy) -> dict:
+    # resultados: (fecha, ganada, intentos usados) de las partidas terminadas,
+    # en orden de fecha. La racha suma victorias en dias seguidos y se pierde
+    # con una derrota o si pasa un dia entero sin jugar
+    ganadas = 0
+    reparto = [0] * INTENTOS
+    racha = 0
+    mejor = 0
+    anterior = None
+    for fecha, ganada, usados in resultados:
+        if ganada:
+            ganadas += 1
+            if 1 <= usados <= INTENTOS:
+                reparto[usados - 1] += 1
+            seguida = anterior is not None and (fecha - anterior).days == 1
+            racha = racha + 1 if seguida else 1
+            mejor = max(mejor, racha)
+        else:
+            racha = 0
+        anterior = fecha
+    if anterior is None or (hoy - anterior).days > 1:
+        racha = 0
+    return {
+        "played": len(resultados),
+        "won": ganadas,
+        "streak": racha,
+        "best_streak": mejor,
+        "distribution": reparto,
+    }
+
+
 def formatear_reto(fecha, detalle, capturas) -> dict:
     return {
         "date": fecha.isoformat(),

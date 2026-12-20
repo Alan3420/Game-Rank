@@ -10,6 +10,7 @@ import app.models.User  # noqa: F401  (registran sus tablas en Base.metadata)
 import app.models.Comment  # noqa: F401
 import app.models.Favorite  # noqa: F401
 import app.models.AddFavorite  # noqa: F401
+import app.models.PuzzlePlay  # noqa: F401
 
 config = context.config
 fileConfig(config.config_file_name)

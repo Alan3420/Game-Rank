@@ -53,6 +53,7 @@
             <li><strong>Account records:</strong> your registration date and your role (user or administrator).</li>
             <li><strong>Your gallery:</strong> the games you add, the status you give them (pending, playing, paused, completed) and the date you added them.</li>
             <li><strong>Your reviews:</strong> the text, the score and the dates you wrote or edited them.</li>
+            <li><strong>Your daily puzzle:</strong> each day's guesses, passes and result, which make up your record and streak.</li>
           </ul>
           <p>
             Browsing the catalogue without an account does not create any record about you in our database.
@@ -77,7 +78,7 @@
           <div class="section-num">04</div>
           <h2>Why We Use It</h2>
           <ul class="terminos-list">
-            <li><strong>To run your account</strong>: signing you in, keeping your gallery and reviews, and showing your statistics. This is necessary to provide the service you sign up for.</li>
+            <li><strong>To run your account</strong>: signing you in, keeping your gallery, reviews and daily puzzle record, and showing your statistics. This is necessary to provide the service you sign up for.</li>
             <li><strong>To recommend games</strong>: the "For you" and "More like this" suggestions are calculated on our server from the games in your gallery and your scores. Nothing is shared with anyone to do this.</li>
             <li><strong>To keep the Platform safe</strong>: limiting repeated requests and moderating reviews that break the Terms. This is our legitimate interest in protecting the service and its users.</li>
           </ul>
@@ -91,6 +92,7 @@
           <h2>Who Can See It</h2>
           <ul class="terminos-list">
             <li><strong>Other signed-in users</strong> see your reviews together with your first name, your nickname if you set one, the score and the dates. They do not see your last name or your email.</li>
+            <li><strong>Daily puzzle results</strong> are only ever shown to others as anonymous totals for the day: how many people finished it and how many named the work.</li>
             <li><strong>Administrators</strong> can see the list of accounts (name, last name, nickname, email, registration date and role) and every review, so they can moderate the Platform.</li>
             <li><strong>Nobody else</strong>, apart from the technical providers in the next section, who handle data only to keep the Platform running.</li>
           </ul>
@@ -107,7 +109,7 @@
             </div>
             <div>
               <dt>Aiven</dt>
-              <dd>Hosts the database with your account, gallery and reviews in Amsterdam. The connection to it is encrypted.</dd>
+              <dd>Hosts the database with your account, gallery, reviews and puzzle results in Amsterdam. The connection to it is encrypted.</dd>
             </div>
             <div>
               <dt>Cloudflare Pages</dt>
@@ -142,10 +144,6 @@
               <dd>Remembers whether you chose the night or the day gallery.</dd>
             </div>
             <div>
-              <dt>Daily puzzle</dt>
-              <dd>Your progress, streak and results in "Name the work". They are stored only on this device.</dd>
-            </div>
-            <div>
               <dt>Short-term items</dt>
               <dd>Whether you have already seen the opening screen, the list of trailers for the home page and one-off messages after an action. They are removed when you close the tab or once shown.</dd>
             </div>
@@ -160,7 +158,7 @@
           <h2>How Long We Keep It</h2>
           <p>
             Your data is kept for as long as your account exists. When you delete your account from your
-            profile, your account details, gallery and reviews are permanently deleted from the database
+            profile, your account details, gallery, reviews and puzzle results are permanently deleted from the database
             straight away. Copies may survive in the database provider's automatic backups for a limited
             period until they are overwritten.
           </p>

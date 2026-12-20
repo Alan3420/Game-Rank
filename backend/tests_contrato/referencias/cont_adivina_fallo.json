@@ -12,6 +12,48 @@
       "shared_platforms": 2,
       "target_year": "earlier",
       "year": 2022
+    },
+    "play": {
+      "answer": null,
+      "gave_up": false,
+      "guesses": [
+        {
+          "correct": false,
+          "feedback": {
+            "name": "Juego 999",
+            "same_studio": true,
+            "shared_genres": [
+              "Action",
+              "RPG"
+            ],
+            "shared_platforms": 2,
+            "target_year": "earlier",
+            "year": 2022
+          },
+          "id": 999,
+          "name": "Juego 999",
+          "pass": false
+        }
+      ],
+      "status": "playing"
+    },
+    "stats": {
+      "best_streak": 0,
+      "distribution": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "played": 0,
+      "streak": 0,
+      "today": {
+        "players": 0,
+        "solved": 0
+      },
+      "won": 0
     }
   },
   "status": 200
