@@ -12,6 +12,9 @@ const MINIMO_MS = 3000;   // tiempo minimo en pantalla aunque la red vaya sobrad
 const MAXIMO_MS = 15000;  // con red muy lenta se entra igual: la vista tiene sus esqueletos
 const CUELGUE_MS = 420;   // la obra ya colgada se ve un instante antes de salir
 const RECHAZO_MS = 1250;  // lo que dura la animacion de rechazo antes de salir
+// la sala tarda 520ms en irse (ease-out): a la mitad ya casi no tapa el
+// formulario, y el aviso de error se abre entonces, a la vista
+const DESTAPA_MS = 260;
 const TOPE_AUTENTICANDO = 0.7; // hasta donde baja la obra mientras el servidor responde
 // el cuelgue cuenta dentro del minimo: en red rapida todo dura unos 3 s
 const ESPERA_MS = MINIMO_MS - CUELGUE_MS;
@@ -125,6 +128,7 @@ export async function rechazarCarga(focoAlSalir) {
     await espera(RECHAZO_MS);
     pantallaCarga.focoAlSalir = focoAlSalir || null;
     pantallaCarga.activa = false;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) await espera(DESTAPA_MS);
 }
 
 // cualquier otro fallo (sin conexion): se cierra sin mas

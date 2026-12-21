@@ -154,6 +154,7 @@
     font-size: 0.8125rem;
     line-height: 1.4;
     color: var(--gd-ink-3);
+    transition: color var(--gd-t-estado) ease;
 }
 
 .au-hint:empty {
@@ -162,6 +163,29 @@
 
 .au-hint--error {
     color: var(--gd-danger);
+}
+
+/* Un error que aparece abre su hueco en vez de empujar de golpe lo de debajo:
+   crece desde cero (tambien el hueco de la rejilla) y el texto baja 4px.
+   Sin interpolate-size (Firefox, Safari) el hueco se abre de golpe y el
+   texto solo aparece. Las pistas que ya tenian texto solo cambian de color. */
+.au-hint--error:not(:empty) {
+    interpolate-size: allow-keywords;
+    overflow: hidden;
+    transition: color var(--gd-t-estado) ease,
+        height var(--gd-t-estado) var(--gd-ease),
+        margin-top var(--gd-t-estado) var(--gd-ease),
+        opacity var(--gd-t-estado) ease,
+        translate var(--gd-t-capa) var(--gd-ease);
+}
+
+@starting-style {
+    .au-hint--error:not(:empty) {
+        height: 0;
+        margin-top: -8px;
+        opacity: 0;
+        translate: 0 -4px;
+    }
 }
 
 .au-check {
@@ -191,6 +215,24 @@
     background: color-mix(in srgb, var(--gd-danger) 8%, transparent);
     font-size: 0.9375rem;
     color: var(--gd-danger);
+    interpolate-size: allow-keywords;
+    overflow: hidden;
+    transition: height var(--gd-t-capa) var(--gd-ease),
+        padding var(--gd-t-capa) var(--gd-ease),
+        margin-top var(--gd-t-capa) var(--gd-ease),
+        border-width var(--gd-t-capa) var(--gd-ease),
+        opacity var(--gd-t-estado) ease 60ms;
+}
+
+/* el aviso abre su sitio sobre el boton y luego se enciende */
+@starting-style {
+    .au-alert {
+        height: 0;
+        padding-block: 0;
+        margin-top: -22px;
+        border-block-width: 0;
+        opacity: 0;
+    }
 }
 
 .au-submit {
@@ -282,7 +324,10 @@
 
 @media (prefers-reduced-motion: reduce) {
     .au-submit,
-    .au-input {
+    .au-input,
+    .au-hint,
+    .au-hint--error:not(:empty),
+    .au-alert {
         transition: none;
     }
 }
