@@ -10,6 +10,14 @@ import { obtenerMisComentarios } from '../../services/comment_services';
 import { formatearFechaCorta } from '../../utils/formatoFecha.js';
 import { mensajeDeError } from '../../utils/mensajeError.js';
 import { mudarDeSala, soltarHueco } from '../../utils/mudanza.js';
+import { prepararEntradas, contarHasta } from '../../utils/entradas.js';
+
+// la galeria entra una vez por visita: al volver de una ficha ya esta colgada
+var yaEntro = false;
+
+function sinMovimiento() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 export default {
   name: "perfil",
@@ -57,7 +65,9 @@ export default {
       errorEliminar: '',
       eliminandoCuenta: false,
 
-      router: null
+      router: null,
+
+      llega: !yaEntro && !sinMovimiento()
     };
   },
 
@@ -174,14 +184,40 @@ export default {
 
   async mounted() {
     this.router = useRouter();
+    var entrar = this.llega;
+    yaEntro = true;
+    this._entradas = [];
 
     await Promise.all([
-      this.cargarFavoritos(),
-      this.cargarResenas()
+      this.cargarFavoritos().then(() => { if (entrar) this.colgarSalas(); }),
+      this.cargarResenas().then(() => { if (entrar) this.entrar('.pf-reviews-block, .pf-review'); })
     ]);
   },
 
+  beforeUnmount() {
+    (this._entradas || []).forEach(function (vigia) { vigia.disconnect(); });
+  },
+
   methods: {
+
+    async entrar(selector, alEntrar) {
+      await this.$nextTick();
+      if (!this.$el || !this.$el.querySelector) return;
+      var vigia = prepararEntradas(this.$el, selector, alEntrar);
+      if (vigia) this._entradas.push(vigia);
+    },
+
+    // Cada sala recibe su hilo de laton y sus obras se cuelgan una a una
+    // mientras sube su contador; las cifras del resumen cuentan hasta la suya
+    colgarSalas() {
+      this.entrar('.pf-wall-text, .pf-room, .pf-wall > li, .pf-room__empty, .pf-empty', function (el, espera) {
+        var cifras = [];
+        // la media no cuenta: una nota que sube desde cero no dice nada
+        if (el.classList.contains('pf-wall-text')) cifras = Array.from(el.querySelectorAll('strong')).filter(function (s) { return s.textContent.indexOf('.') === -1; });
+        else if (el.classList.contains('pf-room')) cifras = el.querySelectorAll('.pf-room__n');
+        cifras.forEach(function (cifra) { contarHasta(cifra, espera + 200); });
+      });
+    },
 
     formatearFecha(valor) {
       return formatearFechaCorta(valor);

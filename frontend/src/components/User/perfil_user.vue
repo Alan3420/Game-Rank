@@ -1,5 +1,5 @@
 <template>
-  <div class="profile card-world">
+  <div class="profile card-world" :class="{ 'pf-llega': llega }">
 
     <!-- Cargando la sesion -->
     <div v-if="estadoAutenticacion.cargando" class="pf-shell pf-loading" aria-busy="true">
@@ -41,7 +41,7 @@
 
       <!-- ── GALERIA VACIA ── -->
       <section v-if="!favoritosLoading && favoritos.length === 0" class="pf-empty" aria-labelledby="pf-empty-title">
-        <div class="pf-empty__frame" aria-hidden="true"></div>
+        <div class="pf-empty__frame" aria-hidden="true"><span class="pf-empty__light"></span></div>
         <div class="pf-empty__text">
           <h2 id="pf-empty-title" class="pf-empty__title">Your walls are bare.</h2>
           <p>Add games from the catalog with the heart, then give each one a status: playing, pending, paused or completed. Each status is a room here.</p>
@@ -119,8 +119,8 @@
           <span class="pf-room__slot pf-room__slot--line" aria-hidden="true"></span>
           You haven't reviewed a game yet. Open any game and rate it from its page.
         </p>
-        <ul v-else class="pf-reviews">
-          <li v-for="r in resenasVisibles" :key="r.id_comment" class="pf-review">
+        <TransitionGroup v-else tag="ul" name="pf-resena" class="pf-reviews">
+          <li v-for="(r, i) in resenasVisibles" :key="r.id_comment" class="pf-review" :style="{ '--i': i - 4 }">
             <div class="pf-review__head">
               <router-link :to="'/game/' + r.id_game_api" class="pf-review__game">
                 {{ nombrePorJuego[r.id_game_api] || 'Game No. ' + r.id_game_api }}
@@ -135,7 +135,7 @@
             <p class="pf-review__body">{{ r.description }}</p>
             <span class="pf-review__date">{{ formatearFecha(r.date_of_update || r.date_of_comment) }}</span>
           </li>
-        </ul>
+        </TransitionGroup>
         <button v-if="!resenasLoading && misResenas.length > 4" type="button" class="pf-text-btn"
           :aria-expanded="verTodasResenas" @click="verTodasResenas = !verTodasResenas">
           {{ verTodasResenas ? 'Show fewer' : 'Show all ' + misResenas.length + ' reviews' }}

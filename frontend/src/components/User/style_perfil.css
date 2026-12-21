@@ -380,9 +380,29 @@
 }
 
 .pf-empty__frame {
+    position: relative;
     aspect-ratio: 4 / 3;
     border: 1px dashed var(--gd-rule-strong);
+}
+
+/* la luz de pared sobre el hueco; el clavo espera su primer cuadro */
+.pf-empty__light {
+    position: absolute;
+    inset: 0;
     background: linear-gradient(to bottom, var(--gd-wall-light), transparent 45%);
+}
+
+.pf-empty__frame::after {
+    content: '';
+    position: absolute;
+    top: 14%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-radius: 50%;
+    background: var(--gd-brass);
+    box-shadow: 0 3px 4px rgba(0, 0, 0, 0.45);
 }
 
 .pf-empty__title {
@@ -400,6 +420,80 @@
     color: var(--gd-ink-2);
     font-size: 1.0625rem;
     line-height: 1.6;
+}
+
+/* ─────────────────────────────────────────
+   LLEGADA · una vez por visita (script_perfil.js)
+───────────────────────────────────────── */
+.pf-llega .pf-head__id { animation: pf-llegar 820ms var(--gd-ease) backwards; }
+.pf-llega .pf-head .pf-btn { animation: pf-aparecer 600ms ease-out 320ms backwards; }
+.pf-llega .pf-rooms-nav { animation: pf-aparecer 600ms ease-out 260ms backwards; }
+
+.pf-room,
+.pf-reviews-block {
+    position: relative;
+}
+
+/* el hilo de laton recorre la moldura de la sala y se enfria */
+.pf-room::before,
+.pf-reviews-block::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 1px;
+    background: var(--gd-brass);
+    opacity: 0;
+    transform-origin: 0 50%;
+    pointer-events: none;
+}
+
+.pf-wall > li[data-entra="espera"],
+.pf-room__empty[data-entra="espera"],
+.pf-empty[data-entra="espera"],
+.pf-review[data-entra="espera"],
+.pf-wall-text[data-entra="espera"] { opacity: 0; }
+
+.pf-room[data-entra="si"]::before,
+.pf-reviews-block[data-entra="si"]::before { animation: pf-hilo 1500ms var(--gd-ease) var(--turno); }
+
+.pf-wall > li { transform-origin: 50% -10px; }
+.pf-wall > li[data-entra="si"] { animation: pared-colgar 760ms linear calc(var(--turno) + 160ms) backwards; }
+.pf-wall-text[data-entra="si"] { animation: pf-llegar 640ms var(--gd-ease) backwards; }
+.pf-room__empty[data-entra="si"] { animation: pf-llegar 560ms var(--gd-ease) calc(var(--turno) + 160ms) backwards; }
+.pf-review[data-entra="si"] { animation: pf-llegar 560ms var(--gd-ease) var(--turno) backwards; }
+
+/* galeria vacia: la luz titubea, el clavo asoma y el texto llega */
+.pf-empty[data-entra="si"] .pf-empty__frame { animation: pf-aparecer 500ms ease-out backwards; }
+.pf-empty[data-entra="si"] .pf-empty__light { animation: pf-encender 1300ms linear 300ms backwards; }
+.pf-empty[data-entra="si"] .pf-empty__frame::after { animation: pf-clavo 520ms var(--gd-ease) 1150ms backwards; }
+.pf-empty[data-entra="si"] .pf-empty__text { animation: pf-llegar 720ms var(--gd-ease) 500ms backwards; }
+
+/* reseñas que se abren con "Show all" */
+.pf-resena-enter-active { animation: pf-llegar 460ms var(--gd-ease) calc(var(--i) * 45ms) backwards; }
+.pf-resena-leave-active { display: none; }
+
+@keyframes pf-llegar { from { opacity: 0; transform: translateY(16px); } }
+@keyframes pf-aparecer { from { opacity: 0; } }
+
+@keyframes pf-hilo {
+    0% { opacity: 1; transform: scaleX(0); }
+    60% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: none; }
+}
+
+@keyframes pf-encender {
+    0% { opacity: 0; }
+    12% { opacity: 0.7; }
+    18% { opacity: 0.1; }
+    30% { opacity: 0.85; }
+    36% { opacity: 0.3; }
+    100% { opacity: 1; }
+}
+
+@keyframes pf-clavo {
+    from { opacity: 0; transform: translateY(-6px) scale(0.4); }
 }
 
 /* ── reseñas ── */
@@ -851,5 +945,9 @@
     .pf-piece-move,
     .pf-switch__track::after {
         transition: none;
+    }
+
+    .pf-resena-enter-active {
+        animation: none;
     }
 }
