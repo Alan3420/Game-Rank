@@ -196,8 +196,12 @@
                         <div class="gx-piece__frame" data-tema-vivo>
                             <video v-if="item.type === 'video'" :src="item.url" :poster="item.preview" controls preload="none"
                                 playsinline width="1280" height="720" :aria-label="`${game.name}, trailer`"></video>
-                            <img v-else :src="item.url" :alt="`${game.name}, screenshot ${i + 1}`" width="1280" height="720"
-                                loading="lazy" decoding="async" />
+                            <button v-else type="button" class="gx-piece__ver" :aria-label="`Enlarge screenshot ${capturas.indexOf(item) + 1}`"
+                                @click="$refs.visor.abrir(capturas.indexOf(item))">
+                                <img :src="item.url" :alt="`${game.name}, screenshot ${i + 1}`" width="1280" height="720"
+                                    loading="lazy" decoding="async" />
+                                <i aria-hidden="true" class="pi pi-search-plus gx-piece__lupa"></i>
+                            </button>
                         </div>
                         <p class="gx-piece__cap">
                             <span class="sr-only">{{ item.type === 'video' ? 'Trailer' : 'Screenshot' }} {{ i + 1 }} of {{ mediaItems.length }}</span>
@@ -426,6 +430,8 @@
         </article>
     </div>
 
+    <VisorCapturas v-if="capturas.length" ref="visor" :key="$route.params.id" :obras="capturas" :origen="capturaColgada" @cambia="traerCaptura" />
+
     <!-- Aviso al salir a una tienda externa -->
     <Transition name="modal">
         <div v-if="externalLink.open" class="ext-modal-overlay cw-scope" @click.self="cancelarEnlaceExterno"
@@ -459,10 +465,11 @@ import GameStatusDropdown from '../Cards/GameStatusDropdown.vue';
 import StatusIcon from '../CardWorld/StatusIcon.vue';
 import SalaJugadores from './SalaJugadores.vue';
 import ColeccionSaga from './ColeccionSaga.vue';
+import VisorCapturas from './VisorCapturas.vue';
 
 export default {
     name: 'GameDetail',
-    components: { Skeleton, GameImage, ArteObra, GameStatusDropdown, StatusIcon, SalaJugadores, ColeccionSaga },
+    components: { Skeleton, GameImage, ArteObra, GameStatusDropdown, StatusIcon, SalaJugadores, ColeccionSaga, VisorCapturas },
     mixins: [jsDetalles],
 
     data() {

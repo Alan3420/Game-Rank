@@ -1,5 +1,5 @@
 <template>
-  <div class="ju card-world">
+  <div ref="raiz" class="ju card-world">
 
     <!-- cargando -->
     <div v-if="cargando" class="ju-shell ju-skel" aria-busy="true">
@@ -64,6 +64,7 @@
           <li v-for="(r, i) in destacadas" :key="r.id_comment" class="ju-work">
             <router-link v-obra="r.game" :to="'/game/' + r.id_game_api" class="ju-work__frame" tabindex="-1" aria-hidden="true">
               <GameImage :src="r.game.imge_url" alt="" :variant="i === 0 ? 'wide' : 'crop'" width="1280" height="720" :eager="i === 0" />
+              <span class="ju-work__luz"></span>
             </router-link>
             <div class="ju-work__label">
               <h3 class="ju-work__name"><router-link :to="'/game/' + r.id_game_api">{{ r.game.name }}</router-link></h3>
@@ -75,8 +76,9 @@
       </section>
 
       <!-- las salas con algo colgado -->
-      <section v-for="sala in salas" :key="sala.clave" class="ju-room" :aria-labelledby="'ju-room-' + sala.clave">
-        <header class="ju-room__head cw-frame" :class="sala.estado ? 'cw-frame--' + sala.estado : ''">
+      <section v-for="sala in salas" :key="sala.clave" class="ju-room cw-frame" :class="sala.estado ? 'cw-frame--' + sala.estado : ''"
+        :aria-labelledby="'ju-room-' + sala.clave">
+        <header class="ju-room__head">
           <h2 :id="'ju-room-' + sala.clave" class="ju-h2">
             <StatusIcon v-if="sala.estado" :status="sala.estado" class="ju-room__icon" />
             {{ sala.titulo }} <span class="ju-n">{{ sala.juegos.length }}</span>
@@ -120,8 +122,14 @@
   </div>
 </template>
 
+<script>
+// las luces se encienden una vez: al volver de una ficha la galeria ya esta
+// abierta, y la obra que regresa necesita su hueco a la vista
+const encendidas = new Set();
+</script>
+
 <script setup>
-import { computed, h, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, h, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import GameImage from '../Image/GameImage.vue';
 import MiniCard from '../CardWorld/MiniCard.vue';
@@ -131,6 +139,7 @@ import { obtenerGaleriaPublica } from '../../services/jugador.js';
 import { estadoAutenticacion } from '../../store/autenticacion.js';
 import { formatearFechaCorta } from '../../utils/formatoFecha.js';
 import { STATUS_META } from '../../utils/statusMeta.js';
+import { prepararEntradas } from '../../utils/entradas.js';
 
 // La galeria de un jugador vista por los demas (/u/<nickname>)
 
@@ -143,7 +152,9 @@ const cargando = ref(true);
 const error = ref('');
 const verTodas = ref(false);
 const copiado = ref(false);
+const raiz = ref(null);
 let temporizador = 0;
+let entradas = null;
 
 const esInvitado = computed(() => !estadoAutenticacion.cargando && !estadoAutenticacion.usuario);
 
@@ -200,6 +211,16 @@ async function cargar() {
     error.value = e.response && e.response.status === 404 ? 'not-found' : 'red';
   }
   cargando.value = false;
+  if (!error.value) encender(galeria.value.nickname);
+}
+
+async function encender(nickname) {
+  if (entradas) entradas.disconnect();
+  entradas = null;
+  if (encendidas.has(nickname)) return;
+  encendidas.add(nickname);
+  await nextTick();
+  entradas = prepararEntradas(raiz.value, '.ju-head, .ju-text, .ju-work, .ju-room, .ju-wall > li, .ju-review');
 }
 
 async function compartir() {
@@ -218,7 +239,10 @@ async function compartir() {
 }
 
 watch(() => route.params.nickname, (nickname) => { if (nickname) cargar(); }, { immediate: true });
-onBeforeUnmount(() => clearTimeout(temporizador));
+onBeforeUnmount(() => {
+  clearTimeout(temporizador);
+  if (entradas) entradas.disconnect();
+});
 </script>
 
 <style scoped>
@@ -496,6 +520,80 @@ onBeforeUnmount(() => clearTimeout(temporizador));
 }
 
 .ju-credit { margin: clamp(40px, 5vw, 64px) 0 0; color: var(--gd-ink-3); font-size: 0.8125rem; }
+
+/* ── las luces: cada sala se enciende al llegar a ella ──
+   data-entra lo pone utils/entradas.js: sin el, todo esta a la vista */
+.ju-room { position: relative; }
+
+/* la linea de la sala se tiende con su color y se enfria */
+.ju-room::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--gd-frame, var(--gd-brass));
+  transform-origin: left;
+  opacity: 0;
+}
+
+.ju-work__luz {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(to bottom, rgba(255, 240, 210, 0.8), rgba(255, 240, 210, 0.2) 65%, transparent);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.ju-head[data-entra="espera"],
+.ju-text[data-entra="espera"],
+.ju-review[data-entra="espera"],
+.ju-wall > li[data-entra="espera"],
+.ju-room[data-entra="espera"] > .ju-room__head,
+.ju-work[data-entra="espera"] .ju-work__label { opacity: 0; }
+
+.ju-room[data-entra="espera"] { border-top-color: transparent; }
+.ju-work[data-entra="espera"] .ju-work__frame :deep(img) { opacity: 0.16; }
+
+.ju-head[data-entra="si"] { animation: ju-llegar 760ms var(--gd-ease) backwards; }
+.ju-text[data-entra="si"] { animation: ju-llegar 760ms var(--gd-ease) 120ms backwards; }
+.ju-review[data-entra="si"] { animation: ju-llegar 560ms var(--gd-ease) var(--turno) backwards; }
+
+.ju-work[data-entra="si"] .ju-work__frame :deep(img) { animation: ju-encender 1100ms cubic-bezier(0.3, 0, 0.2, 1) var(--turno) backwards; }
+.ju-work[data-entra="si"] .ju-work__luz { animation: ju-luz 1700ms ease-in-out calc(var(--turno) + 250ms); }
+.ju-work[data-entra="si"] .ju-work__label { animation: ju-llegar 620ms var(--gd-ease) calc(var(--turno) + 420ms) backwards; }
+
+/* su nota se enciende estrella a estrella */
+.ju-work[data-entra="si"] .ju-stars :deep(i) { animation: ju-estrella 420ms var(--gd-ease) calc(var(--turno) + 700ms) backwards; }
+.ju-work[data-entra="si"] .ju-stars :deep(i:nth-child(2)) { animation-delay: calc(var(--turno) + 765ms); }
+.ju-work[data-entra="si"] .ju-stars :deep(i:nth-child(3)) { animation-delay: calc(var(--turno) + 830ms); }
+.ju-work[data-entra="si"] .ju-stars :deep(i:nth-child(4)) { animation-delay: calc(var(--turno) + 895ms); }
+.ju-work[data-entra="si"] .ju-stars :deep(i:nth-child(5)) { animation-delay: calc(var(--turno) + 960ms); }
+
+.ju-room[data-entra="si"]::before { animation: ju-linea 1500ms var(--gd-ease) var(--turno) backwards; }
+.ju-room[data-entra="si"] > .ju-room__head { animation: ju-llegar 620ms var(--gd-ease) calc(var(--turno) + 140ms) backwards; }
+
+.ju-wall > li { transform-origin: 50% -10px; }
+.ju-wall > li[data-entra="si"] { animation: ju-colgar 760ms linear calc(var(--turno) + 120ms) backwards; }
+
+@keyframes ju-llegar { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ju-encender { from { opacity: 0.16; } }
+@keyframes ju-luz { 40% { opacity: 1; } }
+@keyframes ju-estrella { from { opacity: 0; transform: scale(0.4); } }
+
+@keyframes ju-linea {
+  0% { opacity: 1; transform: scaleX(0); }
+  60% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+
+@keyframes ju-colgar {
+  0% { opacity: 0; transform: translateY(-16px) rotate(-1.4deg); animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1); }
+  42% { opacity: 1; transform: translateY(0) rotate(0.8deg); animation-timing-function: ease-in-out; }
+  72% { transform: rotate(-0.3deg); animation-timing-function: ease-in-out; }
+}
 
 @media (hover: hover) and (pointer: fine) {
   .ju-btn--solid:hover { opacity: 0.88; }

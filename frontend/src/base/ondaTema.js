@@ -47,14 +47,19 @@ const LECTURAS = {
   },
 };
 
+// Los dibujos se hacen por tandas de filas: de una vez congelan la pagina
+// mas de 100 ms, justo cuando esta entrando
+const FILAS = 16;
+
 // rojo = desplazamiento horizontal, verde = vertical; 128 es quieto
-function dibujarMapa(leer) {
+function* dibujarMapa(leer) {
   const lienzo = document.createElement('canvas');
   lienzo.width = lienzo.height = LADO;
   // en memoria: leerlo de la GPU con toDataURL para la pagina 300 ms
   const ctx = lienzo.getContext('2d', { willReadFrequently: true });
   const datos = ctx.createImageData(LADO, LADO);
   for (let j = 0; j < LADO; j++) {
+    if (j % FILAS === 0) yield;
     for (let i = 0; i < LADO; i++) {
       const dx = (i + 0.5) / LADO * 2 - 1;
       const dy = (j + 0.5) / LADO * 2 - 1;
@@ -73,13 +78,14 @@ function dibujarMapa(leer) {
 
 // Hebras de luz en espiral, sin nada de la pagina: solo color. Las de fuera
 // salen de la orilla de la luz; las de dentro rodean el agujero.
-function dibujarEspiral(fuera) {
+function* dibujarEspiral(fuera) {
   const lienzo = document.createElement('canvas');
   lienzo.width = lienzo.height = LADO;
   const ctx = lienzo.getContext('2d');
   const datos = ctx.createImageData(LADO, LADO);
   const hebras = (giro, n, filo) => (0.5 + 0.5 * Math.cos(n * giro)) ** filo;
   for (let j = 0; j < LADO; j++) {
+    if (j % FILAS === 0) yield;
     for (let i = 0; i < LADO; i++) {
       const dx = (i + 0.5) / LADO * 2 - 1;
       const dy = (j + 0.5) / LADO * 2 - 1;
@@ -144,34 +150,44 @@ function filtroDe(tipo, i) {
   return filtros[id];
 }
 
-function espiralDe(parte) {
-  if (!espirales[parte]) espirales[parte] = dibujarEspiral(parte === 'espiral');
-  return espirales[parte];
+function* preparativos() {
+  if (!('startViewTransition' in document)) return;
+  espirales.espiral = yield* dibujarEspiral(true);
+  espirales.estela = yield* dibujarEspiral(false);
+  if (!compatible()) return;
+  for (const tipo in LECTURAS) mapas[tipo] = yield* dibujarMapa(LECTURAS[tipo]);
+  svg = nodo('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute;pointer-events:none' }, document.body);
+  for (const tipo in LECTURAS) filtroDe(tipo, 0);
 }
 
-// Se llama con la pagina ya quieta para que todo este dibujado al pulsar
+const pendiente = preparativos();
+
+// Lo que falte por dibujar, de golpe: se ha pulsado antes de terminar
+function acabarPreparativos() {
+  while (!pendiente.next().done);
+}
+
+// En los ratos libres, para que todo este listo al pulsar. Una pagina animada
+// a 240 Hz puede no quedar ociosa nunca: entonces, una tanda cada vez
 export function prepararOnda() {
-  if ('startViewTransition' in document) {
-    espiralDe('espiral');
-    espiralDe('estela');
-  }
-  if (svg || !compatible()) return;
-  svg = nodo('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute;pointer-events:none' }, document.body);
-  for (const tipo in LECTURAS) {
-    mapas[tipo] = dibujarMapa(LECTURAS[tipo]);
-    filtroDe(tipo, 0);
-  }
+  const pedir = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 0 }), 30));
+  pedir(function tanda(rato) {
+    let hecho = pendiente.next().done;
+    while (!hecho && rato.timeRemaining() > 4) hecho = pendiente.next().done;
+    if (!hecho) pedir(tanda, { timeout: 60 });
+  }, { timeout: 3000 });
 }
 
 // El interruptor acumula la energia, o se abre en agujero negro. Resuelve
 // cuando esta a punto de saltar; soltar() da paso a la segunda parte, junto
 // con la transicion, y quitar() lo recoge todo.
 export async function cargarInterruptor(foco, tipo) {
+  acabarPreparativos();
   const capa = document.createElement('div');
   capa.className = 'tema-efecto es-' + tipo;
   capa.setAttribute('aria-hidden', 'true');
   for (const parte of PARTES[tipo]) {
-    const el = parte === 'espiral' || parte === 'estela' ? espiralDe(parte) : document.createElement('span');
+    const el = parte === 'espiral' || parte === 'estela' ? espirales[parte] : document.createElement('span');
     el.className = 'tema-efecto__' + parte;
     capa.appendChild(el);
   }
@@ -196,7 +212,7 @@ export async function cargarInterruptor(foco, tipo) {
 // aparte: el filtro de la pagina no los alcanza y llevan el suyo. Devuelve la
 // funcion que la para.
 export function lanzarOnda(tipo, x, y, alcance, capas) {
-  prepararOnda();
+  acabarPreparativos();
   if (!svg) return () => {};
   const raiz = document.documentElement;
   // si un bloque llena la pantalla (el video de la portada), la pagina que

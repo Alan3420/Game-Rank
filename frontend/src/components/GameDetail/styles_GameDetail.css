@@ -699,6 +699,50 @@
     outline: 1px solid var(--gd-fillet-inner);
 }
 
+.gx-piece__ver {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+}
+
+.gx-piece__ver:focus-visible {
+    outline: 2px solid var(--gd-brass);
+    outline-offset: 8px;
+}
+
+.gx-piece__lupa {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(11, 9, 7, 0.72);
+    color: #EDE7DD;
+    font-size: 0.875rem;
+    pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .gx-piece__lupa {
+        opacity: 0;
+        transform: translateY(4px);
+        transition: opacity 180ms ease, transform 180ms var(--gd-ease);
+    }
+
+    .gx-piece__ver:hover .gx-piece__lupa,
+    .gx-piece__ver:focus-visible .gx-piece__lupa {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 /* numeracion de catalogo: pieza en Gloock, filete hasta el total */
 .gx-piece__cap {
     display: flex;

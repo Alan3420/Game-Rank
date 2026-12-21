@@ -12,6 +12,7 @@ import DOMPurify from 'dompurify';
 import { mensajeDeError } from '../../utils/mensajeError.js';
 import { encenderEstrellas } from '../../utils/estrellas.js';
 import { avanceDe, esperarVuelo } from '../../utils/viajeObra.js';
+import { traerPieza } from './exposicion.js';
 
 
 export default {
@@ -154,12 +155,18 @@ export default {
                     var s = this.game.screenshots[j];
                     resultado.push({
                         type: 'image',
-                        url: s.image
+                        url: s.image,
+                        alt: this.game.name + ', screenshot ' + (j + 1)
                     });
                 }
             }
 
             return resultado;
+        },
+
+        // lo que se puede ampliar: los trailers ya tienen su pantalla completa
+        capturas() {
+            return this.mediaItems.filter(function (m) { return m.type === 'image'; });
         }
     },
 
@@ -227,6 +234,15 @@ export default {
 
     methods: {
         claseMetacritic,
+
+        capturaColgada(i) {
+            return document.querySelectorAll('.gx-piece__ver img')[i] || null;
+        },
+
+        traerCaptura(i) {
+            var img = this.capturaColgada(i);
+            if (img) traerPieza(img.closest('.gx-piece'));
+        },
 
 
         async cargarDetalleDelJuego(id) {

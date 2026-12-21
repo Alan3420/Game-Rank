@@ -297,9 +297,7 @@ export default {
     document.addEventListener('mousedown', this.manejarClicFuera);
     document.addEventListener('keydown', this.manejarTeclado);
     this.vigilarCabecera();
-    // con limite: una pagina animada a 240 Hz puede no quedar ociosa nunca
-    if (window.requestIdleCallback) window.requestIdleCallback(prepararOnda, { timeout: 3000 });
-    else setTimeout(prepararOnda, 1000);
+    prepararOnda();
 
     estadoAutenticacion.restaurarSesion();
 

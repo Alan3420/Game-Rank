@@ -135,3 +135,29 @@ test('si no se puede guardar, el interruptor vuelve a su sitio', async ({ page }
   await expect(page.getByText("Your gallery's visibility wasn't changed.").first()).toBeAttached();
   await expect(page.getByRole('switch', { name: 'Public gallery' })).toBeChecked();
 });
+
+test('las salas se encienden al llegar a ellas, y una sola vez', async ({ page }) => {
+  await montarApi(page, { ...RUTAS_FICHA, 'GET /player/grace': GALERIA });
+  await page.goto('/u/grace');
+  const obra = page.locator('.ju-work');
+  await expect(obra).toHaveAttribute('data-entra', 'si');
+  // saltar al final no deja nada apagado por el camino
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await expect(page.locator('[data-entra="espera"]')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.querySelector('.ju').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)).toBe(0);
+  for (const p of await page.locator('.ju-wall > li, .ju-work img, .ju-review').all()) await expect(p).toHaveCSS('opacity', '1');
+
+  await page.locator('.ju-wall').getByRole('link', { name: 'Beta Racer' }).click();
+  await expect(page).toHaveURL(/\/game\/102$/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: '@grace' })).toBeVisible();
+  await expect(page.locator('[data-entra]')).toHaveCount(0);
+});
+
+test('con movimiento reducido la galeria sale entera', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await montarApi(page, { 'GET /player/grace': GALERIA });
+  await page.goto('/u/grace');
+  await expect(page.locator('.ju-work')).toBeVisible();
+  await expect(page.locator('[data-entra]')).toHaveCount(0);
+});

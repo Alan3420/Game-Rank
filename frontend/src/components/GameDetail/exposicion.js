@@ -71,7 +71,7 @@ function montarPasillo(raiz) {
   };
   if (distancia() < 40) return;
 
-  gsap.to(pista, {
+  var avance = gsap.to(pista, {
     x: function () { return -distancia(); },
     ease: 'none',
     scrollTrigger: {
@@ -84,6 +84,25 @@ function montarPasillo(raiz) {
       anticipatePin: 1
     }
   });
+  pista._avance = avance.scrollTrigger;
+}
+
+// Coloca el pasillo con esa pieza en el centro: en ancho lo mueve el scroll
+// de la pagina; en movil, el suyo propio
+export function traerPieza(li) {
+  var pista = li.parentElement;
+  var centro = li.offsetLeft + li.offsetWidth / 2;
+  var avance = pista._avance;
+  if (avance && avance.pin) {
+    var recorrido = Math.min(avance.end - avance.start, Math.max(0, centro - window.innerWidth / 2));
+    window.scrollTo({ top: avance.start + recorrido, behavior: 'instant' });
+    // sin el arrastre suave: la pieza ya tiene que estar en su sitio
+    ScrollTrigger.update();
+    var suave = avance.getTween();
+    if (suave) suave.progress(1);
+  } else {
+    pista.scrollTo({ left: centro - pista.clientWidth / 2, behavior: 'instant' });
+  }
 }
 
 function montarRevelados(raiz) {
