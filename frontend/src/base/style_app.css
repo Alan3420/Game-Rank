@@ -484,16 +484,47 @@
     display: flex;
   }
 
+  /* el buscador baja desde la cabecera sobre la pagina, sin empujarla:
+     la cabecera conserva su alto y nada de lo fijo a ella se mueve */
   .sh-search {
-    display: none;
-    order: 4;
-    flex-basis: 100%;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
     max-width: none;
-    margin: 0 0 12px;
+    margin: 0;
+    padding: 0 clamp(16px, 4vw, 48px) 12px;
+    background: var(--gd-ground);
+    border-bottom: 1px solid var(--gd-rule);
+    box-shadow: 0 14px 24px -18px rgb(0 0 0 / 0.45);
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition: clip-path var(--gd-t-salida) ease, visibility 0s linear var(--gd-t-salida);
   }
 
   .sh-search.is-open {
-    display: block;
+    clip-path: inset(0 0 -40px 0);
+    visibility: visible;
+    transition: clip-path var(--gd-t-menu) var(--gd-ease), visibility 0s;
+  }
+
+  /* la lupa se alinea con el campo, no con la franja y su relleno */
+  .sh-search__icon {
+    left: clamp(16px, 4vw, 48px);
+    top: 22px;
+  }
+
+  /* el campo llega un instante despues que su franja */
+  .sh-search > * {
+    opacity: 0;
+    translate: 0 -6px;
+    transition: opacity var(--gd-t-salida) ease, translate var(--gd-t-salida) ease;
+  }
+
+  .sh-search.is-open > * {
+    opacity: 1;
+    translate: none;
+    transition: opacity var(--gd-t-menu) ease 40ms, translate var(--gd-t-capa) var(--gd-ease) 40ms;
   }
 
   .sh-search__input {
@@ -547,6 +578,17 @@
   }
 }
 
+/* la lupa y la cruz del buscador movil se relevan en el mismo sitio */
+.sh-search-toggle > .pi {
+  grid-area: 1 / 1;
+  transition: opacity var(--gd-t-estado) ease, transform var(--gd-t-menu) var(--gd-ease);
+}
+
+.sh-search-toggle > .pi.is-fuera {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.5);
+}
+
 /* el sol y la luna se relevan girando */
 .sh-astro-enter-active,
 .sh-astro-leave-active {
@@ -569,7 +611,12 @@
   }
 
   .sh-astro-enter-active,
-  .sh-astro-leave-active {
+  .sh-astro-leave-active,
+  .sh-search,
+  .sh-search.is-open,
+  .sh-search > *,
+  .sh-search.is-open > *,
+  .sh-search-toggle > .pi {
     transition: none;
   }
 }

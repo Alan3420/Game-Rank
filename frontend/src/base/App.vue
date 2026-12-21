@@ -13,7 +13,7 @@
       </nav>
 
       <!-- en movil el buscador se pliega tras un boton para que la cabecera
-           ocupe una sola fila -->
+           ocupe una sola fila, y al abrirlo baja desde ella sobre la pagina -->
       <form v-if="estadoAutenticacion.usuario" id="sh-search" class="sh-search" :class="{ 'is-open': buscadorAbierto }"
         role="search" @submit.prevent="enviarBusquedaCabecera">
         <i aria-hidden="true" class="pi pi-search sh-search__icon"></i>
@@ -25,7 +25,8 @@
         <button v-if="estadoAutenticacion.usuario" ref="buscadorBtn" type="button" class="sh-icon-btn sh-search-toggle"
           :aria-expanded="buscadorAbierto" aria-controls="sh-search" @click="alternarBuscador"
           :aria-label="buscadorAbierto ? 'Close search' : 'Search games'">
-          <i aria-hidden="true" class="pi" :class="buscadorAbierto ? 'pi-times' : 'pi-search'"></i>
+          <i aria-hidden="true" class="pi pi-search" :class="{ 'is-fuera': buscadorAbierto }"></i>
+          <i aria-hidden="true" class="pi pi-times" :class="{ 'is-fuera': !buscadorAbierto }"></i>
         </button>
 
         <button type="button" class="sh-icon-btn sh-theme" :class="{ 'sh-theme--guest': !estadoAutenticacion.usuario }" @click="cambiarTema"

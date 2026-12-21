@@ -167,7 +167,7 @@ A warm, low-chroma building: near-black umber walls at night, bone-white walls b
 ## Layout
 
 - **Shell:** content max-width 1320px, centred, with a fluid gutter of clamp(16px, 4vw, 48px).
-- **Header:** sticky, 72px on desktop; on mobile, about 62px with a single row, or about 118px when search is open. Its live height is published as `--sh-head` on the root by a ResizeObserver, and every sticky bar, pinned stage and toast offsets from it.
+- **Header:** sticky, 72px on desktop; on mobile, about 62px with a single row, also when search is open, because the search drops over the page. Its live height is published as `--sh-head` on the root by a ResizeObserver, and every sticky bar, pinned stage and toast offsets from it.
 - **Full-bleed stages:** the game detail "exposition" and the Home trailer wall pin a 100svh stage under the header and scrub the hang to the scroll.
 - **Grids:** the catalogue grid runs at five columns on desktop and two on mobile; Trends shows four rooms in a 2×2 grid with a sticky index.
 - **Breakpoints** (observed): 1100, 960/900, 860, 760 (mobile header), 640 (toasts move to the top, tables stack), 480, 380.
@@ -192,7 +192,7 @@ The wall is flat. Depth appears only where something is physically hung or tempo
 
 ## Components
 
-**Header (`.sh-top`).** Wall background, 1px bottom rule, brand mark (symbol plus Gloock wordmark), text navigation with a brass underline for the active route, underline search field. On mobile, search folds behind a toggle (Escape closes it and returns focus), and the theme switch moves into the account menu.
+**Header (`.sh-top`).** Wall background, 1px bottom rule, brand mark (symbol plus Gloock wordmark), text navigation with a brass underline for the active route, underline search field. On mobile, search folds behind a toggle and drops from the header's lower edge over the page without pushing it: the strip unclips downwards (`--gd-t-menu`, `--gd-ease`), the field follows 40ms later from 6px above, and closing takes `--gd-t-salida`. The magnifier turns into the cross in the same spot. It can be closed halfway through opening; Escape closes it and returns focus to the toggle, and tapping outside folds it. With reduced motion it appears and disappears without moving. The theme switch moves into the account menu.
 
 **Buttons.** Solid (ink fill, wall text) for the primary action, line (1px strong rule, ink text, ink border on hover) for secondary actions. Both are 44px minimum height, 0 20px padding, 2px corners, label weight 600, scale 0.98 on press, 0.45 opacity when disabled. Form submits are 52px tall and full width.
 

@@ -270,6 +270,12 @@ export default {
       if (this.$refs.userMenuRef && !this.$refs.userMenuRef.contains(e.target)) {
         this.menuAbierto = false;
       }
+      // el buscador movil tapa el borde de arriba de la pagina: tocar fuera lo pliega
+      var buscador = document.getElementById('sh-search');
+      if (this.buscadorAbierto && buscador && !buscador.contains(e.target)
+        && !(this.$refs.buscadorBtn && this.$refs.buscadorBtn.contains(e.target))) {
+        this.cerrarBuscador(false);
+      }
     }
   },
 
