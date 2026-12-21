@@ -67,7 +67,7 @@ test('la lampara del 404 acaba encendida y quieta', async ({ page }) => {
   await page.goto('/nothing/here');
   await expect(page.getByRole('heading', { name: 'Nothing hangs here.' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.querySelector('.nf').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)).toBe(0);
-  expect(await page.evaluate(() => [getComputedStyle(document.querySelector('.nf-frame'), '::after').opacity, getComputedStyle(document.querySelector('.nf-lamp')).rotate])).toEqual(['0', '0deg']);
+  expect(await page.evaluate(() => [getComputedStyle(document.querySelector('.nf-frame'), '::after').opacity, getComputedStyle(document.querySelector('.mv__lampara')).rotate])).toEqual(['0', '0deg']);
 });
 
 test('con movimiento reducido no hay nada de eso', async ({ page }) => {

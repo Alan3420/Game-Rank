@@ -142,12 +142,15 @@
 
       <!-- Sin resultados -->
       <div v-if="!sinObras && games.length === 0" class="cat-empty">
-        <p class="cat-empty__title">Nothing on these walls.</p>
-        <p v-if="game_name" class="cat-empty__text">No games match "{{ game_name }}"{{ tieneFiltrosActivos ? ' with these filters' : '' }}. Check the spelling or try a shorter name.</p>
-        <p v-else class="cat-empty__text">No games match these filters. Remove one to widen the search.</p>
-        <div class="cat-empty__actions">
-          <button v-if="tieneFiltrosActivos" type="button" class="cat-btn" @click="limpiarFiltros">Clear filters</button>
-          <button v-if="game_name" type="button" class="cat-btn" @click="limpiarBusqueda">Clear search</button>
+        <MarcoVacio class="cat-empty__marco" />
+        <div class="cat-empty__copy">
+          <p class="cat-empty__title">Nothing on these walls.</p>
+          <p v-if="game_name" class="cat-empty__text">No games match "{{ game_name }}"{{ tieneFiltrosActivos ? ' with these filters' : '' }}. Check the spelling or try a shorter name.</p>
+          <p v-else class="cat-empty__text">No games match these filters. Remove one to widen the search.</p>
+          <div class="cat-empty__actions">
+            <button v-if="tieneFiltrosActivos" type="button" class="cat-btn" @click="limpiarFiltros">Clear filters</button>
+            <button v-if="game_name" type="button" class="cat-btn" @click="limpiarBusqueda">Clear search</button>
+          </div>
         </div>
       </div>
 
@@ -170,10 +173,11 @@ import GameImage from "../Image/GameImage.vue";
 import MiniCard from "../CardWorld/MiniCard.vue";
 import GameStatusDropdown from "../Cards/GameStatusDropdown.vue";
 import StatusIcon from "../CardWorld/StatusIcon.vue";
+import MarcoVacio from "../CardWorld/MarcoVacio.vue";
 
 export default {
     name: "Catalog",
-    components: { FilterPanel, Pagination, Skeleton, GameImage, MiniCard, GameStatusDropdown, StatusIcon },
+    components: { FilterPanel, Pagination, Skeleton, GameImage, MiniCard, GameStatusDropdown, StatusIcon, MarcoVacio },
     ...contenido
 };
 </script>

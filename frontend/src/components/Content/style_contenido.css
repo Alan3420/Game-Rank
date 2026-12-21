@@ -177,9 +177,35 @@
 }
 
 /* ── vacio ── */
+/* sin resultados: el mismo marco vacio del 404, mas pequeno, junto al texto.
+   Entra cuando ya se han ido las obras que salen (200ms) */
 .cat-empty {
-    max-width: 52ch;
+    display: grid;
+    grid-template-columns: clamp(150px, 16vw, 220px) minmax(0, 52ch);
+    align-items: center;
+    gap: clamp(28px, 4vw, 56px);
     padding: clamp(40px, 6vw, 80px) 0;
+    transition: opacity var(--gd-t-capa) ease 200ms, translate var(--gd-t-capa) var(--gd-ease) 200ms;
+}
+
+@starting-style {
+    .cat-empty {
+        opacity: 0;
+        translate: 0 8px;
+    }
+}
+
+.cat-empty__marco {
+    --mv-hueco: clamp(14px, 1.6vw, 22px);
+    --mv-brazo: 8px;
+    --mv-espera: 380ms;
+    margin-top: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cat-empty {
+        transition: none;
+    }
 }
 
 .cat-empty__title {
@@ -457,6 +483,16 @@
 @media (max-width: 760px) {
     .cat-tools {
         position: static;
+    }
+
+    .cat-empty {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding-top: 32px;
+    }
+
+    .cat-empty__marco {
+        width: 150px;
     }
 
     .cat-grid {

@@ -2,12 +2,8 @@
   <div class="nf card-world">
     <div class="nf-shell">
 
-      <!-- el marco vacio: la marca palida en la pared donde colgaba algo -->
       <div class="nf-wall" aria-hidden="true">
-        <div class="nf-frame">
-          <span class="nf-lamp"></span>
-          <div class="nf-frame__ghost"></div>
-        </div>
+        <MarcoVacio class="nf-frame" />
         <p class="nf-plate">
           <span class="nf-plate__name">Untitled (404)</span>
           <span>Removed from the wall</span>
@@ -36,9 +32,11 @@
 
 <script>
 import jsNotFound from './script_NotFound.js';
+import MarcoVacio from '../CardWorld/MarcoVacio.vue';
 
 export default {
   name: 'NotFound',
+  components: { MarcoVacio },
   mixins: [jsNotFound]
 };
 </script>
