@@ -159,7 +159,11 @@
                 </button>
               </div>
 
-              <template v-if="vistaPanel === 'info'">
+              <!-- cada vista entra desde el lado hacia el que se avanza y la anterior
+                   se va por el otro; comparten celda mientras cambian -->
+              <div class="pf-vistas">
+              <Transition :name="'pf-vista-' + sentidoPanel" @before-leave="apagarVista">
+              <div v-if="vistaPanel === 'info'" key="info" class="pf-vista">
                 <dl class="pf-info">
                   <div><dt>First name</dt><dd>{{ estadoAutenticacion.usuario.name }}</dd></div>
                   <div><dt>Last name</dt><dd>{{ estadoAutenticacion.usuario.last_name }}</dd></div>
@@ -221,10 +225,10 @@
                     <i aria-hidden="true" class="pi pi-trash"></i> Delete account
                   </button>
                 </div>
-              </template>
+              </div>
 
               <!-- Editar perfil -->
-              <form v-else-if="vistaPanel === 'editar'" class="pf-form" novalidate @submit.prevent="guardarCambiosPerfil">
+              <form v-else-if="vistaPanel === 'editar'" key="editar" class="pf-form" novalidate @submit.prevent="guardarCambiosPerfil">
                 <div class="form-group">
                   <label for="perfil-name" class="form-label">First name</label>
                   <input id="perfil-name" name="name" autocomplete="given-name" v-model="formularioEditar.name" type="text"
@@ -268,7 +272,7 @@
               </form>
 
               <!-- Cambiar contraseña -->
-              <form v-else-if="vistaPanel === 'contrasena'" class="pf-form" novalidate @submit.prevent="guardarCambioContraseña">
+              <form v-else-if="vistaPanel === 'contrasena'" key="contrasena" class="pf-form" novalidate @submit.prevent="guardarCambioContraseña">
                 <div class="form-group">
                   <label for="pwd-actual" class="form-label">Current password</label>
                   <input id="pwd-actual" name="current_password" autocomplete="current-password" :disabled="cambiandoContraseña"
@@ -300,7 +304,7 @@
               </form>
 
               <!-- Borrar la cuenta -->
-              <form v-else class="pf-form" novalidate @submit.prevent="eliminarCuenta">
+              <form v-else key="eliminar" class="pf-form" novalidate @submit.prevent="eliminarCuenta">
                 <p id="pf-delete-desc" class="pf-delete__text">This is <strong>permanent</strong>. Your gallery, ratings and
                   reviews are deleted with your account, and it can't be recovered.</p>
                 <div class="form-group">
@@ -323,6 +327,8 @@
                   </button>
                 </div>
               </form>
+              </Transition>
+              </div>
             </aside>
           </div>
         </Transition>

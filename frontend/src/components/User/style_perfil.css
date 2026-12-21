@@ -594,6 +594,8 @@
     height: 100%;
     padding: 22px;
     overflow-y: auto;
+    /* las vistas entran 16px de lado: sin barra horizontal mientras tanto */
+    overflow-x: hidden;
     border-left: 1px solid var(--gd-rule);
     background: var(--gd-face);
     box-shadow: var(--gd-raise);
@@ -800,6 +802,48 @@
     gap: 16px;
 }
 
+/* Cambiar de vista dentro del panel: la nueva llega desde el lado hacia el
+   que se avanza (16px) y la anterior se va por el otro. Las dos comparten
+   celda mientras cambian, asi la nueva se monta al momento y recibe el foco. */
+.pf-vistas {
+    display: grid;
+}
+
+.pf-vistas > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+}
+
+.pf-vista {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.pf-vista-adelante-enter-active,
+.pf-vista-atras-enter-active {
+    /* entra cuando la anterior ya casi se ha ido: sin doble exposicion */
+    transition: opacity var(--gd-t-menu) ease 100ms, translate var(--gd-t-capa) var(--gd-ease) 100ms;
+}
+
+.pf-vista-adelante-leave-active,
+.pf-vista-atras-leave-active {
+    transition: opacity var(--gd-t-salida) ease, translate var(--gd-t-salida) ease;
+    pointer-events: none;
+}
+
+.pf-vista-adelante-enter-from,
+.pf-vista-atras-leave-to {
+    opacity: 0;
+    translate: 16px 0;
+}
+
+.pf-vista-atras-enter-from,
+.pf-vista-adelante-leave-to {
+    opacity: 0;
+    translate: -16px 0;
+}
+
 .pf-delete__text {
     margin: 0;
     color: var(--gd-ink-2);
@@ -952,7 +996,11 @@
     .pf-piece-enter-active,
     .pf-piece-leave-active,
     .pf-piece-move,
-    .pf-switch__track::after {
+    .pf-switch__track::after,
+    .pf-vista-adelante-enter-active,
+    .pf-vista-atras-enter-active,
+    .pf-vista-adelante-leave-active,
+    .pf-vista-atras-leave-active {
         transition: none;
     }
 

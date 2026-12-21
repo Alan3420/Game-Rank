@@ -42,6 +42,8 @@ export default {
       // 'info', 'editar', 'contrasena' o 'eliminar' dentro del mismo panel
       panelCuenta: false,
       vistaPanel: 'info',
+      // hacia donde se mueve el panel al cambiar de vista: 'adelante' o 'atras'
+      sentidoPanel: 'adelante',
 
       formularioCambiarContraseña: {
         actual: '',
@@ -196,6 +198,11 @@ export default {
   },
 
   watch: {
+    // se decide antes de pintar, a tiempo para el nombre de la transicion
+    vistaPanel(nueva) {
+      this.sentidoPanel = nueva === 'info' ? 'atras' : 'adelante';
+    },
+
     // en el movil el panel se cierra arrastrandolo hacia su borde
     panelCuenta(abierto) {
       if (this._soltarArrastre) this._soltarArrastre();
@@ -254,6 +261,12 @@ export default {
       } finally {
         this.resenasLoading = false;
       }
+    },
+
+    // la vista que se va ya no existe para el teclado ni el lector de pantalla
+    apagarVista(el) {
+      el.inert = true;
+      el.setAttribute('aria-hidden', 'true');
     },
 
     enfocar(id) {
