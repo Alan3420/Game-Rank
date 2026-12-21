@@ -1,5 +1,6 @@
 import { obtenerTendencias } from '../../services/tendencias';
 import { listarEstadosDeJuego } from '../../services/user_game_status.js';
+import { prepararEntradas, contarHasta } from '../../utils/entradas.js';
 import { STATUS_META } from '../../utils/statusMeta.js';
 
 // Orden de las salas; el slug es el ancla y lo que va en ?board=
@@ -86,6 +87,7 @@ export default {
 
   beforeUnmount() {
     if (this._vigia) this._vigia.disconnect();
+    if (this._entradas) this._entradas.disconnect();
   },
 
   methods: {
@@ -108,6 +110,11 @@ export default {
 
     // Abre en la sala que pide la URL y vigila cual se esta viendo
     alCargar() {
+      if (this._entradas) this._entradas.disconnect();
+      this._entradas = prepararEntradas(this.$el, '.tr-first, .tr-list > li', function (pieza, espera) {
+        var primera = pieza.classList.contains('tr-first');
+        contarHasta(pieza.querySelector('.tr-cifra'), espera + (primera ? 420 : 160));
+      });
       var slug = this.$route.query.board;
       var sala = SECCIONES.find(function (s) { return s.slug === slug; });
       if (sala && sala !== SECCIONES[0]) {

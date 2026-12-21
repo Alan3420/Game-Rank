@@ -910,6 +910,7 @@
 }
 
 .gx-rate__star {
+    position: relative;
     display: grid;
     place-items: center;
     width: 36px;
@@ -924,6 +925,23 @@
 
 .gx-rate__star.is-on {
     color: var(--gd-brass);
+}
+
+/* al pasar por encima solo se insinuan: se encienden al pulsar */
+.gx-rate__star.is-on.is-previa {
+    color: color-mix(in srgb, var(--gd-brass) 60%, var(--gd-face));
+}
+
+.gx-rate :deep(.destello) {
+    position: absolute;
+    inset: -6px;
+    width: 48px;
+    height: 48px;
+    overflow: visible;
+    stroke: var(--gd-brass);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    pointer-events: none;
 }
 
 .gx-rate__star:active:not(:disabled) {
@@ -1055,6 +1073,59 @@
 .gx-review-leave-to {
     opacity: 0;
     transform: translateY(8px);
+}
+
+.gx-review-move {
+    transition: transform 480ms var(--gd-ease);
+}
+
+/* la reseña propia llega como una cartela: una linea de laton la marca y el
+   texto se coloca debajo */
+.gx-review.is-nueva {
+    position: relative;
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
+
+.gx-review.is-nueva::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--gd-brass);
+    transform-origin: left;
+    animation: gx-cartela-linea 1500ms var(--gd-ease) both;
+}
+
+.gx-review.is-nueva > * {
+    transform-origin: 0 0;
+    animation: gx-cartela 640ms var(--gd-ease) 160ms backwards;
+}
+
+.gx-review.is-nueva > .gx-review__body {
+    animation-delay: 250ms;
+}
+
+.gx-review.is-nueva .gx-review__rating .pi {
+    animation: gx-cartela-nota 520ms var(--gd-ease) 560ms backwards;
+}
+
+@keyframes gx-cartela {
+    from { opacity: 0; transform: translateY(-14px) rotate(-0.7deg); }
+}
+
+@keyframes gx-cartela-linea {
+    0% { transform: scaleX(0); }
+    45%, 70% { transform: none; opacity: 1; }
+    100% { transform: none; opacity: 0; }
+}
+
+@keyframes gx-cartela-nota {
+    from { opacity: 0; scale: 0.3; }
+    45% { opacity: 1; scale: 1.35; }
 }
 
 /* ── 6 · mas de esta coleccion ── */
@@ -1346,6 +1417,12 @@
         padding: 0;
     }
 
+    /* la etiqueta va en su linea: al puntuar cambia el texto de la nota y el
+       formulario no debe moverse */
+    .gx-rate__label {
+        flex: 1 0 100%;
+    }
+
     .gx-bar__chev {
         display: none;
     }
@@ -1375,6 +1452,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .gx-review-move {
+        transition: none;
+    }
+
+    .gx-review.is-nueva::before {
+        display: none;
+    }
+
+    .gx-review.is-nueva > *,
+    .gx-review.is-nueva .gx-review__rating .pi {
+        animation: none;
+    }
+
     .gx-shelf__art :deep(img),
     .gx-bar,
     .gx-bar.is-away {

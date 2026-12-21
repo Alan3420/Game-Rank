@@ -50,13 +50,14 @@
             <router-link v-obra="sala.juegos[0]" :to="'/game/' + sala.juegos[0].id" class="tr-first">
               <span class="tr-first__art">
                 <GameImage :src="sala.juegos[0].imge_url" variant="crop" alt="" width="600" height="400" />
+                <span class="tr-first__luz" aria-hidden="true"></span>
               </span>
               <span class="tr-first__text">
                 <span class="tr-first__rank" aria-hidden="true">1</span>
                 <span class="sr-only">Place 1: </span>
                 <span class="tr-first__name">{{ sala.juegos[0].name }}</span>
                 <span class="tr-first__stat">
-                  <strong>{{ valorDe(sala.key, sala.juegos[0]) }}</strong>
+                  <strong class="tr-cifra">{{ valorDe(sala.key, sala.juegos[0]) }}</strong>
                   {{ unidadDe(sala.key, sala.juegos[0]) }}
                 </span>
                 <span class="tr-first__meta">
@@ -87,7 +88,7 @@
                   </span>
                   <span class="tr-row__stat">
                     <span class="tr-row__value">
-                      {{ valorDe(sala.key, juego) }}
+                      <span class="tr-cifra">{{ valorDe(sala.key, juego) }}</span>
                       <span class="tr-row__unit">{{ unidadDe(sala.key, juego) }}</span>
                     </span>
                     <span class="tr-bar" aria-hidden="true">

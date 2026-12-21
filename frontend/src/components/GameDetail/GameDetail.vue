@@ -257,9 +257,9 @@
                         <h3 class="gx-h3">{{ editingId ? 'Edit your review' : 'Write a review' }}</h3>
                         <div class="gx-rate" @mouseleave="formHover = 0">
                             <span class="gx-rate__label" id="gd-rate-label">Your rating</span>
-                            <div class="gx-rate__stars" role="group" aria-labelledby="gd-rate-label">
+                            <div ref="estrellas" class="gx-rate__stars" role="group" aria-labelledby="gd-rate-label">
                                 <button v-for="n in 5" :key="n" type="button" class="gx-rate__star"
-                                    :class="{ 'is-on': n <= (formHover || formRating) }"
+                                    :class="{ 'is-on': n <= (formHover || formRating), 'is-previa': formHover && formHover !== formRating }"
                                     @click="establecerCalificacionFormulario(n)" @mouseenter="formHover = n"
                                     :disabled="formularioDeshabilitado"
                                     :aria-label="`Rate ${n} of 5`"
@@ -293,7 +293,8 @@
                         <p v-if="comments.length === 0" class="gx-empty">No reviews yet.</p>
 
                         <TransitionGroup v-else tag="ul" name="gx-review" class="gx-review-list">
-                            <li v-for="comment in comments" :key="comment.id_comment" class="gx-review">
+                            <li v-for="comment in comments" :key="comment.id_comment" class="gx-review"
+                                :class="{ 'is-nueva': recienPublicada && data_user && comment.id_user === data_user.id_user }">
                                 <div class="gx-review__head">
                                     <span class="gx-review__who">
                                         <!-- sin cuenta el nombre no llega: el apodo firma la reseña -->

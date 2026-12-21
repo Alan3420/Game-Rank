@@ -10,6 +10,7 @@ import { claseMetacritic } from '../../utils/metacritic.js';
 import { STATUS_META } from '../../utils/statusMeta.js';
 import DOMPurify from 'dompurify';
 import { mensajeDeError } from '../../utils/mensajeError.js';
+import { encenderEstrellas } from '../../utils/estrellas.js';
 import { avanceDe, esperarVuelo } from '../../utils/viajeObra.js';
 
 
@@ -37,6 +38,8 @@ export default {
             sagaEstados: new Map(),
             formRating: 0,
             formHover: 0,
+            // la reseña que acaba de entrar en la lista
+            recienPublicada: false,
             communityAvg: 0,
             gameStatus: null,
             showStatusModal: false,
@@ -354,6 +357,7 @@ export default {
         },
 
         establecerCalificacionFormulario(valor) {
+            encenderEstrellas(this.$refs.estrellas, this.formRating, valor);
             this.formRating = valor;
         },
 
@@ -392,10 +396,13 @@ export default {
                 await crearComentario(gameId, this.newComment, this.formRating);
 
                 this.newComment = '';
-                this.formRating = 0;
                 this.formHover = 0;
+                this.recienPublicada = true;
 
+                // la nota se queda puesta: es la de la reseña que ya se ve
                 await this.cargarComentarios();
+                if (!this.hasOwnComment) this.formRating = 0;
+                setTimeout(() => { this.recienPublicada = false; }, 1600);
                 await this.cargarPromedioDeComunidad();
 
                 notificaciones.success("Your comment was published.", { title: "Comment posted" });
@@ -462,10 +469,10 @@ export default {
 
                 this.editingId = null;
                 this.newComment = '';
-                this.formRating = 0;
                 this.formHover = 0;
 
                 await this.cargarComentarios();
+                if (!this.hasOwnComment) this.formRating = 0;
                 await this.cargarPromedioDeComunidad();
 
                 notificaciones.success("Comment updated successfully.", { title: "Changes saved" });

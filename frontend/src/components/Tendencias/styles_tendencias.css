@@ -319,6 +319,7 @@
 }
 
 .tr-row__unit {
+    margin-left: 4px;
     font-size: 0.8125rem;
     font-weight: 400;
     color: var(--gd-ink-3);
@@ -380,6 +381,90 @@
 
 .tr-btn:hover {
     border-color: var(--gd-ink);
+}
+
+.tr-cifra {
+    display: inline-block;
+}
+
+.tr-row .tr-cifra {
+    text-align: right;
+}
+
+/* ── entrada: el primero se enciende y los demas llegan en orden ──
+   data-entra lo pone utils/entradas.js: sin el, todo esta a la vista */
+.tr-first__art {
+    position: relative;
+}
+
+.tr-first__luz {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: linear-gradient(to bottom, rgba(255, 240, 210, 0.8), rgba(255, 240, 210, 0.2) 65%, transparent);
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+}
+
+.tr-first[data-entra="espera"] .tr-first__art :deep(img) {
+    opacity: 0.16;
+}
+
+.tr-first[data-entra="espera"] .tr-first__text > *,
+.tr-list > li[data-entra="espera"] .tr-row {
+    opacity: 0;
+}
+
+.tr-list > li[data-entra="espera"] .tr-bar__fill {
+    transform: scaleX(0);
+}
+
+.tr-first[data-entra="si"] .tr-first__art :deep(img) {
+    animation: tr-encender 1100ms cubic-bezier(0.3, 0, 0.2, 1) var(--turno) backwards;
+}
+
+.tr-first[data-entra="si"] .tr-first__luz {
+    animation: tr-luz 1700ms ease-in-out calc(var(--turno) + 250ms);
+}
+
+.tr-first[data-entra="si"] .tr-first__text > * {
+    animation: tr-llegar 620ms var(--gd-ease) calc(var(--turno) + 420ms) backwards;
+}
+
+.tr-first[data-entra="si"] .tr-first__rank {
+    animation: tr-uno 900ms var(--gd-ease) calc(var(--turno) + 260ms) backwards;
+}
+
+.tr-list > li[data-entra="si"] .tr-row {
+    animation: tr-llegar 560ms var(--gd-ease) var(--turno) backwards;
+}
+
+.tr-bar__fill {
+    transform-origin: left;
+}
+
+.tr-list > li[data-entra="si"] .tr-bar__fill {
+    animation: tr-crecer 900ms var(--gd-ease) calc(var(--turno) + 160ms) backwards;
+}
+
+@keyframes tr-encender {
+    from { opacity: 0.16; }
+}
+
+@keyframes tr-luz {
+    40% { opacity: 1; }
+}
+
+@keyframes tr-uno {
+    from { opacity: 0; transform: translateY(32px); }
+}
+
+@keyframes tr-llegar {
+    from { opacity: 0; transform: translateY(12px); }
+}
+
+@keyframes tr-crecer {
+    from { transform: scaleX(0); }
 }
 
 /* ── responsive ── */
