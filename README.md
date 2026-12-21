@@ -19,7 +19,7 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 - **Recomendaciones propias:** un perfil de gustos calculado con los géneros y etiquetas de RAWG de la galería, ponderado por estado y por las reseñas del jugador (las malas restan). Cada sugerencia explica a qué juego de la galería se parece y el reparto evita que un solo juego las explique todas. En la ficha, una sala de juegos parecidos que excluye la saga y lo que ya está en la galería.
 - **Despliegue real:** backend en Google Cloud Run, base de datos en TiDB Cloud (compatible con MySQL), frontend en Cloudflare Pages y migraciones con Alembic.
 - **Sistema de diseño propio:** "Galería de coleccionista" documentado en `DESIGN.md`, con tema de noche y de día, animaciones ligadas al scroll con GSAP y versión estática completa para `prefers-reduced-motion`.
-- **Tests en CI:** 101 tests unitarios y 34 de contrato, ejecutados con GitHub Actions en cada push.
+- **Tests en CI:** 101 tests unitarios y 37 de contrato, ejecutados con GitHub Actions en cada push.
 
 ---
 
@@ -219,7 +219,13 @@ alembic -c migrations/alembic.ini stamp head
 python -m app.cli seed
 ```
 
-La seed solo crea usuarios normales, con contraseñas públicas: no la cargues en producción. Para tener un administrador, regístrate en la web y da el rol a tu cuenta:
+Crea 39 jugadores ficticios con sus gustos, su galería, 172 reseñas y partidas del reto diario (`app/database/seed_datos.py`). Se puede repetir: borra solo los suyos y los vuelve a crear. Cada uno recibe una contraseña aleatoria que no se guarda; para entrar con ellos en local, define `SEED_CLAVE` y usa `apodo@example.com`:
+
+```bash
+SEED_CLAVE=UnaClaveLocal1 python -m app.cli seed
+```
+
+La seed solo crea usuarios normales. Para tener un administrador, regístrate en la web y da el rol a tu cuenta:
 
 ```bash
 python -m app.cli hacer-admin tu-correo@gmail.com

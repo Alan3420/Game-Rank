@@ -11,7 +11,7 @@ from app.models.User import User
 from app.models.Comment import Comment
 from app.models.Favorite import Favorite
 from app.models.AddFavorite import AddFavorite
-from app.models.PuzzlePlay import PuzzlePlay  # noqa: F401  (crear-tablas)
+from app.models.PuzzlePlay import PuzzlePlay
 from app.repositories import user_repo
 
 
@@ -31,7 +31,7 @@ def main():
         db.create_all()
         print("Base de datos creada con éxito")
     elif orden == "seed":
-        seed(db, User, Comment, Favorite, AddFavorite)
+        seed(db, User, Comment, Favorite, AddFavorite, PuzzlePlay)
         print("Los datos de prueba han sido implementados")
     elif orden == "hacer-admin" and len(sys.argv) == 3:
         if not hacer_admin(sys.argv[2]):
