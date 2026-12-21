@@ -4,6 +4,7 @@
 // movimiento", la pagina cambia sin mas. Los estilos estan en styles/viaje.css.
 import { nextTick } from 'vue';
 import { leerCatalogo } from './recuerdoCatalogo.js';
+import { pulsable } from './pulsar.js';
 
 const FICHA = '/game/:id';
 const CATALOGO = '/content/overview';
@@ -62,13 +63,18 @@ export const obra = {
     el.addEventListener('click', (e) => {
       if (!e.metaKey && !e.ctrlKey && !e.shiftKey) recordar(el);
     }, true);
+    // al tacto, la obra cede un poco bajo el dedo
+    el._suelta = pulsable(el);
   },
   updated(el, { value }) {
     if (value === el._juego) return;
     borrar(el);
     apuntar(el, value);
   },
-  unmounted: borrar
+  unmounted(el) {
+    borrar(el);
+    if (el._suelta) el._suelta();
+  }
 };
 
 export function avanceDe(id) {
