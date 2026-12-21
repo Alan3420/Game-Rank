@@ -242,6 +242,10 @@ The comparator needs no endpoint of its own: it reads the two game pages plus th
 
 **Trends podium (`utils/entradas.js`).** Works wait until they scroll into view. The first place starts in the dark and its light comes on (1100ms); the brass 1 rises, then its label. The other places arrive in order, 75ms apart, with their bars growing and their figures counting up in reserved width, so nothing shifts. Each entry plays once per visit. Nothing is hidden without IntersectionObserver or with reduced motion.
 
+**The wall rearranges.** Filtering, sorting or paging the catalog never empties the wall: the current works dim to 40% while the answer arrives, then the ones that stay slide to their new place (680ms), the ones that go come down (200ms) and the new ones are hung behind them, 32ms apart. Skeletons are only for a wall with nothing on it. In the list view rows slide the same way and leaving rows give up their place at once. Only the latest request counts.
+
+**A series completed.** Hanging the last missing game of a series sends a light from its nail along the rail to both ends; nails, works and tally marks answer as it passes, and the rail stays lit (2px, full brass) for good. It plays once, only when the series is completed, and waits until the series is on screen. Gradients in moving pieces use plain `rgba()` stops: `transparent` or `color-mix()` stall the first frame by about 100ms.
+
 **Switching galleries (`styles/tema.css`, `base/ondaTema.js`, `cambiarTema` in `base/script_app.js`).** Changing theme is turning the gallery lights on or off, and each direction has its own gesture, both starting at the switch (the button in the header, or its icon in the account menu). Both open with a 460ms wind-up, then run as a View Transition.
 
 - **Night to day, an impact (1150ms).** Two thin brass rings close on the switch, which glows, shrinks and trembles. Then it kicks back and the day bursts out as a circle with a 140px feathered edge and a brass rim, fast at first and braking. A shock wave right behind the light pushes text, frames and images up to 24px outward and lets them settle.

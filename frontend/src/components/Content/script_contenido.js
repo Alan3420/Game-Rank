@@ -2,6 +2,7 @@ import { obtenerJuegosFiltrados } from "../../services/catalog_filters";
 import { obtenerJuegosDelCatalogo } from "../../services/resume_cards";
 import { agregarAFavoritos, consultarSiEsFavorito, quitarDeFavoritos } from "../../services/favorites_area";
 import { seEstaColgando } from "../../utils/colgar.js";
+import { cortarEntradas, medirHuecos, soltarHueco } from "../../utils/mudanza.js";
 import { listarEstadosDeJuego } from "../../services/user_game_status";
 import { notificaciones } from "../../store/notificaciones";
 import { estadoAutenticacion } from "../../store/autenticacion";
@@ -25,6 +26,8 @@ export default {
             currentPage: 1,
             totalCount: 0,
             loading: false,
+            // al volver de una ficha la pared ya estaba montada: no entra
+            aparece: true,
             STATUS_META,
             // "grid" (album de cartas) o "checklist" (tabla del set); vive
             // en la URL (?view=checklist) para poder compartirlo
@@ -44,6 +47,10 @@ export default {
     },
 
     computed: {
+
+        sinObras() {
+            return this.loading && this.games.length === 0;
+        },
 
         titulo() {
             if (this.game_name) {
@@ -155,6 +162,7 @@ export default {
         if (recuerdo) {
             Object.assign(this, recuerdo);
             this._recordada = true;
+            this.aparece = false;
         }
     },
 
@@ -221,7 +229,11 @@ export default {
 
         async cargarPagina(pagina) {
 
+            // si se vuelve a filtrar antes de que llegue la respuesta, solo
+            // cuenta la ultima
+            var pedido = this._pedido = (this._pedido || 0) + 1;
             this.loading = true;
+            this.aparece = true;
             this.currentPage = pagina;
 
             // Pagina y filtros viven en la URL: se mantienen al recargar
@@ -246,6 +258,16 @@ export default {
                     respuesta = await obtenerJuegosDelCatalogo(pagina, POR_PAGINA);
                 }
 
+                if (pedido !== this._pedido) {
+                    return;
+                }
+
+                if (this.$refs.pared) {
+                    medirHuecos(this.$refs.pared.$el);
+                    cortarEntradas(this.$refs.pared.$el, 'pared');
+                } else if (this.$refs.filas) {
+                    cortarEntradas(this.$refs.filas.$el, 'fila');
+                }
                 if (respuesta.games) {
                     this.games = respuesta.games;
                 } else {
@@ -267,23 +289,19 @@ export default {
                 // cargandose por detras para que la UI no espere
                 this.loading = false;
 
-                if (this.haySesion()) {
-                    this.favorites = new Set();
-                    var tareas = [];
-                    for (var i = 0; i < this.games.length; i++) {
-                        tareas.push(this.comprobarFavoritoInicial(this.games[i].id));
-                    }
-                    await Promise.all(tareas);
-                }
+                await this.refrescarFavoritos();
 
             } catch (error) {
+                if (pedido !== this._pedido) {
+                    return;
+                }
                 console.error(error);
                 this.games = [];
                 this.loading = false;
             }
         },
 
-        // en la ficha se pudo guardar o quitar el juego
+        // los que ya se conocen se quedan como estan mientras se comprueban
         async refrescarFavoritos() {
             if (!this.haySesion()) {
                 return;
@@ -297,7 +315,7 @@ export default {
             }));
             for (var i = 0; i < revisados.length; i++) {
                 var r = revisados[i];
-                if (!r) continue;
+                if (!r || seEstaColgando(r.id)) continue;
                 if (r.es) this.favorites.add(r.id);
                 else this.favorites.delete(r.id);
             }
@@ -350,17 +368,6 @@ export default {
             };
             this.filtrosAbiertos = false;
             this.cargarPagina(1);
-        },
-
-        async comprobarFavoritoInicial(gameId) {
-            try {
-                var data = await consultarSiEsFavorito(gameId);
-                if (data.is_favorite) {
-                    this.favorites.add(gameId);
-                }
-            } catch (error) {
-                console.error('Error verificando favorito ' + gameId + ':', error);
-            }
         },
 
         async alternarFavorito(gameId) {
@@ -416,8 +423,11 @@ export default {
             return this.favorites.has(juego.id) && this.juegoYaSalio(juego);
         },
 
+        soltarHueco,
+
         cambiarVista(nueva) {
             this.vista = nueva;
+            this.aparece = true;
             this.$router.replace({ query: this.consultaActual() });
         },
 

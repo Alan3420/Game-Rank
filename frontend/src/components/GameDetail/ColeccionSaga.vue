@@ -2,7 +2,7 @@
   <!-- La saga como coleccion: los juegos cuelgan de un rail en orden de
        salida. Lo que ya esta en la galeria se ve a color con su estado; lo
        que falta, apagado, con su boton para colgarlo; lo anunciado, al final. -->
-  <div ref="raiz" class="gs" :class="{ 'is-visible': visible }">
+  <div ref="raiz" class="gs" :class="{ 'is-visible': visible, 'is-completa': completa && !porEncender }">
     <div class="gs__head">
       <p class="gs__claim">{{ frase }}</p>
       <ol v-if="!invitado" class="gs__tally" aria-hidden="true">
@@ -24,7 +24,7 @@
         <ol class="gs__line">
           <li v-for="(entrada, i) in entradas" :key="entrada.id" class="gs__entry" :style="{ '--i': i }"
             :class="{ 'is-here': entrada.actual, 'is-owned': entrada.enGaleria || invitado, 'is-coming': entrada.pendienteDeSalir }"
-            :data-actual="entrada.actual ? '' : null">
+            :data-actual="entrada.actual ? '' : null" :data-juego="entrada.id" :data-marca="publicadas.indexOf(entrada)">
             <span class="gs__when">{{ entrada.cuando }}</span>
             <span class="gs__hook" aria-hidden="true"></span>
 
@@ -78,10 +78,12 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import GameImage from '../Image/GameImage.vue';
 import StatusIcon from '../CardWorld/StatusIcon.vue';
 import { STATUS_META } from '../../utils/statusMeta.js';
+import { recienColgado } from '../../utils/colgar.js';
+import { encenderRail } from '../../utils/railSaga.js';
 
 const props = defineProps({
   // el juego de la ficha, que RAWG no incluye en su propia saga
@@ -164,6 +166,54 @@ const frase = computed(function () {
   return tengo + ' of ' + total + ' in your gallery.';
 });
 
+const completa = computed(function () {
+  return !props.invitado && publicadas.value.length > 1
+    && publicadas.value.every(function (e) { return e.enGaleria; });
+});
+
+// la luz sale cuando el marco del ultimo ya se ha cerrado
+const TRAS_COLGAR = 620;
+const porEncender = ref(false);
+var aviso = null;
+var espera = 0;
+var apagar = null;
+
+function dejarLuz() {
+  clearTimeout(espera);
+  if (aviso) aviso.disconnect();
+  if (apagar) apagar();
+  aviso = null;
+  apagar = null;
+  porEncender.value = false;
+}
+
+// solo al completarla con el ultimo juego; si ya lo estaba no hay nada que
+// celebrar
+watch(completa, function (ahora) {
+  dejarLuz();
+  if (!ahora || !raiz.value) return;
+  var id = recienColgado(1500);
+  var suya = entradas.value.some(function (e) { return String(e.id) === id; });
+  if (!suya || !raiz.value.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // al completarla sobran el siguiente y el boton: que la pagina no salte
+  raiz.value.querySelectorAll('.gs__meta, .gs__line').forEach(function (el) {
+    el.style.minHeight = el.offsetHeight + 'px';
+  });
+  porEncender.value = true;
+
+  // se puede completar desde la barra de la ficha con la saga fuera de la
+  // vista: espera a que se llegue a ella
+  aviso = new IntersectionObserver(function (vistas) {
+    if (!vistas.some(function (v) { return v.isIntersecting; })) return;
+    aviso.disconnect();
+    espera = setTimeout(function () {
+      apagar = encenderRail(raiz.value, id, function () { porEncender.value = false; });
+    }, TRAS_COLGAR);
+  }, { threshold: 0.35 });
+  aviso.observe(raiz.value);
+});
+
 // lo primero que falta, en orden de salida
 const siguiente = computed(function () {
   var falta = publicadas.value.find(function (e) { return !e.enGaleria && !e.actual; });
@@ -226,6 +276,7 @@ onMounted(async function () {
 
 onBeforeUnmount(function () {
   window.removeEventListener('resize', medirDesplazamiento);
+  dejarLuz();
   if (vigia) vigia.disconnect();
 });
 </script>
@@ -354,6 +405,66 @@ onBeforeUnmount(function () {
 
 .gs.is-visible .gs__line::before {
   transform: none;
+}
+
+/* serie completa: el rail se queda encendido */
+.gs.is-completa .gs__line::before {
+  height: 2px;
+  opacity: 1;
+}
+
+.gs__line :deep(.gs__luces) {
+  --gs-calor: #C98A1E;
+  --gs-calor-0: rgba(201, 138, 30, 0);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .gs__line :deep(.gs__luces) {
+  --gs-calor: #FFE9BE;
+  --gs-calor-0: rgba(255, 233, 190, 0);
+}
+
+.gs__line :deep(.gs__encendido) {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--gd-brass);
+}
+
+.gs__line :deep(.gs__chispa) {
+  position: absolute;
+  top: 28px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--gs-calor);
+  box-shadow: 0 0 5px 1px var(--gs-calor), 0 0 20px 5px var(--gd-brass);
+}
+
+.gs__line :deep(.gs__chispa)::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  width: 110px;
+  height: 2px;
+  /* con color-mix o transparent el degradado congela la pagina la primera vez */
+  background: linear-gradient(to right, var(--gs-calor-0), var(--gs-calor));
+}
+
+.gs__line :deep(.gs__chispa--izq)::after {
+  right: auto;
+  left: 3px;
+  background: linear-gradient(to left, var(--gs-calor-0), var(--gs-calor));
 }
 
 .gs__entry {

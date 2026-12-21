@@ -119,14 +119,40 @@ export async function mudarDeSala(raiz, id, sala, cambiar) {
   setTimeout(function () { contarUna(raiz, sala); }, dura * 0.86);
 }
 
+var huecos = new WeakMap();
+
+function huecoDe(li) {
+  return { alto: li.offsetTop, izquierda: li.offsetLeft, ancho: li.offsetWidth };
+}
+
+// Cuando salen varias a la vez hay que medirlas antes: al soltar la primera
+// ya se han movido las demas
+export function medirHuecos(lista) {
+  Array.from(lista.children).map(function (li) { return [li, huecoDe(li)]; })
+    .forEach(function (par) { huecos.set(par[0], par[1]); });
+}
+
+// Vue no corta las entradas a medias al reordenar, y su animacion tapa el
+// desplazamiento: se cortan aqui y las que siguen acaban de aparecer aparte
+export async function cortarEntradas(lista, nombre) {
+  var activa = nombre + '-enter-active';
+  var medias = Array.from(lista.querySelectorAll(':scope > .' + activa)).map(function (li) {
+    return [li, getComputedStyle(li).opacity];
+  });
+  medias.forEach(function (par) { par[0].classList.remove(activa); });
+  await nextTick();
+  medias.forEach(function (par) {
+    if (!par[0].isConnected || par[0].classList.contains(nombre + '-leave-active')) return;
+    par[0].animate([{ opacity: par[1] }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+  });
+}
+
 // Al salir de una lista, la pieza deja su hueco enseguida para que las demas
 // se deslicen a su sitio en vez de saltar
 export function soltarHueco(li) {
-  var alto = li.offsetTop;
-  var izquierda = li.offsetLeft;
-  var ancho = li.offsetWidth;
+  var hueco = huecos.get(li) || huecoDe(li);
   li.style.position = 'absolute';
-  li.style.top = alto + 'px';
-  li.style.left = izquierda + 'px';
-  li.style.width = ancho + 'px';
+  li.style.top = hueco.alto + 'px';
+  li.style.left = hueco.izquierda + 'px';
+  li.style.width = hueco.ancho + 'px';
 }

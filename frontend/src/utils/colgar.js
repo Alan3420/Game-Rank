@@ -102,13 +102,13 @@ function retirar(el, espera) {
 }
 
 // la luz va suelta sobre la obra, no dentro del marco, para fundirse con ella
-function iluminar(el) {
+export function iluminar(el, espera) {
   var luz = document.createElement('span');
   luz.className = 'cuelga-luz';
   luz.setAttribute('aria-hidden', 'true');
   el.appendChild(luz);
   var a = luz.animate([{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], {
-    duration: 1300, delay: 380, easing: 'ease-in-out', fill: 'both'
+    duration: 1300, delay: espera === undefined ? 380 : espera, easing: 'ease-in-out', fill: 'both'
   });
   a.onfinish = function () { luz.remove(); };
 }
@@ -219,6 +219,11 @@ export async function alColgar(id, estado, peticion) {
   } finally {
     enCurso.delete(String(id));
   }
+}
+
+// El ultimo juego colgado, si acaba de pasar
+export function recienColgado(ms) {
+  return ultima && ultima.fase === 'alta' && performance.now() - ultima.cuando < ms ? ultima.id : null;
 }
 
 export function seEstaColgando(id) {

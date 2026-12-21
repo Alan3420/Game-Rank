@@ -30,32 +30,23 @@
 
     <section class="cat-shell cat-results" aria-labelledby="cat-title" :aria-busy="loading">
 
-      <!-- Cargando -->
-      <ul v-if="loading && vista === 'grid'" class="cat-grid" aria-hidden="true">
+      <!-- Cargando sin nada en la pared; si ya hay obras se quedan hasta que
+           llegan las nuevas y entonces se reordenan -->
+      <ul v-if="sinObras && vista === 'grid'" class="cat-grid" aria-hidden="true">
         <li v-for="n in 10" :key="n" class="cat-skel">
           <Skeleton class="cat-skel__art" radius="0" />
           <Skeleton width="78%" height="1.1rem" radius="2px" />
           <Skeleton width="40%" height="0.8rem" radius="2px" />
         </li>
       </ul>
-      <div v-else-if="loading" class="cat-table-skel" aria-hidden="true">
+      <div v-else-if="sinObras" class="cat-table-skel" aria-hidden="true">
         <Skeleton v-for="n in 10" :key="n" width="100%" height="56px" radius="0" />
       </div>
 
-      <!-- Sin resultados -->
-      <div v-else-if="games.length === 0" class="cat-empty">
-        <p class="cat-empty__title">Nothing on these walls.</p>
-        <p v-if="game_name" class="cat-empty__text">No games match "{{ game_name }}"{{ tieneFiltrosActivos ? ' with these filters' : '' }}. Check the spelling or try a shorter name.</p>
-        <p v-else class="cat-empty__text">No games match these filters. Remove one to widen the search.</p>
-        <div class="cat-empty__actions">
-          <button v-if="tieneFiltrosActivos" type="button" class="cat-btn" @click="limpiarFiltros">Clear filters</button>
-          <button v-if="game_name" type="button" class="cat-btn" @click="limpiarBusqueda">Clear search</button>
-        </div>
-      </div>
-
       <!-- Rejilla: la pared de la sala -->
-      <ul v-else-if="vista === 'grid'" class="cat-grid">
-        <li v-for="game in games" :key="game.id">
+      <TransitionGroup v-else-if="vista === 'grid'" ref="pared" tag="ul" name="pared" class="cat-grid" :class="{ 'is-espera': loading }"
+        :aria-hidden="games.length === 0 || null" :appear="aparece" @before-leave="soltarHueco">
+        <li v-for="(game, i) in games" :key="game.id" :style="{ '--turno': Math.min(i, 11) }">
           <MiniCard
             :game="game"
             :status="statuses.get(game.id) || null"
@@ -66,10 +57,10 @@
             @update:status="manejarActualizacionEstado"
           />
         </li>
-      </ul>
+      </TransitionGroup>
 
       <!-- Lista: el inventario de la sala -->
-      <div v-else class="cat-table-wrap">
+      <div v-else-if="games.length" class="cat-table-wrap" :class="{ 'is-espera': loading }">
         <table class="cat-table">
           <caption class="sr-only">{{ textoTotal }}, page {{ currentPage }}</caption>
           <thead>
@@ -96,8 +87,8 @@
               <th scope="col"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
-          <tbody>
-            <tr v-for="game in games" :key="game.id" class="cat-row cw-frame"
+          <TransitionGroup ref="filas" tag="tbody" name="fila" :appear="aparece">
+            <tr v-for="(game, i) in games" :key="game.id" class="cat-row cw-frame" :style="{ '--turno': Math.min(i, 11) }"
               :class="statuses.get(game.id) ? 'cw-frame--' + statuses.get(game.id) : ''">
               <td class="cat-row__game">
                 <router-link v-obra="game" :to="'/game/' + game.id" class="cat-row__link">
@@ -145,12 +136,23 @@
                 </button>
               </td>
             </tr>
-          </tbody>
+          </TransitionGroup>
         </table>
       </div>
 
+      <!-- Sin resultados -->
+      <div v-if="!sinObras && games.length === 0" class="cat-empty">
+        <p class="cat-empty__title">Nothing on these walls.</p>
+        <p v-if="game_name" class="cat-empty__text">No games match "{{ game_name }}"{{ tieneFiltrosActivos ? ' with these filters' : '' }}. Check the spelling or try a shorter name.</p>
+        <p v-else class="cat-empty__text">No games match these filters. Remove one to widen the search.</p>
+        <div class="cat-empty__actions">
+          <button v-if="tieneFiltrosActivos" type="button" class="cat-btn" @click="limpiarFiltros">Clear filters</button>
+          <button v-if="game_name" type="button" class="cat-btn" @click="limpiarBusqueda">Clear search</button>
+        </div>
+      </div>
+
       <Pagination
-        v-if="!loading && totalPaginas > 1"
+        v-if="!sinObras && games.length && totalPaginas > 1"
         :current-page="currentPage"
         :total-pages="totalPaginas"
         @update:current-page="cargarPagina"
