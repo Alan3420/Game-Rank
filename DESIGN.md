@@ -250,6 +250,8 @@ The comparator needs no endpoint of its own: it reads the two game pages plus th
 
 **Opening a public gallery (`/u/:nickname`).** The name and its line rise, then the best rated work goes from 16% to full light under a soft wash, its label arrives and its stars light one by one. Each room below draws its top line in the room pigment, which cools to the plain rule, and hangs its works 75ms apart when it is reached. Once per gallery and visit: coming back from a game finds the lights on.
 
+**Small gestures.** Going to another page brings it out of the dark in 220ms, opacity only and never on the way out, so nothing waits (`utils/cambioSala.js`; filters, tabs and travelling covers are left alone). Rare achievements, under 10% of players, catch a slanted brass reflection and their star jumps when they come into view. On the 404 page the picture lamp hesitates twice, stays lit and sways to rest.
+
 **Switching galleries (`styles/tema.css`, `base/ondaTema.js`, `cambiarTema` in `base/script_app.js`).** Changing theme is turning the gallery lights on or off, and each direction has its own gesture, both starting at the switch (the button in the header, or its icon in the account menu). Both open with a 460ms wind-up, then run as a View Transition.
 
 - **Night to day, an impact (1150ms).** Two thin brass rings close on the switch, which glows, shrinks and trembles. Then it kicks back and the day bursts out as a circle with a 140px feathered edge and a brass rim, fast at first and braking. A shock wave right behind the light pushes text, frames and images up to 24px outward and lets them settle.

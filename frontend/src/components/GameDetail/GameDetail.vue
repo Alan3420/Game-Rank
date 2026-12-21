@@ -458,6 +458,7 @@
 <script>
 import jsDetalles from "./script_GameDetail.js";
 import { montarExposicion } from "./exposicion.js";
+import { prepararEntradas } from '../../utils/entradas.js';
 import Skeleton from '../Skeleton/Skeleton.vue';
 import GameImage from '../Image/GameImage.vue';
 import ArteObra from './ArteObra.vue';
@@ -549,6 +550,15 @@ export default {
             this.$nextTick(this.prepararExposicion);
         },
 
+        // llegan aparte; los raros brillan cuando el scroll llega a ellos
+        async logros(lista) {
+            if (this._brillos) this._brillos.disconnect();
+            this._brillos = null;
+            if (!lista.length) return;
+            await this.$nextTick();
+            this._brillos = prepararEntradas(this.$refs.expo, '.gx-ach__item--rareza-raro');
+        },
+
         alturaCambiante() {
             var self = this;
             clearTimeout(this._refresco);
@@ -579,6 +589,7 @@ export default {
     beforeUnmount() {
         clearTimeout(this._refresco);
         this.desmontarExposicion();
+        if (this._brillos) this._brillos.disconnect();
         if (this._pie) this._pie.disconnect();
     },
 

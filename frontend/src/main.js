@@ -4,6 +4,7 @@ import router from "./router/index.js";
 import PrimeVue from "primevue/config";
 import { activable } from "./utils/activable.js";
 import { obra, prepararViajes } from "./utils/viajeObra.js";
+import { prepararSalas } from './utils/cambioSala.js';
 import { cuelga } from "./utils/colgar.js";
 import { iniciarApertura } from "./apertura/apertura.js";
 
@@ -25,6 +26,7 @@ app.directive("activable", activable);
 app.directive("obra", obra);
 app.directive("cuelga", cuelga);
 prepararViajes(router);
+prepararSalas(router);
 
 iniciarApertura(router);
 app.mount("#app");

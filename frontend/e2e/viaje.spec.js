@@ -68,14 +68,16 @@ test('al volver, el catalogo sigue en su pagina y su scroll sin pedirlo otra vez
   const pieza = page.getByRole('link', { name: 'Game 215' });
   await pieza.scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollBy(0, 80));
-  const antes = await page.evaluate(() => scrollY);
-  expect(antes).toBeGreaterThan(100);
+  // al pulsar, no antes: Playwright puede mover la pagina para hacer clic
+  await page.evaluate(() => document.addEventListener('click', () => { window.__alPulsar = scrollY; }, { capture: true, once: true }));
   const pedidas = () => llamadas.filter((l) => l.ruta === '/content/catalog').length;
   const n = pedidas();
 
   await pieza.click();
   await expect(page.locator('.gx-expo')).toHaveAttribute('aria-busy', 'false');
   await expect(page).toHaveURL(/\/game\/215$/);
+  const antes = await page.evaluate(() => window.__alPulsar);
+  expect(antes).toBeGreaterThan(100);
   await page.getByRole('button', { name: 'Catalog' }).click();
 
   await expect(page).toHaveURL(/\/content\/overview\?page=3$/);

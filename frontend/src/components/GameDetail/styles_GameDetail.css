@@ -855,6 +855,59 @@
     border-color: color-mix(in srgb, var(--gd-brass) 55%, var(--gd-rule));
 }
 
+/* al llegar a el, un reflejo recorre el logro raro y salta su estrella */
+.gx-ach__item--rareza-raro {
+    position: relative;
+    overflow: hidden;
+}
+
+.gx-ach__item--rareza-raro::before,
+.gx-ach__item--rareza-raro::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.gx-ach__item--rareza-raro::before {
+    border: 1px solid var(--gd-brass);
+}
+
+.gx-ach__item--rareza-raro::after {
+    width: 45%;
+    background: linear-gradient(to right, rgba(255, 233, 190, 0), rgba(255, 233, 190, 0.28) 50%, rgba(255, 233, 190, 0));
+}
+
+:root:not([data-theme="dark"]) .gx-ach__item--rareza-raro::after {
+    background: linear-gradient(to right, rgba(214, 158, 56, 0), rgba(214, 158, 56, 0.28) 50%, rgba(214, 158, 56, 0));
+}
+
+.gx-ach__item--rareza-raro[data-entra="si"]::before {
+    animation: gx-ach-borde 1500ms ease-out calc(var(--turno) + 380ms);
+}
+
+.gx-ach__item--rareza-raro[data-entra="si"]::after {
+    animation: gx-ach-reflejo 950ms cubic-bezier(0.45, 0.05, 0.3, 1) calc(var(--turno) + 380ms);
+}
+
+.gx-ach__item--rareza-raro[data-entra="si"] .gx-rarity {
+    animation: gx-ach-estrella 700ms var(--gd-ease) calc(var(--turno) + 620ms);
+}
+
+@keyframes gx-ach-borde {
+    30% { opacity: 1; }
+}
+
+@keyframes gx-ach-reflejo {
+    0% { opacity: 1; transform: translateX(-130%) skewX(-16deg); }
+    100% { opacity: 1; transform: translateX(255%) skewX(-16deg); }
+}
+
+@keyframes gx-ach-estrella {
+    30% { transform: scale(1.5) rotate(18deg); }
+}
+
 .gx-ach__img {
     display: grid;
     flex-shrink: 0;
