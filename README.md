@@ -19,7 +19,7 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 - **Recomendaciones propias:** un perfil de gustos calculado con los géneros y etiquetas de RAWG de la galería, ponderado por estado y por las reseñas del jugador (las malas restan). Cada sugerencia explica a qué juego de la galería se parece y el reparto evita que un solo juego las explique todas. En la ficha, una sala de juegos parecidos que excluye la saga y lo que ya está en la galería.
 - **Despliegue real:** backend en Google Cloud Run, base de datos en TiDB Cloud (compatible con MySQL), frontend en Cloudflare Pages y migraciones con Alembic.
 - **Sistema de diseño propio:** "Galería de coleccionista" documentado en `DESIGN.md`, con tema de noche y de día, animaciones ligadas al scroll con GSAP y versión estática completa para `prefers-reduced-motion`.
-- **Tests en CI:** 101 tests unitarios y 33 de contrato, ejecutados con GitHub Actions en cada push.
+- **Tests en CI:** 101 tests unitarios y 34 de contrato, ejecutados con GitHub Actions en cada push.
 
 ---
 
@@ -71,7 +71,7 @@ Game-Rank/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py            # aplicación FastAPI (middlewares, CORS, routers)
-│   │   ├── cli.py             # crear-tablas y seed
+│   │   ├── cli.py             # crear-tablas, seed y hacer-admin
 │   │   ├── api/
 │   │   │   ├── routers/       # endpoints: acceso, contenido, cuenta, comentarios, favoritos, tendencias
 │   │   │   ├── esquemas.py    # cuerpos de las peticiones (Pydantic)
@@ -217,6 +217,12 @@ alembic -c migrations/alembic.ini stamp head
 
 ```bash
 python -m app.cli seed
+```
+
+La seed solo crea usuarios normales, con contraseñas públicas: no la cargues en producción. Para tener un administrador, regístrate en la web y da el rol a tu cuenta:
+
+```bash
+python -m app.cli hacer-admin tu-correo@gmail.com
 ```
 
 **Paso 7 — Arrancar el servidor:**

@@ -9,6 +9,10 @@ from datetime import date
 CLAVE_API_RAWG = os.getenv('RAWG_API_KEY')
 URL_BASE = "https://api.rawg.io/api"
 
+# segundos para conectar y para recibir la respuesta. RAWG tarda a veces mas
+# de 5 en las listas grandes, y con la cache vacia eso acababa en un 500
+ESPERA_RAWG = (5, 12)
+
 
 # Conexiones reutilizadas con RAWG (keep-alive): sin esto cada llamada abre
 # una conexion HTTPS nueva
@@ -70,7 +74,7 @@ def _peticion_con_cache(endpoint, params=None):
     respuesta = _sesion_http.get(
         f"{URL_BASE}{endpoint}",
         params=parametros_finales,
-        timeout=5
+        timeout=ESPERA_RAWG
     )
 
     if respuesta.status_code != 200:

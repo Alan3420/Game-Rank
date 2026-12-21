@@ -54,3 +54,12 @@ def test_borrar_cuenta_propia(api):
     verificar("cuenta_borrar_otra_vez", *api.delete("/settings/account", token=t1)[:2])
     estado, _, _ = api.post("/user/login", json={"email": "jugador1@gmail.com", "password": "Clave12345"})
     assert estado == 401
+
+
+def test_hacer_admin_desde_la_consola(api):
+    from app.cli import hacer_admin
+    api.registrar(1)
+    assert hacer_admin("jugador1@gmail.com") is True
+    assert hacer_admin("nadie@gmail.com") is False
+    _, cuerpo, _ = api.post("/user/login", json={"email": "jugador1@gmail.com", "password": "Clave12345"})
+    assert cuerpo["user"]["role"] == "admin"
