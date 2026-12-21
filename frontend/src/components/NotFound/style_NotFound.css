@@ -205,7 +205,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
     text-decoration: none;
-    transition: opacity 160ms ease, border-color 160ms ease;
+    transition: opacity var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease;
 }
 
 .nf-btn--solid {

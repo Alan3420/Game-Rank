@@ -72,7 +72,7 @@
     color: var(--gd-ink-3);
     font-size: 0.875rem;
     text-decoration: none;
-    transition: color 160ms ease;
+    transition: color var(--gd-t-estado) ease;
 }
 
 .toc-link:hover {

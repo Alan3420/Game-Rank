@@ -640,7 +640,7 @@ onBeforeUnmount(() => {
 }
 
 .nw-modal.is-closing {
-  animation: nw-modal-sale 320ms cubic-bezier(0.5, 0, 0.75, 0) both;
+  animation: nw-modal-sale 320ms var(--gd-ease-in) both;
 }
 
 .nw-modal.is-closing::backdrop {
@@ -689,7 +689,7 @@ onBeforeUnmount(() => {
   background: none;
   color: var(--gd-ink-2);
   cursor: pointer;
-  transition: color 200ms ease, border-color 200ms ease, transform 400ms var(--gd-ease);
+  transition: color var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease, transform 400ms var(--gd-ease);
 }
 
 .nw-modal__close:hover {
@@ -1121,7 +1121,7 @@ onBeforeUnmount(() => {
   gap: 8px;
   width: min(320px, 60%);
   margin: 0;
-  animation: nw-colgar 800ms var(--gd-ease) both;
+  animation: pared-bajar 900ms var(--gd-ease) both;
 }
 
 .nw-second img {
@@ -1459,10 +1459,6 @@ onBeforeUnmount(() => {
   to { opacity: 1; transform: none; }
 }
 
-@keyframes nw-colgar {
-  from { opacity: 0; transform: translateY(-12px) rotate(-1deg); }
-  to { opacity: 1; transform: none; }
-}
 
 @keyframes nw-brillo {
   to { transform: translateX(110%); }

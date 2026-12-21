@@ -97,7 +97,7 @@
     color: var(--gd-ink);
     font: inherit;
     font-size: 1rem;
-    transition: border-color 160ms ease;
+    transition: border-color var(--gd-t-estado) ease;
 }
 
 .au-input:hover {
@@ -209,7 +209,7 @@
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: opacity 160ms ease, transform 160ms var(--gd-ease);
+    transition: opacity var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .au-submit:hover:not(:disabled) {

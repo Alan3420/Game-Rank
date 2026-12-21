@@ -3,8 +3,8 @@
 // fijo, que cuenta una mas; en movil no lo hay y se va hacia su sala.
 import { nextTick } from 'vue';
 import { aplazarMarco } from './colgar.js';
+import { SALE, VIAJE } from './movimiento.js';
 
-var CURVA = 'cubic-bezier(0.5, 0.05, 0.1, 1)';
 
 function pieza(raiz, id) {
   return raiz.querySelector('[data-pieza="' + id + '"]');
@@ -23,7 +23,7 @@ function contarUna(raiz, sala) {
       { scale: 1 },
       { scale: 1.5, color: getComputedStyle(el).getPropertyValue('--gd-frame'), offset: 0.35 },
       { scale: 1 }
-    ], { duration: 620, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    ], { duration: 620, easing: SALE });
   });
 }
 
@@ -38,7 +38,7 @@ function volarASuHueco(obra, desde, hasta) {
   obra.animate([
     { transform: 'translate(' + dx + 'px, ' + dy + 'px)' },
     { transform: 'none' }
-  ], { duration: dura, easing: CURVA });
+  ], { duration: dura, easing: VIAJE });
   // se separa de la pared por el camino
   obra.animate([{ scale: desde.width / hasta.width }, { scale: 1.05, offset: 0.45 }, { scale: 1 }],
     { duration: dura, easing: 'ease-in-out' });
@@ -69,7 +69,7 @@ function volarAlIndice(foto, desde, enlace) {
     { transform: 'none', opacity: 1 },
     { opacity: 1, offset: 0.72 },
     { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + 26 / desde.width + ')', opacity: 0 }
-  ], { duration: dura, easing: CURVA, fill: 'forwards' }).onfinish = function () { copia.remove(); };
+  ], { duration: dura, easing: VIAJE, fill: 'forwards' }).onfinish = function () { copia.remove(); };
   return dura;
 }
 

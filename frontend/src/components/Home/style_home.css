@@ -101,7 +101,7 @@
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-    transition: opacity 160ms ease, border-color 160ms ease, transform 160ms var(--gd-ease);
+    transition: opacity var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .hm-btn:active:not(:disabled) {
@@ -158,7 +158,7 @@
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, var(--gd-ink) 35%, transparent);
     text-underline-offset: 4px;
-    transition: text-decoration-color 160ms ease;
+    transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
 .hm-link:hover {
@@ -167,7 +167,7 @@
 
 .hm-link .pi {
     font-size: 0.8125rem;
-    transition: transform 200ms var(--gd-ease);
+    transition: transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .hm-link:hover .pi {
@@ -287,7 +287,7 @@
     text-decoration: underline;
     text-decoration-color: transparent;
     text-underline-offset: 3px;
-    transition: text-decoration-color 160ms ease;
+    transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
 .hm-screen__name:hover {
@@ -454,7 +454,7 @@
     background: rgba(10, 8, 6, 0.45);
     color: var(--hm-light-ink);
     cursor: pointer;
-    transition: border-color 160ms ease;
+    transition: border-color var(--gd-t-estado) ease;
 }
 
 .hm-play:hover {
@@ -618,7 +618,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
-    transition: color 160ms ease;
+    transition: color var(--gd-t-estado) ease;
 }
 
 .hm-tabs__btn:hover {
@@ -784,7 +784,7 @@
     text-decoration: underline;
     text-decoration-color: transparent;
     text-underline-offset: 3px;
-    transition: text-decoration-color 160ms ease;
+    transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
 .hm-row:hover .hm-row__name {
@@ -846,7 +846,7 @@
     background: transparent;
     color: var(--gd-ink);
     cursor: pointer;
-    transition: border-color 160ms ease, opacity 160ms ease;
+    transition: border-color var(--gd-t-estado) ease, opacity var(--gd-t-estado) ease;
 }
 
 .hm-pager__btn:hover:not(:disabled) {

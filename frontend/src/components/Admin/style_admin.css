@@ -57,7 +57,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
     text-decoration: none;
-    transition: color 160ms ease, border-color 160ms ease;
+    transition: color var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease;
 }
 
 .ad-nav__link:hover {
@@ -105,7 +105,7 @@
     color: var(--gd-ink);
     font: inherit;
     font-size: 0.9375rem;
-    transition: border-color 160ms ease;
+    transition: border-color var(--gd-t-estado) ease;
 }
 
 .ad-search input::placeholder {
@@ -165,7 +165,7 @@
 }
 
 .ad-table tbody tr {
-    transition: background-color 120ms ease;
+    transition: background-color var(--gd-t-estado) ease;
 }
 
 .ad-table tbody tr:hover {
@@ -257,7 +257,7 @@
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 160ms ease;
+    transition: border-color var(--gd-t-estado) ease;
 }
 
 .ad-btn:hover {
@@ -276,7 +276,7 @@
     color: var(--gd-ink-3);
     vertical-align: middle;
     cursor: pointer;
-    transition: color 160ms ease, background-color 160ms ease;
+    transition: color var(--gd-t-estado) ease, background-color var(--gd-t-estado) ease;
 }
 
 .ad-icon-btn--danger:hover {

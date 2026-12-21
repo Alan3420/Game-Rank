@@ -37,6 +37,7 @@ import GameImage from '../Image/GameImage.vue';
 import { STATUS_META } from '../../utils/statusMeta.js';
 import { alCambiarEstado } from '../../utils/colgar.js';
 import { prepararEntradas } from '../../utils/entradas.js';
+import { VIAJE } from '../../utils/movimiento.js';
 
 // Portada del invitado: las cuatro salas en una pared y un juego que cambia
 // de sala delante de quien mira. Al llegar se cuelga en "Pending" y pasa
@@ -47,7 +48,6 @@ defineProps({ juego: { type: Object, required: true } });
 const SALAS = ['jugando', 'pendiente', 'pausado', 'completado'];
 const NUMERALES = ['I', 'II', 'III', 'IV'];
 const ID_DEMO = 'demo-salas';
-const CURVA = 'cubic-bezier(0.5, 0.05, 0.1, 1)';
 
 const raiz = ref(null);
 const obra = ref(null);
@@ -91,7 +91,7 @@ async function mover(clave) {
   // cada vuelo se suma al que siga en marcha: cambiar de idea a mitad no
   // da saltos ni frena la obra en seco
   el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0px, 0px)' }],
-    { duration: dura, easing: CURVA, composite: 'add' });
+    { duration: dura, easing: VIAJE, composite: 'add' });
 
   // cuelga de su clavo: por el camino se queda atras y al frenar se pasa
   const g = Math.abs(dx) < 20 ? 0 : 3.4 * -Math.sign(dx);
@@ -303,7 +303,7 @@ onBeforeUnmount(() => {
 @keyframes cs-aparecer { from { opacity: 0; } }
 
 @keyframes cs-colgar {
-  0% { transform: translateY(-26px) rotate(-2.2deg); animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1); }
+  0% { transform: translateY(-26px) rotate(-2.2deg); animation-timing-function: var(--gd-ease-vaiven); }
   34% { transform: rotate(1.5deg); animation-timing-function: ease-in-out; }
   60% { transform: rotate(-0.8deg); animation-timing-function: ease-in-out; }
   82% { transform: rotate(0.3deg); animation-timing-function: ease-in-out; }

@@ -48,7 +48,7 @@
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
-  transition: color 160ms ease;
+  transition: color var(--gd-t-estado) ease;
 }
 
 /* la sala en la que estas: una linea de laton bajo el nombre */
@@ -102,7 +102,7 @@
   background: transparent;
   color: var(--gd-ink);
   font-size: 0.9375rem;
-  transition: border-color 160ms ease;
+  transition: border-color var(--gd-t-estado) ease;
 }
 
 .sh-search__input::placeholder {
@@ -140,7 +140,7 @@
   background: transparent;
   color: var(--gd-ink-2);
   cursor: pointer;
-  transition: color 160ms ease, border-color 160ms ease, transform 160ms var(--gd-ease);
+  transition: color var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .sh-icon-btn:hover {
@@ -177,7 +177,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
-  transition: opacity 160ms ease, transform 160ms var(--gd-ease);
+  transition: opacity var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .sh-btn:hover {
@@ -203,7 +203,7 @@
   border-radius: 999px;
   background: transparent;
   cursor: pointer;
-  transition: transform 160ms var(--gd-ease);
+  transition: transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .sh-user__btn:active {
@@ -291,11 +291,11 @@
 }
 
 .sh-pop-enter-active {
-  transition: opacity 180ms var(--gd-ease), transform 180ms var(--gd-ease);
+  transition: opacity var(--gd-t-menu) var(--gd-ease), transform var(--gd-t-menu) var(--gd-ease);
 }
 
 .sh-pop-leave-active {
-  transition: opacity 120ms ease, transform 120ms ease;
+  transition: opacity var(--gd-t-salida) ease, transform var(--gd-t-salida) ease;
 }
 
 .sh-pop-enter-from,

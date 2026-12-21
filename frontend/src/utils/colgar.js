@@ -8,12 +8,11 @@
 //   v-cuelga.estado="id"  igual, pero solo al cambiar el estado
 //   v-cuelga.latido="id"  un icono: late al colgarse
 import { nextTick } from 'vue';
+import { SALE, RECORRE } from './movimiento.js';
 
 var VIVO = 1400;
 // pasado el 1 las dos puntas se han encontrado abajo y la linea se ha enfriado
 var CERRADO = 1.16;
-var SALE = 'cubic-bezier(0.16, 1, 0.3, 1)';
-var RECORRE = 'cubic-bezier(0.45, 0.05, 0.2, 1)';
 var TONOS = { pendiente: '--gd-pending', jugando: '--gd-playing', pausado: '--gd-paused', completado: '--gd-completed' };
 
 // id -> elementos en pantalla que representan ese juego

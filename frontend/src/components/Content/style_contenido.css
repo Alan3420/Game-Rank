@@ -93,7 +93,7 @@
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 150ms ease, color 150ms ease;
+    transition: background-color var(--gd-t-estado) ease, color var(--gd-t-estado) ease;
 }
 
 .cat-switch__btn .pi {
@@ -138,7 +138,7 @@
 /* en la lista las filas no se pueden soltar de la tabla: la que se va deja
    su sitio en el acto */
 .fila-move {
-    transition: transform 620ms cubic-bezier(0.5, 0.05, 0.1, 1);
+    transition: transform 620ms var(--gd-ease-viaje);
 }
 
 .fila-leave-active {
@@ -216,7 +216,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 150ms ease;
+    transition: border-color var(--gd-t-estado) ease;
 }
 
 /* ── lista ── */
@@ -325,7 +325,7 @@
     text-decoration: underline;
     text-decoration-color: transparent;
     text-underline-offset: 4px;
-    transition: text-decoration-color 150ms ease;
+    transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
 .cat-row__date {
@@ -377,7 +377,7 @@
     background: transparent;
     color: var(--gd-ink-3);
     cursor: pointer;
-    transition: background-color 150ms ease, color 150ms ease;
+    transition: background-color var(--gd-t-estado) ease, color var(--gd-t-estado) ease;
 }
 
 .cat-row__status .cat-icon-btn {
@@ -407,7 +407,7 @@
 }
 
 .gsd-enter-active {
-    transition: opacity 160ms var(--gd-ease), transform 160ms var(--gd-ease);
+    transition: opacity 160ms var(--gd-ease), transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .gsd-leave-active {

@@ -10,7 +10,18 @@
     /* tipografia: Gloock para titulos (solo peso 400), Hanken Grotesk para todo lo demas */
     --gd-font-display: 'Gloock', Georgia, serif;
     --gd-font-text: 'Hanken Grotesk Variable', system-ui, sans-serif;
-    --gd-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    /* movimiento: seis curvas y cuatro tiempos para toda la galeria.
+       Las curvas, en JS, estan en utils/movimiento.js */
+    --gd-ease: cubic-bezier(0.16, 1, 0.3, 1);            /* sale: llega deprisa y se posa */
+    --gd-ease-in: cubic-bezier(0.55, 0, 0.7, 0.2);       /* se va: acelera al irse */
+    --gd-ease-viaje: cubic-bezier(0.5, 0.05, 0.1, 1);    /* una obra cambia de sitio */
+    --gd-ease-recorre: cubic-bezier(0.45, 0.05, 0.2, 1); /* una luz o un trazo que cruza la pieza */
+    --gd-ease-luz: cubic-bezier(0.3, 0, 0.2, 1);         /* una luz que sube hasta encenderse */
+    --gd-ease-vaiven: cubic-bezier(0.3, 0.6, 0.4, 1);    /* el balanceo del cuadro recien colgado */
+    --gd-t-salida: 120ms;  /* lo que se cierra */
+    --gd-t-estado: 160ms;  /* hover, color, pulsar, interruptores */
+    --gd-t-menu: 180ms;    /* menus y desplegables al abrirse */
+    --gd-t-capa: 240ms;    /* modales, avisos, el panel y las piezas que entran o salen */
 
     /* galeria de dia */
     --gd-ground: #F4F2EE;

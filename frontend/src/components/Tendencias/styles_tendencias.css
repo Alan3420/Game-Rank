@@ -74,7 +74,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
     text-decoration: none;
-    transition: color 160ms ease;
+    transition: color var(--gd-t-estado) ease;
 }
 
 .tr-index__link:hover {
@@ -183,7 +183,7 @@
     text-decoration: underline;
     text-decoration-color: transparent;
     text-underline-offset: 4px;
-    transition: text-decoration-color 160ms ease;
+    transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
 .tr-first:hover .tr-first__name {
@@ -290,7 +290,7 @@
     text-decoration: underline;
     text-decoration-color: transparent;
     text-underline-offset: 3px;
-    transition: text-decoration-color 160ms ease;
+    transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
 .tr-row:hover .tr-row__name {
@@ -417,7 +417,7 @@
 }
 
 .tr-first[data-entra="si"] .tr-first__art :deep(img) {
-    animation: tr-encender 1100ms cubic-bezier(0.3, 0, 0.2, 1) var(--turno) backwards;
+    animation: tr-encender 1100ms var(--gd-ease-luz) var(--turno) backwards;
 }
 
 .tr-first[data-entra="si"] .tr-first__luz {

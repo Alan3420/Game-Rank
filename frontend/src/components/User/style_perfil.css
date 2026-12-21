@@ -39,7 +39,7 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: opacity 150ms ease, border-color 150ms ease, transform 160ms var(--gd-ease);
+    transition: opacity var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .pf-btn:active:not(:disabled) {
@@ -78,7 +78,7 @@
     background: transparent;
     color: var(--gd-ink-3);
     cursor: pointer;
-    transition: background-color 150ms ease, color 150ms ease;
+    transition: background-color var(--gd-t-estado) ease, color var(--gd-t-estado) ease;
 }
 
 .pf-icon-btn:disabled {
@@ -191,7 +191,7 @@
     font-size: 0.9375rem;
     font-weight: 500;
     text-decoration: none;
-    transition: color 150ms ease;
+    transition: color var(--gd-t-estado) ease;
 }
 
 .pf-rooms-nav__link .status-icon {
@@ -318,7 +318,7 @@
 /* piezas que entran o salen de una sala */
 .pf-piece-enter-active,
 .pf-piece-leave-active {
-    transition: opacity 260ms var(--gd-ease), transform 260ms var(--gd-ease);
+    transition: opacity var(--gd-t-capa) var(--gd-ease), transform var(--gd-t-capa) var(--gd-ease);
 }
 
 .pf-piece-enter-from,
@@ -531,7 +531,7 @@
     text-decoration: underline;
     text-decoration-color: transparent;
     text-underline-offset: 4px;
-    transition: text-decoration-color 150ms ease;
+    transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
 .pf-review__stars {
@@ -692,7 +692,7 @@
     height: 24px;
     border: 1px solid var(--gd-rule-strong);
     border-radius: 2px;
-    transition: background-color 180ms ease, border-color 180ms ease;
+    transition: background-color var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease;
 }
 
 .pf-switch__track::after {
@@ -704,7 +704,7 @@
     height: 16px;
     border-radius: 1px;
     background: var(--gd-ink-3);
-    transition: transform 220ms var(--gd-ease), background-color 180ms ease;
+    transition: transform var(--gd-t-estado) var(--gd-ease), background-color var(--gd-t-estado) ease;
 }
 
 .pf-switch__input:checked + .pf-switch__track {
@@ -752,7 +752,7 @@
     text-align: left;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 150ms ease;
+    transition: background-color var(--gd-t-estado) ease;
 }
 
 .pf-link-row .pi {
@@ -775,12 +775,12 @@
 /* el panel entra desde su borde y sale por el mismo */
 .pf-drawer-enter-active,
 .pf-drawer-leave-active {
-    transition: opacity 220ms var(--gd-ease);
+    transition: opacity var(--gd-t-capa) var(--gd-ease);
 }
 
 .pf-drawer-enter-active .pf-drawer,
 .pf-drawer-leave-active .pf-drawer {
-    transition: transform 260ms var(--gd-ease);
+    transition: transform var(--gd-t-capa) var(--gd-ease);
 }
 
 .pf-drawer-enter-from,
@@ -845,7 +845,7 @@
     background: var(--gd-face);
     color: var(--gd-ink);
     font-size: 0.95rem;
-    transition: border-color 150ms ease;
+    transition: border-color var(--gd-t-estado) ease;
 }
 
 .form-input::placeholder {

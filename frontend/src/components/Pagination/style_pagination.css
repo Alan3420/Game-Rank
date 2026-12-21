@@ -28,7 +28,7 @@
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    transition: color 150ms ease, background-color 150ms ease;
+    transition: color var(--gd-t-estado) ease, background-color var(--gd-t-estado) ease;
 }
 
 .page-btn.is-active {

@@ -221,7 +221,7 @@ async function manejarEliminacionEstado() {
     color: var(--gd-ink);
     text-align: left;
     cursor: pointer;
-    transition: background-color 150ms ease;
+    transition: background-color var(--gd-t-estado) ease;
 }
 
 .gsd-option::before {
@@ -233,7 +233,7 @@ async function manejarEliminacionEstado() {
     width: 2px;
     background: var(--gd-frame);
     opacity: 0;
-    transition: opacity 150ms ease;
+    transition: opacity var(--gd-t-estado) ease;
 }
 
 .gsd-option.is-active::before {
@@ -307,7 +307,7 @@ async function manejarEliminacionEstado() {
     font-weight: 600;
     text-align: left;
     cursor: pointer;
-    transition: background-color 150ms ease;
+    transition: background-color var(--gd-t-estado) ease;
 }
 
 @media (hover: hover) and (pointer: fine) {

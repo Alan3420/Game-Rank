@@ -247,7 +247,7 @@ onMounted(() => cargar());
   background: transparent;
   color: var(--gd-ink);
   cursor: pointer;
-  transition: border-color 160ms ease;
+  transition: border-color var(--gd-t-estado) ease;
 }
 
 .td-today {
@@ -348,7 +348,7 @@ onMounted(() => cargar());
 .td-arrancar-leave-active,
 .td-volver-enter-active {
   z-index: 2;
-  transition: transform 520ms cubic-bezier(0.55, 0, 0.7, 0.25), opacity 520ms ease;
+  transition: transform 520ms var(--gd-ease-in), opacity 520ms ease;
 }
 
 .td-arrancar-leave-to {
@@ -581,7 +581,7 @@ onMounted(() => cargar());
 @media (prefers-reduced-motion: reduce) {
   .td-arrancar-leave-active,
   .td-volver-enter-active {
-    transition: opacity 160ms ease;
+    transition: opacity var(--gd-t-estado) ease;
   }
 
   .td-arrancar-leave-to,

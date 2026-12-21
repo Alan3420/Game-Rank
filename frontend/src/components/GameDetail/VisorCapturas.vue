@@ -37,6 +37,7 @@
 
 <script setup>
 import { nextTick, onBeforeUnmount, ref } from 'vue';
+import { VIAJE } from '../../utils/movimiento.js';
 
 const props = defineProps({
   obras: { type: Array, required: true },
@@ -45,7 +46,6 @@ const props = defineProps({
 });
 const emit = defineEmits(['cambia']);
 
-const CURVA = 'cubic-bezier(0.5, 0.05, 0.1, 1)';
 const CERCA = 2.4;
 
 const visor = ref(null);
@@ -131,7 +131,7 @@ async function abrir(i) {
     obra.style.opacity = '';
     oscurecer(1, 420);
     vuelo = obra.animate([{ transform: hacia(caja, obra.getBoundingClientRect()) }, { transform: 'none' }],
-      { duration: 560, easing: CURVA });
+      { duration: 560, easing: VIAJE });
   }
   vaciar(colgada);
   puesta.value = true;
@@ -166,7 +166,7 @@ function cerrar() {
     vuelo.onfinish = () => terminar(i);
     return;
   }
-  vuelo = obra.animate([{ transform: hacia(desde, sitio) }, { transform: hacia(meta, sitio) }], { duration: 440, easing: CURVA, fill: 'forwards' });
+  vuelo = obra.animate([{ transform: hacia(desde, sitio) }, { transform: hacia(meta, sitio) }], { duration: 440, easing: VIAJE, fill: 'forwards' });
   vuelo.onfinish = () => terminar(i);
 
   // si entretanto se hace scroll, la obra sigue a su marco
@@ -410,7 +410,7 @@ defineExpose({ abrir });
   aspect-ratio: var(--proporcion);
   object-fit: cover;
   background: #15120F;
-  transition: translate 320ms cubic-bezier(0.16, 1, 0.3, 1), scale 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: translate 320ms var(--gd-ease), scale 320ms var(--gd-ease);
   user-select: none;
   -webkit-touch-callout: none;
 }
@@ -426,7 +426,7 @@ defineExpose({ abrir });
   background: #0B0907;
   color: inherit;
   cursor: pointer;
-  transition: border-color 160ms ease, opacity 160ms ease;
+  transition: border-color var(--gd-t-estado) ease, opacity var(--gd-t-estado) ease;
 }
 
 .vc__btn:disabled {
@@ -485,7 +485,7 @@ defineExpose({ abrir });
   height: 1px;
   background: #C9A466;
   transform-origin: left;
-  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 420ms var(--gd-ease);
 }
 
 /* los mandos llegan cuando la obra ya esta puesta y se van los primeros */

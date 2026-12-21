@@ -5,7 +5,7 @@
 html.obra-viaja {
   --obra-dura: 560ms;
   /* sale con decision y se posa despacio, como algo con peso */
-  --obra-curva: cubic-bezier(0.5, 0.05, 0.1, 1);
+  --obra-curva: var(--gd-ease-viaje);
 }
 
 /* la pagina nueva se puede usar sin esperar a que la obra llegue */
@@ -85,7 +85,7 @@ html.obra-viaja::view-transition-new(obra-sombra) {
 }
 
 html.obra-viaja::view-transition-new(obra-titulo) {
-  animation: obra-subir 400ms cubic-bezier(0.16, 1, 0.3, 1) 350ms both;
+  animation: obra-subir 400ms var(--gd-ease) 350ms both;
 }
 
 html.obra-viaja::view-transition-new(obra-pie) {

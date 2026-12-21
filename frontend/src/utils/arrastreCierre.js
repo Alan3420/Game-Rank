@@ -3,7 +3,7 @@
 // distancia o por la velocidad. Hacia dentro opone resistencia. Si se vuelve
 // a tocar mientras regresa, se recoge desde donde este.
 // El scroll vertical del panel sigue siendo del navegador (touch-action: pan-y).
-var CURVA_VUELTA = 'cubic-bezier(0.32, 0.72, 0, 1)';
+import { CAJON } from './movimiento.js';
 
 function desplazamiento(el) {
   var t = getComputedStyle(el).transform;
@@ -76,8 +76,8 @@ export function arrastrarParaCerrar(panel, capa, alCerrar, puede) {
     panel.style.transform = '';
     capa.style.removeProperty('--velo');
     capa.classList.remove('es-arrastre');
-    panel.animate([{ transform: 'translateX(' + g.x + 'px)' }, { transform: 'none' }], { duration: 380, easing: CURVA_VUELTA });
-    capa.animate([{ backgroundColor: desde }, { backgroundColor: fondo }], { duration: 380, easing: CURVA_VUELTA });
+    panel.animate([{ transform: 'translateX(' + g.x + 'px)' }, { transform: 'none' }], { duration: 380, easing: CAJON });
+    capa.animate([{ backgroundColor: desde }, { backgroundColor: fondo }], { duration: 380, easing: CAJON });
   }
 
   // el fondo oscuro tampoco mueve la pagina de detras

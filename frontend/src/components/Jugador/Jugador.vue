@@ -295,7 +295,7 @@ onBeforeUnmount(() => {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: opacity 150ms ease, border-color 150ms ease, transform 160ms var(--gd-ease);
+  transition: opacity var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .ju-btn:active { transform: scale(0.98); }
@@ -448,7 +448,7 @@ onBeforeUnmount(() => {
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 4px;
-  transition: text-decoration-color 150ms ease;
+  transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
 .ju-work__quote {
@@ -561,7 +561,7 @@ onBeforeUnmount(() => {
 .ju-text[data-entra="si"] { animation: ju-llegar 760ms var(--gd-ease) 120ms backwards; }
 .ju-review[data-entra="si"] { animation: ju-llegar 560ms var(--gd-ease) var(--turno) backwards; }
 
-.ju-work[data-entra="si"] .ju-work__frame :deep(img) { animation: ju-encender 1100ms cubic-bezier(0.3, 0, 0.2, 1) var(--turno) backwards; }
+.ju-work[data-entra="si"] .ju-work__frame :deep(img) { animation: ju-encender 1100ms var(--gd-ease-luz) var(--turno) backwards; }
 .ju-work[data-entra="si"] .ju-work__luz { animation: ju-luz 1700ms ease-in-out calc(var(--turno) + 250ms); }
 .ju-work[data-entra="si"] .ju-work__label { animation: ju-llegar 620ms var(--gd-ease) calc(var(--turno) + 420ms) backwards; }
 
@@ -576,7 +576,7 @@ onBeforeUnmount(() => {
 .ju-room[data-entra="si"] > .ju-room__head { animation: ju-llegar 620ms var(--gd-ease) calc(var(--turno) + 140ms) backwards; }
 
 .ju-wall > li { transform-origin: 50% -10px; }
-.ju-wall > li[data-entra="si"] { animation: ju-colgar 760ms linear calc(var(--turno) + 120ms) backwards; }
+.ju-wall > li[data-entra="si"] { animation: pared-colgar 760ms linear calc(var(--turno) + 120ms) backwards; }
 
 @keyframes ju-llegar { from { opacity: 0; transform: translateY(14px); } }
 @keyframes ju-encender { from { opacity: 0.16; } }
@@ -589,11 +589,6 @@ onBeforeUnmount(() => {
   100% { opacity: 0; transform: none; }
 }
 
-@keyframes ju-colgar {
-  0% { opacity: 0; transform: translateY(-16px) rotate(-1.4deg); animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1); }
-  42% { opacity: 1; transform: translateY(0) rotate(0.8deg); animation-timing-function: ease-in-out; }
-  72% { transform: rotate(-0.3deg); animation-timing-function: ease-in-out; }
-}
 
 @media (hover: hover) and (pointer: fine) {
   .ju-btn--solid:hover { opacity: 0.88; }

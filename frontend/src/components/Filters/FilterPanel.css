@@ -42,7 +42,7 @@
     font-size: 0.9375rem;
     font-weight: 500;
     cursor: pointer;
-    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    transition: color var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease, background-color var(--gd-t-estado) ease;
 }
 
 .fb__filters .fb__item:first-child .fb__trigger {
@@ -75,7 +75,7 @@
 .fb__chev {
     font-size: 0.6875rem;
     color: var(--gd-ink-3);
-    transition: transform 200ms var(--gd-ease);
+    transition: transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .fb__trigger[aria-expanded="true"] .fb__chev {
@@ -141,7 +141,7 @@
     text-align: left;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 120ms ease;
+    transition: background-color var(--gd-t-estado) ease;
 }
 
 .fb__tick {
@@ -154,7 +154,7 @@
     border: 1px solid var(--gd-rule-strong);
     border-radius: 2px;
     color: transparent;
-    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    transition: background-color var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease, color var(--gd-t-estado) ease;
 }
 
 .fb__pop[role="menu"] .fb__tick {
@@ -259,7 +259,7 @@
     font-size: 0.8125rem;
     font-weight: 500;
     cursor: pointer;
-    transition: border-color 150ms ease;
+    transition: border-color var(--gd-t-estado) ease;
 }
 
 .fb__token .pi {
@@ -299,7 +299,7 @@
 }
 
 .fb-pop-enter-active {
-    transition: opacity 160ms var(--gd-ease), transform 160ms var(--gd-ease);
+    transition: opacity 160ms var(--gd-ease), transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .fb-pop-leave-active {

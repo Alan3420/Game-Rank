@@ -209,7 +209,7 @@ onBeforeUnmount(function () {
   text-decoration-color: transparent;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
-  transition: text-decoration-color 200ms ease;
+  transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
 .pz__foot {
@@ -274,7 +274,7 @@ onBeforeUnmount(function () {
   background: transparent;
   color: var(--gd-ink-3);
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--gd-ease);
+  transition: background-color var(--gd-t-estado) ease, color var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .pz__btn .pi {
@@ -326,7 +326,7 @@ onBeforeUnmount(function () {
 }
 
 .gsd-enter-active {
-  transition: opacity 160ms var(--gd-ease), transform 160ms var(--gd-ease);
+  transition: opacity 160ms var(--gd-ease), transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .gsd-leave-active {

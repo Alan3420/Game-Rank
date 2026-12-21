@@ -67,7 +67,7 @@
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-    transition: opacity 160ms ease, border-color 160ms ease, transform 160ms var(--gd-ease);
+    transition: opacity var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .gx-btn:active:not(:disabled) {
@@ -239,7 +239,7 @@
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
-    transition: border-color 160ms ease;
+    transition: border-color var(--gd-t-estado) ease;
 }
 
 .gx-back:hover {
@@ -483,7 +483,7 @@
     text-decoration-color: var(--gd-rule-strong);
     text-underline-offset: 4px;
     cursor: pointer;
-    transition: text-decoration-color 160ms ease;
+    transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
 .gx-link i {
@@ -583,7 +583,7 @@
     text-decoration-color: var(--gd-rule-strong);
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
-    transition: text-decoration-color 160ms ease;
+    transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
 .gx-maker:focus-visible {
@@ -620,7 +620,7 @@
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
-    transition: border-color 160ms ease;
+    transition: border-color var(--gd-t-estado) ease;
 }
 
 .gx-store:hover {
@@ -733,7 +733,7 @@
     .gx-piece__lupa {
         opacity: 0;
         transform: translateY(4px);
-        transition: opacity 180ms ease, transform 180ms var(--gd-ease);
+        transition: opacity var(--gd-t-menu) ease, transform var(--gd-t-menu) var(--gd-ease);
     }
 
     .gx-piece__ver:hover .gx-piece__lupa,
@@ -888,7 +888,7 @@
 }
 
 .gx-ach__item--rareza-raro[data-entra="si"]::after {
-    animation: gx-ach-reflejo 950ms cubic-bezier(0.45, 0.05, 0.3, 1) calc(var(--turno) + 380ms);
+    animation: gx-ach-reflejo 950ms var(--gd-ease-recorre) calc(var(--turno) + 380ms);
 }
 
 .gx-ach__item--rareza-raro[data-entra="si"] .gx-rarity {
@@ -1017,7 +1017,7 @@
     color: var(--gd-rule-strong);
     font-size: 1.125rem;
     cursor: pointer;
-    transition: color 120ms ease, transform 160ms var(--gd-ease);
+    transition: color var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .gx-rate__star.is-on {
@@ -1163,7 +1163,7 @@
 
 .gx-review-enter-active,
 .gx-review-leave-active {
-    transition: opacity 240ms ease, transform 240ms var(--gd-ease);
+    transition: opacity var(--gd-t-capa) ease, transform var(--gd-t-capa) var(--gd-ease);
 }
 
 .gx-review-enter-from,
@@ -1343,7 +1343,7 @@
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
-    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms var(--gd-ease);
+    transition: border-color var(--gd-t-estado) ease, background-color var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
 .gx-bar__btn:hover:not(:disabled) {
@@ -1390,11 +1390,11 @@
 }
 
 .gsd-enter-active {
-    transition: opacity 180ms var(--gd-ease), transform 180ms var(--gd-ease);
+    transition: opacity var(--gd-t-menu) var(--gd-ease), transform var(--gd-t-menu) var(--gd-ease);
 }
 
 .gsd-leave-active {
-    transition: opacity 120ms ease, transform 120ms ease;
+    transition: opacity var(--gd-t-salida) ease, transform var(--gd-t-salida) ease;
 }
 
 .gsd-enter-from,

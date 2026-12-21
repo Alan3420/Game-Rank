@@ -271,7 +271,7 @@ onBeforeUnmount(function () {
   min-width: 2px;
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(0.12s + var(--i) * 0.09s);
+  transition: transform 1.1s var(--gd-ease) calc(0.12s + var(--i) * 0.09s);
 }
 
 .gp.is-visible .gp__seg {
@@ -365,7 +365,7 @@ onBeforeUnmount(function () {
   background: var(--gd-brass);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+  transition: transform 1.3s var(--gd-ease) 0.2s;
 }
 
 .gp__ruler-mark {
@@ -378,7 +378,7 @@ onBeforeUnmount(function () {
   background: var(--gd-brass);
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity 0.4s ease-out 1.1s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.1s;
+  transition: opacity 0.4s ease-out 1.1s, transform 0.6s var(--gd-ease) 1.1s;
 }
 
 .gp.is-visible .gp__ruler-fill {
@@ -427,7 +427,7 @@ onBeforeUnmount(function () {
 .gp__req::details-content {
   height: 0;
   overflow: hidden;
-  transition: height 0.5s cubic-bezier(0.16, 1, 0.3, 1), content-visibility 0.5s allow-discrete;
+  transition: height 0.5s var(--gd-ease), content-visibility 0.5s allow-discrete;
 }
 
 .gp__req[open]::details-content {
@@ -458,7 +458,7 @@ onBeforeUnmount(function () {
 .gp__req-chev {
   font-size: 0.875rem;
   color: var(--gd-ink-3);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.4s var(--gd-ease);
 }
 
 .gp__req[open] .gp__req-chev {

@@ -161,7 +161,7 @@ onBeforeUnmount(() => clearTimeout(temporizador));
   color: var(--gd-ink);
   font: inherit;
   font-size: 1.0625rem;
-  transition: border-color 160ms ease;
+  transition: border-color var(--gd-t-estado) ease;
 }
 
 .bj__input::placeholder {
@@ -201,7 +201,7 @@ onBeforeUnmount(() => clearTimeout(temporizador));
   box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.55);
   list-style: none;
   transform-origin: top;
-  animation: bj-abrir 180ms var(--gd-ease) both;
+  animation: bj-abrir var(--gd-t-menu) var(--gd-ease) both;
 }
 
 .bj__opt {

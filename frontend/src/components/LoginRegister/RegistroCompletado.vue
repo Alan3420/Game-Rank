@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
   border: 1.5px solid var(--gd-brass);
   border-radius: 50%;
   opacity: 0;
-  animation: rc-onda 1300ms 1500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: rc-onda 1300ms 1500ms var(--gd-ease) forwards;
 }
 
 .rc__wave--2 {
@@ -262,7 +262,7 @@ onBeforeUnmount(() => {
 
 /* ── salida: el contenido se retira y la sala se desvanece sobre el login ── */
 .rc.is-leaving .rc__body {
-  transition: transform 420ms cubic-bezier(0.5, 0, 0.75, 0), opacity 360ms ease;
+  transition: transform 420ms var(--gd-ease-in), opacity 360ms ease;
   transform: translateY(calc(-3vh - 16px)) scale(0.98);
   opacity: 0;
 }

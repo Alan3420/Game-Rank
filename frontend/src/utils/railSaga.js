@@ -2,10 +2,10 @@
 // recorre el rail hacia las dos puntas. A su paso saltan los clavos y se
 // enciende cada obra; arriba, las marcas suben en el mismo orden.
 import { iluminar } from './colgar.js';
+import { SALE } from './movimiento.js';
 
 // ease-out cuadratica exacta, para saber cuando pasa la luz por cada clavo
 var FRENA = 'cubic-bezier(0.3333, 0.6667, 0.6667, 1)';
-var SALE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 function pieza(clase, estilo) {
   var el = document.createElement('i');

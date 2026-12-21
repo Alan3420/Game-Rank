@@ -634,7 +634,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--gd-brass);
   background: var(--gd-mat, var(--gd-face));
   box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.6);
-  animation: rt-colgar 1s var(--gd-ease) both;
+  animation: pared-bajar 900ms var(--gd-ease) both;
 }
 
 .rt-portrait :deep(img) {
@@ -790,7 +790,7 @@ onBeforeUnmount(() => {
   padding: 8px;
   border: 1px solid var(--gd-rule-strong);
   background: var(--gd-face);
-  transition: border-color 200ms ease;
+  transition: border-color var(--gd-t-estado) ease;
 }
 
 .rt-best__art :deep(img) {
@@ -878,7 +878,7 @@ onBeforeUnmount(() => {
   background: var(--gd-brass);
   transform-origin: bottom;
   transform: scaleY(0);
-  transition: transform 900ms var(--gd-ease), opacity 160ms ease;
+  transition: transform 900ms var(--gd-ease), opacity var(--gd-t-estado) ease;
   transition-delay: calc(var(--i, 0) * 18ms);
 }
 
@@ -1044,7 +1044,7 @@ onBeforeUnmount(() => {
   padding: 6px;
   border: 1px solid var(--rt-frame);
   background: var(--gd-face);
-  transition: border-color 200ms ease, box-shadow 400ms ease;
+  transition: border-color var(--gd-t-estado) ease, box-shadow 400ms ease;
 }
 
 .rt-work--owned .rt-work__art {
@@ -1233,10 +1233,6 @@ onBeforeUnmount(() => {
   to { opacity: 1; transform: none; }
 }
 
-@keyframes rt-colgar {
-  from { opacity: 0; transform: translateY(-14px) rotate(-1.5deg); }
-  to { opacity: 1; transform: none; }
-}
 
 @media (max-width: 900px) {
   .rt-intro {

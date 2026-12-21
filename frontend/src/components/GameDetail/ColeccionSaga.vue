@@ -400,7 +400,7 @@ onBeforeUnmount(function () {
   opacity: 0.7;
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 1.2s var(--gd-ease);
 }
 
 .gs.is-visible .gs__line::before {
@@ -530,15 +530,9 @@ onBeforeUnmount(function () {
 }
 
 .gs.is-visible .gs__piece {
-  animation: gs-colgar 1s cubic-bezier(0.22, 1, 0.36, 1) calc(0.35s + var(--i) * 0.06s) both;
+  animation: pared-colgar 760ms linear calc(0.35s + var(--i) * 0.06s) both;
 }
 
-@keyframes gs-colgar {
-  0% { opacity: 0; transform: translateY(-8px) rotate(-2.5deg); }
-  45% { opacity: 1; transform: translateY(0) rotate(1.2deg); }
-  75% { transform: rotate(-0.4deg); }
-  100% { opacity: 1; transform: none; }
-}
 
 .gs__cuelga {
   /* el muro recorta por los lados: el marco va sobre el borde del cuadro */
@@ -563,7 +557,7 @@ onBeforeUnmount(function () {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: filter 0.5s ease, opacity 0.5s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: filter 0.5s ease, opacity 0.5s ease, transform 0.8s var(--gd-ease);
 }
 
 /* lo que falta: el hueco en la pared, apagado hasta que se mira */
@@ -668,7 +662,7 @@ onBeforeUnmount(function () {
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+  transition: border-color var(--gd-t-estado) ease, background-color var(--gd-t-estado) ease, color var(--gd-t-estado) ease;
 }
 
 .gs__hang i {
@@ -701,7 +695,7 @@ onBeforeUnmount(function () {
   background: var(--gd-ground);
   color: var(--gd-ink);
   cursor: pointer;
-  transition: border-color 160ms ease;
+  transition: border-color var(--gd-t-estado) ease;
 }
 
 .gs__nav:hover {

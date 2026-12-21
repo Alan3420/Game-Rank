@@ -427,7 +427,7 @@ onBeforeUnmount(() => { if (observador) observador.disconnect(); });
   align-content: start;
   gap: 12px;
   min-width: 0;
-  transition: transform 260ms var(--gd-ease-in, cubic-bezier(0.55, 0, 0.7, 0.2)), opacity 260ms ease;
+  transition: transform 260ms var(--gd-ease-in), opacity 260ms ease;
 }
 
 .cp-pair.is-swapping .cp-side--a {
@@ -447,7 +447,7 @@ onBeforeUnmount(() => { if (observador) observador.disconnect(); });
   border: 1px solid var(--gd-brass);
   background: var(--gd-face);
   box-shadow: 0 28px 56px -36px rgb(0 0 0 / 0.7);
-  animation: cp-colgar 900ms var(--gd-ease) both;
+  animation: pared-bajar 900ms var(--gd-ease) both;
 }
 
 .cp-side--b .cp-frame {
@@ -608,7 +608,7 @@ onBeforeUnmount(() => { if (observador) observador.disconnect(); });
   background: var(--gd-ground);
   color: var(--gd-ink);
   cursor: pointer;
-  transition: border-color 160ms ease, transform 300ms var(--gd-ease);
+  transition: border-color var(--gd-t-estado) ease, transform 300ms var(--gd-ease);
 }
 
 .cp-swap:disabled {
@@ -663,7 +663,7 @@ onBeforeUnmount(() => { if (observador) observador.disconnect(); });
   font-weight: 600;
   text-align: left;
   cursor: pointer;
-  transition: color 160ms ease;
+  transition: color var(--gd-t-estado) ease;
 }
 
 .cp-try__btn :deep(.cp-try__thumb) {
@@ -941,10 +941,6 @@ onBeforeUnmount(() => { if (observador) observador.disconnect(); });
   }
 }
 
-@keyframes cp-colgar {
-  from { opacity: 0; transform: translateY(-16px) rotate(-1deg); }
-  to { opacity: 1; transform: none; }
-}
 
 @keyframes cp-aparecer {
   from { opacity: 0; transform: translateY(12px); }

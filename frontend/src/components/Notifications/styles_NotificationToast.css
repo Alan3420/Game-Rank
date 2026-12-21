@@ -82,7 +82,7 @@
     color: var(--gd-ink-3);
     font-size: 0.75rem;
     cursor: pointer;
-    transition: color 150ms ease, background-color 150ms ease;
+    transition: color var(--gd-t-estado) ease, background-color var(--gd-t-estado) ease;
 }
 
 .toast-close:hover {
@@ -92,11 +92,11 @@
 
 /* entra y sale por el mismo borde */
 .toast-enter-active {
-    transition: opacity 240ms var(--gd-ease), transform 240ms var(--gd-ease);
+    transition: opacity var(--gd-t-capa) var(--gd-ease), transform var(--gd-t-capa) var(--gd-ease);
 }
 
 .toast-leave-active {
-    transition: opacity 160ms ease, transform 160ms ease;
+    transition: opacity var(--gd-t-salida) ease, transform var(--gd-t-salida) ease;
 }
 
 .toast-enter-from,
@@ -106,7 +106,7 @@
 }
 
 .toast-move {
-    transition: transform 240ms var(--gd-ease);
+    transition: transform var(--gd-t-capa) var(--gd-ease);
 }
 
 /* en movil arriba, bajo la cabecera: abajo estan las barras fijas de

@@ -1,6 +1,7 @@
 // Puntuar: las estrellas se encienden una tras otra hasta la elegida (o se
 // apagan de la ultima hacia atras) y la quinta suelta un destello.
-var SALE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+import { SALE } from './movimiento.js';
+
 var PASO = 65;
 
 function destello(estrella) {
