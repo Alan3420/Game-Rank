@@ -8,6 +8,7 @@
     :loading="eager ? 'eager' : 'lazy'"
     :fetchpriority="eager ? 'high' : null"
     decoding="async"
+    @load="alCargar"
     @error="cuandoFallaLaImagen"
   />
 </template>
@@ -16,8 +17,18 @@
 // Imagen con fallback. Si la URL pasada en "src" falla al cargar (404, CORS,
 // etc.) cambia automaticamente al SVG placeholder. Asi evitamos cards
 // rotas en el catalogo cuando RAWG no devuelve imagen valida.
+//
+// La que llega de la red aparece con un fundido en vez de saltar sobre el
+// hueco: hasta ese momento no habia nada que ver, asi que arranca de cero sin
+// ocultar nada antes. La que sale de cache (llega en menos de 120 ms, tambien
+// las "lazy" al volver a una pagina) se ve sin mas. Las "eager" tampoco se
+// funden (son las principales de cada vista), ni nada mientras viaja una
+// caratula. Va por WAAPI: no compite con las clases ni animaciones de la vista.
 import placeholder from '../../assets/game-placeholder.svg';
 import { imagenRawg } from '../../utils/rawgImagen.js';
+
+const DE_CACHE_MS = 120;
+const FUNDIDO_MS = 240; // --gd-t-capa
 
 export default {
   name: 'GameImage',
@@ -78,10 +89,34 @@ export default {
       if (nuevoValor) {
         this.imagenActual = imagenRawg(nuevoValor, this.variant);
       }
+    },
+
+    imagenActual() {
+      this.$nextTick(this.esperar);
     }
   },
 
+  mounted() {
+    this.esperar();
+  },
+
   methods: {
+    // desde cuando se espera esta imagen; null si ya estaba al montarse
+    esperar() {
+      var img = this.$el;
+      this.pedidaEn = img && img.complete && img.naturalWidth ? null : performance.now();
+    },
+
+    alCargar() {
+      var desde = this.pedidaEn;
+      this.pedidaEn = null;
+      if (desde == null || this.eager || performance.now() - desde < DE_CACHE_MS) return;
+      if (document.documentElement.classList.contains('obra-viaja')) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // en el mismo evento de carga: el primer fotograma que la pinta ya es el 0
+      this.$el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FUNDIDO_MS, easing: 'ease-out' });
+    },
+
     // Listener del evento "error" de la etiqueta <img>. Solo cambiamos al
     // placeholder si no estabamos ya en el, para evitar bucles infinitos
     // en el caso (raro) de que el propio placeholder fallara.
