@@ -1,7 +1,5 @@
 import { estadoAutenticacion } from '../store/autenticacion';
 import { notificaciones } from '../store/notificaciones';
-import { eliminarMiCuenta } from '../services/user_service';
-import { mensajeDeError } from '../utils/mensajeError.js';
 
 
 export default {
@@ -11,10 +9,7 @@ export default {
       headerSearch: '',
       buscadorAbierto: false,
       menuAbierto: false,
-      tema: localStorage.getItem('tema') || 'dark',
-      confirmEliminarAbierto: false,
-      confirmTexto: '',
-      eliminandoCuenta: false
+      tema: localStorage.getItem('tema') || 'dark'
     };
   },
 
@@ -32,6 +27,12 @@ export default {
 
     estadoAutenticacion() {
       return estadoAutenticacion;
+    },
+
+    // desde una ficha o una galeria, iniciar sesion devuelve a ella
+    enlaceAcceso() {
+      if (!this.$route.meta.conVuelta) return '/login';
+      return { path: '/login', query: { redirect: this.$route.fullPath } };
     }
   },
 
@@ -174,68 +175,10 @@ export default {
       this.$router.push('/admin/comments');
     },
 
-    abrirConfirmEliminar() {
-      // el foco vuelve al boton de la cuenta al cerrar (el menu desaparece)
-      this.focoAntesDelModal = this.$refs.userMenuBtn || document.activeElement;
-      this.menuAbierto = false;
-      this.confirmTexto = '';
-      this.confirmEliminarAbierto = true;
-      this.$nextTick(() => {
-        if (this.$refs.confirmInput) this.$refs.confirmInput.focus();
-      });
-    },
-
-    cerrarConfirmEliminar() {
-      if (this.eliminandoCuenta) {
-        return;
-      }
-      this.confirmEliminarAbierto = false;
-      this.confirmTexto = '';
-      if (this.focoAntesDelModal && this.focoAntesDelModal.focus) {
-        this.focoAntesDelModal.focus();
-      }
-    },
-
-    async confirmarEliminarCuenta() {
-
-      if (this.confirmTexto !== 'DELETE' || this.eliminandoCuenta) {
-        return;
-      }
-
-      this.eliminandoCuenta = true;
-
-      try {
-
-        await eliminarMiCuenta();
-
-        this.confirmEliminarAbierto = false;
-        estadoAutenticacion.cerrarSesion();
-        this.$router.push("/login");
-
-        notificaciones.success("Your account has been permanently deleted.", {
-          title: "Account deleted"
-        });
-
-      } catch (error) {
-
-        console.error('Error al eliminar la cuenta:', error);
-
-        var mensaje = mensajeDeError(error, "Account wasn't deleted. Check your connection and try again.");
-
-        notificaciones.error(mensaje, { title: "Error" });
-
-      } finally {
-        this.eliminandoCuenta = false;
-      }
-    },
-
-    // Escape cierra lo que este abierto, de dentro hacia fuera, y devuelve
-    // el foco a quien lo abrio
+    // Escape cierra el menu y devuelve el foco a quien lo abrio
     manejarTeclado(e) {
       if (e.key !== 'Escape') return;
-      if (this.confirmEliminarAbierto) {
-        this.cerrarConfirmEliminar();
-      } else if (this.menuAbierto) {
+      if (this.menuAbierto) {
         this.menuAbierto = false;
         if (this.$refs.userMenuBtn) this.$refs.userMenuBtn.focus();
       }

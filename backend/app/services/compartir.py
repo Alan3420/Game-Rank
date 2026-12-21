@@ -5,6 +5,7 @@ from app.repositories import comment_repo
 from app.services import lamina
 from app.services.adapter import es_contenido_adulto
 from app.services.game_services import obtener_retrospectiva
+from app.services.jugador import obtener_galeria_publica
 
 
 # Lo que enseña un enlace de Game Rank pegado en un chat o en una red social:
@@ -116,6 +117,37 @@ def previa_de_autor(tipo, id_autor) -> dict | None:
     }
 
 
+def previa_de_jugador(nickname) -> dict | None:
+    galeria = obtener_galeria_publica(nickname)
+    if galeria is None:
+        return None
+
+    juegos, reseñas = len(galeria["games"]), len(galeria["reviews"])
+    datos = ["1 game" if juegos == 1 else f"{juegos} games"]
+    if reseñas:
+        datos.append("1 review" if reseñas == 1 else f"{reseñas} reviews")
+
+    # primero lo que mejor ha puntuado; si falta, lo que tiene colgado
+    destacadas = _mejores_de(galeria)
+    descripcion = f"The Game Rank gallery of @{galeria['nickname']}: {' and '.join(datos)}."
+    if destacadas:
+        descripcion += " On the wall: " + _enumerar([j["name"] for j in destacadas]) + "."
+    return {
+        "title": f"@{galeria['nickname']}'s gallery",
+        "description": descripcion,
+        "alt": f"Games from the gallery of @{galeria['nickname']}, framed on a wall.",
+        "nombre": "@" + galeria["nickname"],
+        "datos": ", ".join(datos),
+        "obras": [{"name": j["name"], "image": j["imge_url"]} for j in destacadas],
+    }
+
+
+def _mejores_de(galeria) -> list:
+    notas = {r["id_game_api"]: r["rating"] for r in galeria["reviews"]}
+    colgados = [j for j in galeria["games"] if j.get("imge_url")]
+    return sorted(colgados, key=lambda j: -notas.get(j["id"], 0))[:OBRAS_EN_LAMINA]
+
+
 def _enumerar(nombres) -> str:
     if len(nombres) < 2:
         return "".join(nombres)
@@ -142,7 +174,7 @@ def dibujar(clave, obtener_previa) -> tuple[bytes, bool] | None:
     artes = lamina.en_paralelo(descargar_imagen, [p["image"] for p in piezas])
 
     if "obras" in previa:
-        imagen = lamina.lamina_de_autor(previa["title"], previa["datos"], artes)
+        imagen = lamina.lamina_de_autor(previa.get("nombre", previa["title"]), previa["datos"], artes)
     elif len(piezas) == 2:
         imagen = lamina.lamina_de_comparacion(piezas, artes)
     else:

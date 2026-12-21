@@ -245,7 +245,7 @@ def obtener_para_ti(id_usuario):
     return {"games": juegos, "based_on": len(detalles)}
 
 
-def obtener_parecidos(id_juego, id_usuario):
+def obtener_parecidos(id_juego, id_usuario=None):
     datos = get_game_by_id_api(id_juego)
     if not datos:
         return []
@@ -257,7 +257,8 @@ def obtener_parecidos(id_juego, id_usuario):
     if not etiquetas and not generos:
         return []
 
-    _, propios = _senales(id_usuario)
+    # sin cuenta no hay galeria propia que descontar
+    propios = _senales(id_usuario)[1] if id_usuario else set()
     # la saga ya tiene su propia sala en la ficha
     try:
         saga = {juego.get("id") for juego in obtener_saga_del_juego(game_id=id_juego)}

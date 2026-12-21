@@ -3,6 +3,7 @@
     "user": {
       "date_of_registration": "<hoy-rfc1123>",
       "email": "jugador1@gmail.com",
+      "gallery_public": true,
       "id_user": 1,
       "last_name": "Apellido1",
       "name": "Nombre1",

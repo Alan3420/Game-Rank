@@ -1,5 +1,6 @@
 from app.database.db import db
 from app.models.User import User
+from sqlalchemy import func
 
 
 def obtener_todos_los_usuarios(excluir_id_usuario=None) -> list[User]:
@@ -13,8 +14,9 @@ def obtener_usuario_por_id(id_usuario) -> User:
 
 
 def obtener_usuario_por_nickname(nickname) -> User:
-    # ilike es case-insensitive, asi "JuanP" y "juanp" cuentan como el mismo
-    return User.query.filter(User.nickname.ilike(nickname)).first()
+    # sin distinguir mayusculas: "JuanP" y "juanp" son el mismo. No vale
+    # ilike: el "_" de un nickname seria un comodin y traeria a otro usuario
+    return User.query.filter(func.lower(User.nickname) == (nickname or "").lower()).first()
 
 
 def obtener_usuario_por_email(email) -> User:
@@ -51,6 +53,14 @@ def actualizar_usuario(id_usuario, nombre=None, apellido=None, nickname=None,
             usuario.set_password(contrasena)
         db.session.commit()
 
+    return usuario
+
+
+def cambiar_visibilidad(id_usuario, publica) -> User | None:
+    usuario = obtener_usuario_por_id(id_usuario)
+    if usuario:
+        usuario.gallery_public = publica
+        db.session.commit()
     return usuario
 
 

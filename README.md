@@ -17,10 +17,11 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 - **API REST con seguridad básica de producción:** autenticación JWT, roles de administrador, límite de peticiones con SlowAPI y saneado con DOMPurify del HTML que llega de RAWG antes de mostrarlo.
 - **Arquitectura por capas:** routers, servicios, repositorios y un cliente de RAWG con caché.
 - **Recomendaciones propias:** un perfil de gustos calculado con los géneros y etiquetas de RAWG de la galería, ponderado por estado y por las reseñas del jugador (las malas restan). Cada sugerencia explica a qué juego de la galería se parece y el reparto evita que un solo juego las explique todas. En la ficha, una sala de juegos parecidos que excluye la saga y lo que ya está en la galería.
-- **Vistas previas al compartir:** cada enlace a un juego, una comparación o un autor lleva su título, sus notas y una lámina propia de 1200×630, dibujada en el backend con Pillow. Una función de Cloudflare Pages escribe las etiquetas Open Graph solo para los bots; las personas reciben el HTML estático sin esperas.
+- **Galería pública:** cada jugador tiene una página en `/u/<nickname>` con sus juegos, sus estados y sus reseñas, sin nombre real ni correo. Es pública por defecto y se oculta desde los ajustes de la cuenta; la API responde lo mismo para una galería oculta que para un apodo que no existe.
+- **Vistas previas al compartir:** cada enlace a un juego, una comparación, un autor o la galería de un jugador lleva su título, sus notas y una lámina propia de 1200×630, dibujada en el backend con Pillow. Una función de Cloudflare Pages escribe las etiquetas Open Graph solo para los bots; las personas reciben el HTML estático sin esperas.
 - **Despliegue real:** backend en Google Cloud Run, base de datos en TiDB Cloud (compatible con MySQL), frontend en Cloudflare Pages y migraciones con Alembic.
 - **Sistema de diseño propio:** "Galería de coleccionista" documentado en `DESIGN.md`, con tema de noche y de día, animaciones ligadas al scroll con GSAP y versión estática completa para `prefers-reduced-motion`.
-- **Tests en CI:** 101 tests unitarios y 44 de contrato, ejecutados con GitHub Actions en cada push.
+- **Tests en CI:** 101 tests unitarios y 51 de contrato, ejecutados con GitHub Actions en cada push.
 
 ---
 
@@ -74,7 +75,7 @@ Game-Rank/
 │   │   ├── main.py            # aplicación FastAPI (middlewares, CORS, routers)
 │   │   ├── cli.py             # crear-tablas, seed y hacer-admin
 │   │   ├── api/
-│   │   │   ├── routers/       # endpoints: acceso, contenido, cuenta, comentarios, favoritos, tendencias, compartir
+│   │   │   ├── routers/       # endpoints: acceso, contenido, cuenta, comentarios, favoritos, tendencias, jugador, compartir
 │   │   │   ├── esquemas.py    # cuerpos de las peticiones (Pydantic)
 │   │   │   ├── seguridad.py   # tokens JWT y permisos de admin
 │   │   │   ├── limites.py     # límite de peticiones (SlowAPI)
@@ -293,7 +294,7 @@ Los tests cubren los servicios principales: comentarios, favoritos, usuarios, re
 
 ### Tests de contrato de la API
 
-`backend/tests_contrato/` recorre las rutas con una base SQLite temporal y RAWG simulado, y compara cada respuesta (código, cuerpo y formato de fechas) con las referencias de `tests_contrato/referencias/`. Las de las 35 rutas originales se grabaron desde la versión Flask antes de migrar a FastAPI y garantizan que el frontend recibe exactamente lo mismo; las de las rutas de recomendaciones (`/content/para-ti` y `/content/overview/{id}/parecidos`), las de retrospectivas de autor (`/content/autor/{tipo}/{id}`), las de tal día como hoy (`/content/tal-dia`) y el reto diario (`/content/adivina` y `/content/adivina/intento`) se grabaron ya con FastAPI. La ficha (`/content/overview/{id}`) se regrabó al añadir los datos de la cartela ampliada: solo ganó campos, los que tenía no cambiaron. La saga (`/content/overview/{id}/saga`) se regrabó al ordenarla por fecha: cada juego gana el campo `tba`. El reto diario se regrabó al guardar la partida en el servidor: el reto y cada intento ganan los campos `play` (intentos, estado y respuesta al terminar) y `stats` (récord, racha y cifras anónimas del día).
+`backend/tests_contrato/` recorre las rutas con una base SQLite temporal y RAWG simulado, y compara cada respuesta (código, cuerpo y formato de fechas) con las referencias de `tests_contrato/referencias/`. Las de las 35 rutas originales se grabaron desde la versión Flask antes de migrar a FastAPI y garantizan que el frontend recibe exactamente lo mismo; las de las rutas de recomendaciones (`/content/para-ti` y `/content/overview/{id}/parecidos`), las de retrospectivas de autor (`/content/autor/{tipo}/{id}`), las de tal día como hoy (`/content/tal-dia`) y el reto diario (`/content/adivina` y `/content/adivina/intento`) se grabaron ya con FastAPI. La ficha (`/content/overview/{id}`) se regrabó al añadir los datos de la cartela ampliada: solo ganó campos, los que tenía no cambiaron. La saga (`/content/overview/{id}/saga`) se regrabó al ordenarla por fecha: cada juego gana el campo `tba`. El reto diario se regrabó al guardar la partida en el servidor: el reto y cada intento ganan los campos `play` (intentos, estado y respuesta al terminar) y `stats` (récord, racha y cifras anónimas del día). Con la galería pública llegaron `/player/{nickname}` y `/settings/gallery`, y se regrabaron las respuestas con datos de usuario o reseñas: los usuarios ganan `gallery_public` y las reseñas `has_gallery`. La ficha y sus reseñas responden también sin sesión, y en ese caso las reseñas llegan sin nombre real ni identificador de usuario.
 
 ```bash
 # SQLite temporal (no toca ninguna base real)
@@ -307,7 +308,7 @@ Si un cambio de la API es intencionado, las referencias se regraban con `CONTRAT
 
 ### Tests de extremo a extremo del frontend
 
-`frontend/e2e/` recorre en Chromium (escritorio y móvil) el reto diario, el registro, el inicio de sesión, las rutas protegidas, las páginas legales, la 404 y el cambio de tema, y comprueba las funciones de las vistas previas. La API va simulada en cada test (`e2e/apiFalsa.js`), así que no hace falta backend y nunca se toca una base real.
+`frontend/e2e/` recorre en Chromium (escritorio y móvil) el reto diario, el registro, el inicio de sesión, las rutas protegidas, las páginas legales, la 404, el cambio de tema, el borrado de la cuenta, la galería pública y la ficha sin sesión, y comprueba las funciones de las vistas previas. La API va simulada en cada test (`e2e/apiFalsa.js`), así que no hace falta backend y nunca se toca una base real.
 
 ```bash
 cd frontend
@@ -383,7 +384,8 @@ Con `docker-compose up` se levantan juntos MySQL y el backend en `http://localho
 | `/register` | Público | Registro de usuario |
 | `/terminos` | Público | Términos y condiciones |
 | `/content/overview` | Autenticado | Catálogo de juegos con filtros |
-| `/game/:id` | Autenticado | Detalle de juego |
+| `/game/:id` | Público | Detalle de juego y sus reseñas. Guardarlo, puntuarlo o reseñarlo pide iniciar sesión |
+| `/u/:nickname` | Público | Galería pública de un jugador: juegos por estado y reseñas. Si la oculta, solo la ve su dueño |
 | `/profile` | Autenticado | Perfil del usuario |
 | `/tendencias` | Autenticado | Juegos en tendencia |
 | `/admin/users` | Admin | Gestión de usuarios |

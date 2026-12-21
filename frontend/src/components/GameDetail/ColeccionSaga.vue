@@ -5,12 +5,12 @@
   <div ref="raiz" class="gs" :class="{ 'is-visible': visible }">
     <div class="gs__head">
       <p class="gs__claim">{{ frase }}</p>
-      <ol class="gs__tally" aria-hidden="true">
+      <ol v-if="!invitado" class="gs__tally" aria-hidden="true">
         <li v-for="entrada in publicadas" :key="entrada.id" class="gs__tick"
           :class="entrada.enGaleria ? 'gs__tick--' + (entrada.estado || 'sin') : ''"></li>
       </ol>
       <p class="gs__meta">
-        <span v-if="siguiente">
+        <span v-if="siguiente && !invitado">
           Next in order:
           <router-link :to="'/game/' + siguiente.id" class="gs__meta-link">{{ siguiente.name }}</router-link><template v-if="siguiente.anio"> · {{ siguiente.anio }}</template>
         </span>
@@ -23,7 +23,7 @@
         @scroll.passive="medirDesplazamiento">
         <ol class="gs__line">
           <li v-for="(entrada, i) in entradas" :key="entrada.id" class="gs__entry" :style="{ '--i': i }"
-            :class="{ 'is-here': entrada.actual, 'is-owned': entrada.enGaleria, 'is-coming': entrada.pendienteDeSalir }"
+            :class="{ 'is-here': entrada.actual, 'is-owned': entrada.enGaleria || invitado, 'is-coming': entrada.pendienteDeSalir }"
             :data-actual="entrada.actual ? '' : null">
             <span class="gs__when">{{ entrada.cuando }}</span>
             <span class="gs__hook" aria-hidden="true"></span>
@@ -50,11 +50,11 @@
                   <i v-else aria-hidden="true" class="pi pi-heart-fill gs__icon gs__ink--sin"></i>
                   {{ entrada.estado ? STATUS_META[entrada.estado].label : 'In your gallery' }}
                 </template>
-                <template v-else>Not in your gallery</template>
+                <template v-else-if="!invitado">Not in your gallery</template>
               </p>
 
               <!-- lo que falta se cuelga desde aqui; quitarlo se hace en su ficha -->
-              <button v-if="!entrada.actual && !entrada.pendienteDeSalir && !entrada.enGaleria" type="button" class="gs__hang"
+              <button v-if="!invitado && !entrada.actual && !entrada.pendienteDeSalir && !entrada.enGaleria" type="button" class="gs__hang"
                 :aria-label="'Add ' + entrada.name + ' to your gallery'"
                 :disabled="ocupado === entrada.id" @click="alternar(entrada)">
                 <i aria-hidden="true" :class="ocupado === entrada.id ? 'pi pi-spin pi-spinner' : 'pi pi-plus'"></i>
@@ -88,6 +88,8 @@ const props = defineProps({
   // id -> estado (o null si esta en la galeria sin estado)
   estados: { type: Map, required: true },
   enGaleria: { type: Boolean, default: false },
+  // sin cuenta no hay galeria con la que comparar: solo se cuelga la saga
+  invitado: { type: Boolean, default: false },
   estadoActual: { type: String, default: null }
 });
 const emit = defineEmits(['alternar']);
@@ -154,6 +156,7 @@ const anunciadas = computed(function () {
 const frase = computed(function () {
   var total = publicadas.value.length;
   var tengo = publicadas.value.filter(function (e) { return e.enGaleria; }).length;
+  if (props.invitado) return total === 1 ? 'One game so far.' : total + ' games so far.';
   if (tengo === 0) return total === 1 ? 'Not in your gallery yet.' : 'None of the ' + total + ' in your gallery yet.';
   if (tengo === total) return 'The whole series is in your gallery.';
   return tengo + ' of ' + total + ' in your gallery.';

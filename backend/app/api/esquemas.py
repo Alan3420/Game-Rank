@@ -52,6 +52,10 @@ class DatosEdicionUsuario(_Cuerpo):
     password: Optional[str] = None
 
 
+class DatosVisibilidad(_Cuerpo):
+    public: Optional[bool] = None
+
+
 class DatosUsuarioObjetivo(_Cuerpo):
     id_user: Entero = None
 

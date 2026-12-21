@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Request
 
 from app.api.limites import limiter
 from app.api.respuestas import entero_de_query, responder, texto_de_query
-from app.api.seguridad import id_usuario_actual
+from app.api.seguridad import id_usuario_actual, id_usuario_opcional
 from app.services.game_services import (
     obtener_detalle_del_videojuego,
     obtener_juegos_del_catalogo,
@@ -26,8 +26,11 @@ from app.services.recomendaciones_service import obtener_para_ti, obtener_pareci
 router = APIRouter(prefix="/content", tags=["Juegos (RAWG)"])
 
 
+# la ficha y sus salas se ven sin cuenta: es a donde llevan los enlaces
+# compartidos. El catalogo y las busquedas siguen pidiendo sesion
 @router.get("/overview/{game_id}")
-def detalle_de_juego(game_id: int, id_usuario: str = Depends(id_usuario_actual)):
+@limiter.limit("60 per minute")
+def detalle_de_juego(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
         return responder(obtener_detalle_del_videojuego(id_juego=game_id), 200)
     except Exception:
@@ -74,7 +77,8 @@ def juegos_filtrados(request: Request, id_usuario: str = Depends(id_usuario_actu
 
 
 @router.get("/overview/{game_id}/adicciones")
-def adicciones_del_juego(game_id: int, id_usuario: str = Depends(id_usuario_actual)):
+@limiter.limit("60 per minute")
+def adicciones_del_juego(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
         return responder(obtener_adicciones_del_juego(id_juego=game_id), 200)
     except Exception:
@@ -82,7 +86,8 @@ def adicciones_del_juego(game_id: int, id_usuario: str = Depends(id_usuario_actu
 
 
 @router.get("/overview/{game_id}/saga")
-def saga_del_juego(game_id: int, id_usuario: str = Depends(id_usuario_actual)):
+@limiter.limit("60 per minute")
+def saga_del_juego(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
         return responder(obtener_saga(id_juego=game_id), 200)
     except Exception:
@@ -90,7 +95,8 @@ def saga_del_juego(game_id: int, id_usuario: str = Depends(id_usuario_actual)):
 
 
 @router.get("/overview/{game_id}/logros")
-def logros_del_juego(game_id: int, id_usuario: str = Depends(id_usuario_actual)):
+@limiter.limit("60 per minute")
+def logros_del_juego(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
         return responder(obtener_logros_del_juego(id_juego=game_id), 200)
     except Exception:
@@ -184,9 +190,9 @@ def recomendaciones_para_ti(request: Request, id_usuario: str = Depends(id_usuar
 
 @router.get("/overview/{game_id}/parecidos")
 @limiter.limit("30 per minute")
-def juegos_parecidos(request: Request, game_id: int, id_usuario: str = Depends(id_usuario_actual)):
+def juegos_parecidos(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
-        return responder(obtener_parecidos(id_juego=game_id, id_usuario=int(id_usuario)), 200)
+        return responder(obtener_parecidos(id_juego=game_id, id_usuario=int(id_usuario) if id_usuario else None), 200)
     except Exception:
         return responder({"message": "Error al obtener juegos parecidos"}, 500)
 

@@ -23,6 +23,8 @@ class Comment(Base):
             "id_user": self.id_user,
             "username": self.users_rl.name,
             "nickname": self.users_rl.nickname,
+            # si el autor tiene galeria visible, su apodo enlaza con ella
+            "has_gallery": bool(self.users_rl.nickname and self.users_rl.gallery_public),
             "id_game_api": self.id_game_api,
             "description": self.description,
             "rating": self.rating,

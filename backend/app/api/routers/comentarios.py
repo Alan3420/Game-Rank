@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Request
 from app.api.esquemas import DatosEdicionComentario, DatosNuevoComentario
 from app.api.limites import limiter
 from app.api.respuestas import entero_de_query, responder
-from app.api.seguridad import admin_requerido, id_usuario_actual
+from app.api.seguridad import admin_requerido, id_usuario_actual, id_usuario_opcional
 from app.repositories.user_repo import obtener_usuario_por_id
 from app.services import user_service
 from app.services.comment_services import (
@@ -102,13 +102,15 @@ def eliminar(comment_id: int, id_usuario: str = Depends(id_usuario_actual)):
 
 
 @router.get("/game/{game_id}")
-def obtener_por_juego(request: Request, game_id: int, id_usuario: str = Depends(id_usuario_actual)):
+@limiter.limit("60 per minute")
+def obtener_por_juego(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
         # topes para que nadie pida 5000 comentarios de golpe
-        limite = min(entero_de_query(request, "limit", 10), 40)
+        limite = max(min(entero_de_query(request, "limit", 10), 40), 1)
         desplazamiento = max(entero_de_query(request, "offset", 0), 0)
 
-        datos = obtener_comentarios_del_juego(id_juego=game_id, limite=limite, desplazamiento=desplazamiento)
+        datos = obtener_comentarios_del_juego(id_juego=game_id, limite=limite, desplazamiento=desplazamiento,
+                                             con_nombres=id_usuario is not None)
         return responder(datos, 200)
 
     except Exception:
@@ -116,7 +118,8 @@ def obtener_por_juego(request: Request, game_id: int, id_usuario: str = Depends(
 
 
 @router.get("/avg/{game_id}")
-def obtener_promedio(game_id: int, id_usuario: str = Depends(id_usuario_actual)):
+@limiter.limit("60 per minute")
+def obtener_promedio(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
         return responder({"game_id": game_id, "avg_rating": obtener_promedio_del_juego(id_juego=game_id)}, 200)
     except Exception:

@@ -58,7 +58,12 @@ def eliminar_comentario(id_comentario, id_usuario, es_admin=False) -> bool | str
     return resultado
 
 
-def obtener_comentarios_del_juego(id_juego, limite=10, desplazamiento=0) -> dict:
+def _sin_datos_personales(datos) -> dict:
+    # lo que ve un visitante sin cuenta: la reseña y el apodo, sin nombre real
+    return {**datos, "id_user": None, "username": None}
+
+
+def obtener_comentarios_del_juego(id_juego, limite=10, desplazamiento=0, con_nombres=True) -> dict:
     comentarios, total = comment_repo.obtener_comentarios_por_juego_paginados(
         id_juego=id_juego,
         limite=limite,
@@ -67,7 +72,8 @@ def obtener_comentarios_del_juego(id_juego, limite=10, desplazamiento=0) -> dict
 
     resultado = []
     for comentario in comentarios:
-        resultado.append(comentario.to_dict())
+        datos = comentario.to_dict()
+        resultado.append(datos if con_nombres else _sin_datos_personales(datos))
 
     return {
         "comments": resultado,

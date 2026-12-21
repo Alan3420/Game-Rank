@@ -16,7 +16,7 @@
             <p class="gx-muted">{{ errorMessage || 'Go back to the catalog and open it again, or reload the page.' }}</p>
             <button type="button" class="gx-btn gx-btn--line" @click="volver">
                 <i aria-hidden="true" class="pi pi-arrow-left"></i>
-                Back to the catalog
+                {{ esInvitado ? 'Go to the home page' : 'Back to the catalog' }}
             </button>
         </div>
 
@@ -45,7 +45,7 @@
                     <header class="gx-title" data-expo="title">
                         <button type="button" class="gx-back" @click="volver">
                             <i aria-hidden="true" class="pi pi-arrow-left"></i>
-                            Catalog
+                            {{ esInvitado ? 'Home' : 'Catalog' }}
                         </button>
                         <h1 id="gd-title" class="gx-title__name">{{ game.name }}</h1>
                         <p class="gx-title__meta">
@@ -244,7 +244,15 @@
                 </header>
 
                 <div class="gx-reviews">
-                    <div class="gx-form" :class="{ 'is-disabled': formularioDeshabilitado }" data-reveal>
+                    <div v-if="esInvitado" class="gx-form gx-form--guest" data-reveal>
+                        <h3 class="gx-h3">Played it?</h3>
+                        <p class="gx-muted">Sign in to rate it, write a review and hang it in your gallery.</p>
+                        <div class="gx-form__actions">
+                            <router-link to="/register" class="gx-btn gx-btn--solid">Open your gallery</router-link>
+                            <router-link :to="enlaceAcceso" class="gx-btn gx-btn--line">Sign in</router-link>
+                        </div>
+                    </div>
+                    <div v-else class="gx-form" :class="{ 'is-disabled': formularioDeshabilitado }" data-reveal>
                         <h3 class="gx-h3">{{ editingId ? 'Edit your review' : 'Write a review' }}</h3>
                         <div class="gx-rate" @mouseleave="formHover = 0">
                             <span class="gx-rate__label" id="gd-rate-label">Your rating</span>
@@ -287,20 +295,22 @@
                             <li v-for="comment in comments" :key="comment.id_comment" class="gx-review">
                                 <div class="gx-review__head">
                                     <span class="gx-review__who">
-                                        <span class="gx-review__name">{{ comment.username }}</span>
+                                        <!-- sin cuenta el nombre no llega: el apodo firma la reseña -->
+                                        <span class="gx-review__name">{{ comment.username || (comment.nickname ? '@' + comment.nickname : 'A player') }}</span>
                                         <span class="gx-muted">
-                                            <template v-if="comment.nickname">@{{ comment.nickname }} · </template>{{ formatearFecha(comment.date_of_comment) }}<template v-if="comment.date_of_update"> · edited {{ formatearFecha(comment.date_of_update) }}</template>
+                                            <template v-if="comment.has_gallery"><router-link :to="'/u/' + comment.nickname" class="gx-maker" :aria-label="'Gallery of @' + comment.nickname">{{ comment.username ? '@' + comment.nickname : 'See their gallery' }}</router-link> · </template>
+                                            <template v-else-if="comment.nickname && comment.username">@{{ comment.nickname }} · </template>{{ formatearFecha(comment.date_of_comment) }}<template v-if="comment.date_of_update"> · edited {{ formatearFecha(comment.date_of_update) }}</template>
                                         </span>
                                     </span>
                                     <span v-if="comment.rating" class="gx-review__rating" role="img" :aria-label="`Rated ${comment.rating} of 5`">
                                         <i aria-hidden="true" class="pi pi-star-fill"></i>{{ comment.rating }}
                                     </span>
                                     <span class="gx-review__tools">
-                                        <button v-if="comment.id_user === data_user.id_user" type="button" class="gx-icon-btn"
+                                        <button v-if="data_user && comment.id_user === data_user.id_user" type="button" class="gx-icon-btn"
                                             @click="iniciarEdicionComentario(comment)" title="Edit review" aria-label="Edit review">
                                             <i aria-hidden="true" class="pi pi-pencil"></i>
                                         </button>
-                                        <button v-if="comment.id_user === data_user.id_user || data_user?.role === 'admin'" type="button" class="gx-icon-btn gx-icon-btn--danger"
+                                        <button v-if="data_user && (comment.id_user === data_user.id_user || data_user.role === 'admin')" type="button" class="gx-icon-btn gx-icon-btn--danger"
                                             @click="eliminarMiComentario(comment.id_comment)" title="Delete review" aria-label="Delete review">
                                             <i aria-hidden="true" class="pi pi-trash"></i>
                                         </button>
@@ -343,7 +353,7 @@
                     <h2 id="gd-series-title" class="gx-h2">The series</h2>
                     <p class="gx-muted">In release order</p>
                 </header>
-                <ColeccionSaga :juego="game" :saga="juegosSaga" :estados="sagaEstados"
+                <ColeccionSaga :juego="game" :invitado="esInvitado" :saga="juegosSaga" :estados="sagaEstados"
                     :en-galeria="isFavorite" :estado-actual="gameStatus" @alternar="alternarFavoritoSaga" />
             </section>
 
@@ -370,7 +380,11 @@
             <aside class="gx-bar" :class="{ 'is-away': barraFuera }" aria-label="Your copy">
                 <span class="gx-bar__name" aria-hidden="true">{{ game.name }}</span>
 
-                <button type="button" class="gx-bar__btn" :class="{ 'is-on': isFavorite }"
+                <router-link v-if="esInvitado" :to="enlaceAcceso" class="gx-bar__btn">
+                    <i aria-hidden="true" class="pi pi-heart"></i>
+                    Sign in to collect it
+                </router-link>
+                <button v-else type="button" class="gx-bar__btn" :class="{ 'is-on': isFavorite }"
                     :disabled="favoriteLoading" :aria-pressed="isFavorite" @click="alternarFavorito">
                     <i aria-hidden="true" v-if="favoriteLoading" class="pi pi-spin pi-spinner"></i>
                     <i aria-hidden="true" v-else :class="isFavorite ? 'pi pi-heart-fill' : 'pi pi-heart'"></i>
@@ -396,10 +410,11 @@
 
                 <a href="#gd-reviews" class="gx-bar__btn">
                     <i aria-hidden="true" class="pi pi-star"></i>
-                    {{ formRating && !editingId ? `Your rating ${formRating} of 5` : 'Rate it' }}
+                    <template v-if="esInvitado">Reviews</template>
+                    <template v-else>{{ formRating && !editingId ? `Your rating ${formRating} of 5` : 'Rate it' }}</template>
                 </a>
 
-                <router-link :to="'/compare?a=' + game.id" class="gx-bar__btn gx-bar__btn--compare">
+                <router-link v-if="!esInvitado" :to="'/compare?a=' + game.id" class="gx-bar__btn gx-bar__btn--compare">
                     <i aria-hidden="true" class="pi pi-arrow-right-arrow-left"></i>
                     <span class="gx-bar__label">Compare</span>
                 </router-link>

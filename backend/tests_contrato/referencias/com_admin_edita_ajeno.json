@@ -4,6 +4,7 @@
       "date_of_comment": "<hoy-iso>",
       "date_of_update": "<hoy-iso>",
       "description": "Moderado",
+      "has_gallery": true,
       "id_comment": 1,
       "id_game_api": 101,
       "id_user": 2,

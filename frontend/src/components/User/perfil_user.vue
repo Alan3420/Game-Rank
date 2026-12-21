@@ -18,6 +18,11 @@
             <span>{{ esAdministrador ? 'Administrator' : 'Player' }}</span>
           </p>
         </div>
+        <router-link v-if="estadoAutenticacion.usuario.nickname && estadoAutenticacion.usuario.gallery_public"
+          :to="'/u/' + estadoAutenticacion.usuario.nickname" class="pf-btn pf-btn--line">
+          <i aria-hidden="true" class="pi pi-eye"></i>
+          Public page
+        </router-link>
         <button id="pf-settings-btn" type="button" class="pf-btn pf-btn--line" aria-haspopup="dialog"
           :aria-expanded="panelCuenta" aria-controls="pf-panel" @click="abrirPanelCuenta">
           <i aria-hidden="true" class="pi pi-cog"></i>
@@ -145,7 +150,7 @@
             <aside id="pf-panel" class="pf-drawer" role="dialog" aria-modal="true" aria-labelledby="pf-panel-title">
               <div class="pf-drawer__head">
                 <button v-if="vistaPanel !== 'info'" type="button" class="pf-icon-btn" aria-label="Back to account settings"
-                  :disabled="guardandoEditar || cambiandoContraseña" @click="volverAInfo">
+                  :disabled="panelOcupado" @click="volverAInfo">
                   <i aria-hidden="true" class="pi pi-arrow-left"></i>
                 </button>
                 <h2 id="pf-panel-title" class="pf-drawer__title" tabindex="-1">{{ tituloPanel }}</h2>
@@ -173,6 +178,25 @@
                   </button>
                 </div>
 
+                <div class="pf-drawer__group">
+                  <label class="pf-switch">
+                    <span class="pf-switch__text">Public gallery</span>
+                    <input type="checkbox" role="switch" class="pf-switch__input" aria-describedby="pf-visibility-hint"
+                      :checked="estadoAutenticacion.usuario.gallery_public" :disabled="guardandoVisibilidad"
+                      @change="alternarVisibilidad" />
+                    <span class="pf-switch__track" aria-hidden="true"></span>
+                  </label>
+                  <p id="pf-visibility-hint" class="form-hint pf-visibility__hint">
+                    <template v-if="!estadoAutenticacion.usuario.gallery_public">Only you can see your gallery. Your reviews still appear on each game's page.</template>
+                    <template v-else-if="!estadoAutenticacion.usuario.nickname">Choose a nickname to get a page others can visit.</template>
+                    <template v-else>
+                      Anyone can see your games, their status and your reviews at
+                      <router-link :to="'/u/' + estadoAutenticacion.usuario.nickname">/u/{{ estadoAutenticacion.usuario.nickname }}</router-link>.
+                      Your name and email never appear there.
+                    </template>
+                  </p>
+                </div>
+
                 <div v-if="esAdministrador" class="pf-drawer__group">
                   <h3 class="pf-drawer__sub">Administration</h3>
                   <button type="button" class="pf-link-row" @click="irAPanelAdmin">
@@ -190,6 +214,12 @@
                   <router-link to="/privacidad" class="pf-link-row" @click="panelCuenta = false">
                     <i aria-hidden="true" class="pi pi-shield"></i> Privacy Policy
                   </router-link>
+                </div>
+
+                <div class="pf-drawer__group">
+                  <button id="pf-delete-btn" type="button" class="pf-link-row pf-link-row--danger" @click="abrirEliminarCuenta">
+                    <i aria-hidden="true" class="pi pi-trash"></i> Delete account
+                  </button>
                 </div>
               </template>
 
@@ -238,7 +268,7 @@
               </form>
 
               <!-- Cambiar contraseña -->
-              <form v-else class="pf-form" novalidate @submit.prevent="guardarCambioContraseña">
+              <form v-else-if="vistaPanel === 'contrasena'" class="pf-form" novalidate @submit.prevent="guardarCambioContraseña">
                 <div class="form-group">
                   <label for="pwd-actual" class="form-label">Current password</label>
                   <input id="pwd-actual" name="current_password" autocomplete="current-password" :disabled="cambiandoContraseña"
@@ -265,6 +295,31 @@
                   <button type="submit" class="pf-btn pf-btn--solid" :disabled="cambiandoContraseña">
                     <i aria-hidden="true" :class="cambiandoContraseña ? 'pi pi-spin pi-spinner' : 'pi pi-check'"></i>
                     {{ cambiandoContraseña ? 'Updating…' : 'Change password' }}
+                  </button>
+                </div>
+              </form>
+
+              <!-- Borrar la cuenta -->
+              <form v-else class="pf-form" novalidate @submit.prevent="eliminarCuenta">
+                <p id="pf-delete-desc" class="pf-delete__text">This is <strong>permanent</strong>. Your gallery, ratings and
+                  reviews are deleted with your account, and it can't be recovered.</p>
+                <div class="form-group">
+                  <label for="pf-delete-confirm" class="form-label">Type DELETE to confirm</label>
+                  <input id="pf-delete-confirm" name="confirm_delete" type="text" autocomplete="off" autocapitalize="characters"
+                    spellcheck="false" v-model="textoEliminar" class="form-input" placeholder="DELETE"
+                    :disabled="eliminandoCuenta" aria-describedby="pf-delete-desc" />
+                </div>
+
+                <div v-if="errorEliminar" class="error-alert" role="alert">
+                  <i aria-hidden="true" class="pi pi-exclamation-circle"></i>
+                  {{ errorEliminar }}
+                </div>
+
+                <div class="pf-form__footer">
+                  <button type="button" class="pf-btn pf-btn--line" @click="volverAInfo" :disabled="eliminandoCuenta">Keep my account</button>
+                  <button type="submit" class="pf-btn pf-btn--danger" :disabled="textoEliminar !== 'DELETE' || eliminandoCuenta">
+                    <i v-if="eliminandoCuenta" aria-hidden="true" class="pi pi-spin pi-spinner"></i>
+                    {{ eliminandoCuenta ? 'Deleting…' : 'Delete account' }}
                   </button>
                 </div>
               </form>

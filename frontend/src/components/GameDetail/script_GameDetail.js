@@ -57,6 +57,16 @@ export default {
             return estadoAutenticacion.usuario;
         },
 
+        // la ficha se ve sin cuenta; mientras se recupera la sesion no se
+        // trata a nadie de invitado
+        esInvitado() {
+            return !estadoAutenticacion.cargando && !estadoAutenticacion.usuario;
+        },
+
+        enlaceAcceso() {
+            return { path: '/login', query: { redirect: this.$route.fullPath } };
+        },
+
         // Limpiamos el HTML de la descripcion con DOMPurify antes de meterlo
         // con v-html, asi cortamos cualquier intento de XSS
         descripcionSanitizada() {
@@ -501,7 +511,7 @@ export default {
         },
 
         volver() {
-            this.$router.push('/content/overview');
+            this.$router.push(this.esInvitado ? '/' : '/content/overview');
         },
 
         async cargarEstadoDelJuego() {

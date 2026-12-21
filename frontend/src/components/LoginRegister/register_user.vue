@@ -5,7 +5,7 @@
       <ObraAcceso>
         <template #default="{ obra }">
           <span class="ao__name">@{{ nickname || 'your_nickname' }}</span>
-          <span>Private gallery, opened {{ anioActual }}</span>
+          <span>Gallery opened {{ anioActual }}</span>
           <span v-if="obra" class="au-credit">On the wall: {{ obra.name }}</span>
         </template>
       </ObraAcceso>
@@ -42,7 +42,7 @@
                 aria-describedby="nickname-hint" maxlength="30" required>
             </div>
             <span id="nickname-hint" class="au-hint" :class="{ 'au-hint--error': errorVisible.nickname }">
-              3–30 characters: letters, numbers and underscores.
+              3–30 characters: letters, numbers and underscores. Your gallery is public under this name; you can hide it in your account settings.
             </span>
           </div>
 

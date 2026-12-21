@@ -1,6 +1,7 @@
 import { estadoAutenticacion } from '../../store/autenticacion';
 import { obtenerListaDeFavoritos, quitarDeFavoritos } from "../../services/favorites_area";
-import { cambiarContrasena, actualizarUsuario } from "../../services/user_service";
+import { cambiarContrasena, actualizarUsuario, eliminarMiCuenta } from "../../services/user_service";
+import { cambiarVisibilidad } from "../../services/jugador";
 import { notificaciones } from '../../store/notificaciones';
 import { confirmacion } from '../../store/confirmacion';
 import { useRouter } from 'vue-router';
@@ -28,7 +29,7 @@ export default {
       verTodasResenas: false,
 
       // Panel lateral con los datos y opciones de la cuenta;
-      // 'info', 'editar' o 'contrasena' dentro del mismo panel
+      // 'info', 'editar', 'contrasena' o 'eliminar' dentro del mismo panel
       panelCuenta: false,
       vistaPanel: 'info',
 
@@ -47,6 +48,13 @@ export default {
       },
       errorEditar: '',
       guardandoEditar: false,
+
+      guardandoVisibilidad: false,
+
+      // hay que escribir DELETE para poder borrar la cuenta
+      textoEliminar: '',
+      errorEliminar: '',
+      eliminandoCuenta: false,
 
       router: null
     };
@@ -120,7 +128,15 @@ export default {
       if (this.vistaPanel === 'contrasena') {
         return 'Change password';
       }
+      if (this.vistaPanel === 'eliminar') {
+        return 'Delete account';
+      }
       return 'Account settings';
+    },
+
+    // mientras se guarda algo el panel no se cierra ni cambia de vista
+    panelOcupado() {
+      return this.guardandoEditar || this.cambiandoContraseña || this.eliminandoCuenta;
     },
 
     // Nombre de juego por id, a partir de los favoritos ya cargados;
@@ -203,7 +219,7 @@ export default {
     },
 
     cerrarPanelCuenta() {
-      if (this.guardandoEditar || this.cambiandoContraseña) {
+      if (this.panelOcupado) {
         return;
       }
       this.panelCuenta = false;
@@ -214,6 +230,8 @@ export default {
     limpiarFormularios() {
       this.vistaPanel = 'info';
       this.errorEditar = '';
+      this.errorEliminar = '';
+      this.textoEliminar = '';
       this.errorCambiarContraseña = '';
       this.formularioCambiarContraseña = {
         actual: '',
@@ -224,10 +242,11 @@ export default {
 
     // Vuelve a los datos de la cuenta y deja el foco en el boton de origen
     volverAInfo() {
-      if (this.guardandoEditar || this.cambiandoContraseña) {
+      if (this.panelOcupado) {
         return;
       }
-      var origen = this.vistaPanel === 'contrasena' ? 'pf-pwd-btn' : 'pf-edit-btn';
+      var origenes = { editar: 'pf-edit-btn', contrasena: 'pf-pwd-btn', eliminar: 'pf-delete-btn' };
+      var origen = origenes[this.vistaPanel];
       this.limpiarFormularios();
       this.enfocar(origen);
     },
@@ -264,6 +283,26 @@ export default {
       return juego.release_date <= hoyIso;
     },
 
+    // el interruptor se guarda al momento; si falla, vuelve a su sitio
+    async alternarVisibilidad(evento) {
+      var interruptor = evento.target;
+      var publica = interruptor.checked;
+      this.guardandoVisibilidad = true;
+      try {
+        await cambiarVisibilidad(publica);
+        estadoAutenticacion.actualizarUsuario({ gallery_public: publica });
+      } catch (error) {
+        interruptor.checked = !publica;
+        notificaciones.error("Your gallery's visibility wasn't changed. Check your connection and try again.", {
+          title: "Not saved"
+        });
+      } finally {
+        this.guardandoVisibilidad = false;
+        // al desactivarse mientras guarda, el interruptor pierde el foco
+        this.$nextTick(function () { interruptor.focus({ preventScroll: true }); });
+      }
+    },
+
     abrirEdicion() {
       var usuario = estadoAutenticacion.usuario;
       var datosIniciales = {
@@ -298,6 +337,39 @@ export default {
       };
       this.vistaPanel = 'contrasena';
       this.enfocar('pwd-actual');
+    },
+
+    abrirEliminarCuenta() {
+      this.textoEliminar = '';
+      this.errorEliminar = '';
+      this.vistaPanel = 'eliminar';
+      this.enfocar('pf-delete-confirm');
+    },
+
+    async eliminarCuenta() {
+      if (this.textoEliminar !== 'DELETE' || this.eliminandoCuenta) {
+        return;
+      }
+
+      this.eliminandoCuenta = true;
+      this.errorEliminar = '';
+
+      try {
+        await eliminarMiCuenta();
+        estadoAutenticacion.cerrarSesion();
+        this.router.push('/login');
+        notificaciones.success("Your account has been permanently deleted.", {
+          title: "Account deleted"
+        });
+
+      } catch (error) {
+        console.error('Error al eliminar la cuenta:', error);
+
+        this.errorEliminar = mensajeDeError(error, "Account wasn't deleted. Check your connection and try again.");
+
+      } finally {
+        this.eliminandoCuenta = false;
+      }
     },
 
     async guardarCambiosPerfil() {

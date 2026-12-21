@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, Request
 
-from app.api.esquemas import DatosCambioContrasena, DatosCambioRol, DatosEdicionUsuario, DatosUsuarioObjetivo
+from app.api.esquemas import DatosCambioContrasena, DatosCambioRol, DatosEdicionUsuario, DatosUsuarioObjetivo, DatosVisibilidad
 from app.api.limites import limiter
 from app.api.respuestas import responder
 from app.api.seguridad import admin_requerido, id_usuario_actual
-from app.repositories.user_repo import obtener_usuario_por_id
+from app.repositories.user_repo import cambiar_visibilidad as cambiar_visibilidad_de_galeria, obtener_usuario_por_id
 from app.services import user_service
 
 router = APIRouter(prefix="/settings", tags=["Cuenta y administración"])
@@ -125,6 +125,21 @@ def cambiar_contrasena(request: Request, datos: DatosCambioContrasena, id_usuari
 
     except Exception:
         return responder({"message": "Error al cambiar la contraseña"}, 500)
+
+
+@router.put("/gallery")
+@limiter.limit("20 per minute")
+def cambiar_visibilidad(request: Request, datos: DatosVisibilidad, id_usuario: str = Depends(id_usuario_actual)):
+    # cada uno decide sobre la suya: ni el admin cambia la de otro
+    if datos.public is None:
+        return responder({"message": "public es obligatorio"}, 400)
+    try:
+        usuario = cambiar_visibilidad_de_galeria(id_usuario=id_usuario, publica=datos.public)
+        if not usuario:
+            return responder({"message": "Usuario no encontrado"}, 404)
+        return responder({"message": "Visibilidad actualizada", "user": usuario.to_dict()}, 200)
+    except Exception:
+        return responder({"message": "Error al cambiar la visibilidad"}, 500)
 
 
 @router.get("/stats")

@@ -14,6 +14,7 @@ export function esBot(agente) {
 }
 
 const NUMERO = /^[1-9]\d{0,8}$/;
+const APODO = /^\w{3,30}$/;
 const AUTORES = { studio: 'developer', publisher: 'publisher', creator: 'creator' };
 
 // Paginas sin datos propios: texto fijo y la imagen general
@@ -41,9 +42,11 @@ export function destinoDe(url) {
   const ruta = url.pathname.replace(/\/+$/, '') || '/';
 
   const partes = ruta.split('/').slice(1);
-  if (partes.length === 2 && NUMERO.test(partes[1])) {
-    if (partes[0] === 'game') return conTrozo('game/' + partes[1]);
-    if (Object.hasOwn(AUTORES, partes[0])) return conTrozo('autor/' + AUTORES[partes[0]] + '/' + partes[1]);
+  if (partes.length === 2) {
+    const numero = NUMERO.test(partes[1]);
+    if (numero && partes[0] === 'game') return conTrozo('game/' + partes[1]);
+    if (numero && Object.hasOwn(AUTORES, partes[0])) return conTrozo('autor/' + AUTORES[partes[0]] + '/' + partes[1]);
+    if (partes[0] === 'u' && APODO.test(partes[1])) return conTrozo('player/' + partes[1]);
   }
 
   const a = url.searchParams.get('a');
@@ -62,7 +65,7 @@ function conTrozo(trozo) {
 // '/share/game/3498.jpg' -> '/share/game/3498/card.jpg'; null si no es una
 // lamina conocida, para no hacer de proxy de cualquier ruta de la API
 export function laminaDe(ruta) {
-  const valida = /^\/share\/(game\/[1-9]\d{0,8}|compare\/[1-9]\d{0,8}\/[1-9]\d{0,8}|autor\/(developer|publisher|creator)\/[1-9]\d{0,8})\.jpg$/.exec(ruta);
+  const valida = /^\/share\/(game\/[1-9]\d{0,8}|compare\/[1-9]\d{0,8}\/[1-9]\d{0,8}|player\/\w{3,30}|autor\/(developer|publisher|creator)\/[1-9]\d{0,8})\.jpg$/.exec(ruta);
   return valida ? '/share/' + valida[1] + '/card.jpg' : null;
 }
 

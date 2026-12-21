@@ -24,8 +24,8 @@ Not confirmed. The product combines catalog discovery, personal backlog tracking
 
 ## Operating Context
 
-- Public routes: Home (`/`), Login, Register, Terms (`/terminos`). Everything else requires a session; unauthenticated visitors are redirected to `/login`.
-- Authenticated routes: catalog with filters (`/content/overview`), game detail (`/game/:id`), profile with collection (`/profile`, `/user/profile`), trends (`/tendencias`).
+- Public routes: Home (`/`), Login, Register, Terms (`/terminos`), game detail (`/game/:id`, where saving, rating and reviewing ask to sign in) and player galleries (`/u/:nickname`). Everything else requires a session; unauthenticated visitors are redirected to `/login`.
+- Authenticated routes: catalog with filters (`/content/overview`), profile with collection (`/profile`, `/user/profile`), trends (`/tendencias`).
 - Admin routes: user management (`/admin/users`), comment moderation (`/admin/comments`). Non-admins receive a 404 instead of a 403 to hide their existence.
 - Deployed at https://game-rank-2h1.pages.dev/ (frontend, Cloudflare Pages); backend FastAPI (uvicorn) on Google Cloud Run (europe-west4) with TiDB Cloud (MySQL-compatible); also packaged with Docker Compose for local use.
 
@@ -37,6 +37,7 @@ Not confirmed. The product combines catalog discovery, personal backlog tracking
 - **Collection statuses:** `pendiente`, `jugando`, `pausado`, `completado` (stored in Spanish), shown as Pending, Playing, Paused, Completed.
 - **Comments:** text description (max 255 chars) plus an integer rating; editable (tracks update date); moderated by admins.
 - **Roles:** `user` and `admin`. The seed data has no admin account.
+- **Public galleries:** every account has a page at `/u/<nickname>` with its games by status and its reviews; never the real name or email. Public by default, hidden with the "Public gallery" switch in account settings. A hidden gallery and a nickname that does not exist look the same to visitors. Hiding it does not remove the reviews from game pages, where they stay signed with the nickname.
 - **Recommendations:** `GET /content/para-ti` builds a taste profile from the player's gallery (RAWG genres and tags, weighted by status; reviews of 4-5 add, 1-2 subtract) and returns up to 12 games not in the gallery, each with the gallery game it most resembles. `GET /content/overview/{id}/parecidos` returns up to 8 games sharing tags with a game, excluding its series and the player's gallery. Shown as the "For you" tab of Discover on Home (only when there are results) and as "More like this" on game detail.
 - **Community trends:** four rankings of up to 8 games (most collected, top rated, most reviewed, most favorited). Top rated requires at least 3 reviews (`MIN_RESENAS_VALORADOS`); ties share a place and are ordered deterministically.
 

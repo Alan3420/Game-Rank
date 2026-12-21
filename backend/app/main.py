@@ -13,7 +13,7 @@ from slowapi.errors import RateLimitExceeded
 from app.database.db import ambito_peticion, session
 from app.api.limites import limiter
 from app.api.respuestas import ErrorApi, RespuestaJson, responder
-from app.api.routers import acceso, comentarios, compartir, contenido, cuenta, favoritos, tendencias
+from app.api.routers import acceso, comentarios, compartir, contenido, cuenta, favoritos, jugador, tendencias
 
 # registran sus tablas en Base.metadata
 import app.models.User  # noqa: F401
@@ -87,7 +87,7 @@ app.add_middleware(
     allow_headers=["Content-Type", "Authorization"],
 )
 
-for modulo in (acceso, contenido, cuenta, comentarios, favoritos, tendencias, compartir):
+for modulo in (acceso, contenido, cuenta, comentarios, favoritos, tendencias, compartir, jugador):
     app.include_router(modulo.router)
 
 

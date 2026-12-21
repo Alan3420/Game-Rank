@@ -52,14 +52,16 @@ test('sabe qué páginas tienen vista previa propia', () => {
   expect(de('/compare?a=1&b=2').api).toBe('/share/compare/1/2');
   expect(de('/compare?a=1&b=1').api).toBeUndefined();
   expect(de('/compare?a=1').fija.title).toBeTruthy();
+  expect(de('/u/nerea_etx').api).toBe('/share/player/nerea_etx');
   expect(de('/guess').fija.title).toBeTruthy();
-  for (const ruta of ['/', '/game/abc', '/game/0', '/game/1/2', '/constructor/1', '/admin/users']) expect(de(ruta), ruta).toBeNull();
+  for (const ruta of ['/', '/game/abc', '/game/0', '/game/1/2', '/constructor/1', '/admin/users', '/u/ab', '/u/a-b-c', '/u/nerea_etx/x']) expect(de(ruta), ruta).toBeNull();
 });
 
 test('solo hace de puente hacia las láminas', () => {
   expect(laminaDe('/share/game/3498.jpg')).toBe('/share/game/3498/card.jpg');
   expect(laminaDe('/share/autor/creator/5.jpg')).toBe('/share/autor/creator/5/card.jpg');
-  for (const ruta of ['/share/user/me.jpg', '/share/game/../user/1.jpg', '/share/game/1', '/share/game/1.jpg/x']) expect(laminaDe(ruta)).toBeNull();
+  expect(laminaDe('/share/player/nerea_etx.jpg')).toBe('/share/player/nerea_etx/card.jpg');
+  for (const ruta of ['/share/player/a-b.jpg', '/share/user/me.jpg', '/share/game/../user/1.jpg', '/share/game/1', '/share/game/1.jpg/x']) expect(laminaDe(ruta)).toBeNull();
 });
 
 test('un bot recibe el juego en el head y una persona el HTML estático', async () => {

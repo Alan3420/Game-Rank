@@ -13,9 +13,11 @@ router = APIRouter(prefix="/share", tags=["Vistas previas al compartir"])
 
 UN_DIA = {"Cache-Control": "public, max-age=86400"}
 UN_RATO = {"Cache-Control": "public, max-age=60"}
+# una galeria que se oculta tiene que dejar de verse pronto
+DIEZ_MINUTOS = {"Cache-Control": "public, max-age=600"}
 
 
-def _texto(obtener_previa):
+def _texto(obtener_previa, cache=UN_DIA):
     try:
         previa = obtener_previa()
     except Exception:
@@ -23,11 +25,11 @@ def _texto(obtener_previa):
     if previa is None:
         return responder({"message": "No hay vista previa"}, 404)
     respuesta = responder(compartir.texto_de(previa), 200)
-    respuesta.headers.update(UN_DIA)
+    respuesta.headers.update(cache)
     return respuesta
 
 
-def _lamina(clave, obtener_previa):
+def _lamina(clave, obtener_previa, cache=UN_DIA):
     try:
         resultado = compartir.dibujar(clave, obtener_previa)
     except Exception:
@@ -35,7 +37,7 @@ def _lamina(clave, obtener_previa):
     if resultado is None:
         return responder({"message": "No hay vista previa"}, 404)
     imagen, completa = resultado
-    return Response(imagen, media_type="image/jpeg", headers=UN_DIA if completa else UN_RATO)
+    return Response(imagen, media_type="image/jpeg", headers=cache if completa else UN_RATO)
 
 
 @router.get("/game/{game_id}")
@@ -76,3 +78,22 @@ def lamina_de_autor(request: Request, tipo: str, autor_id: int):
     if tipo not in TIPOS_DE_AUTOR:
         return responder({"message": "Tipo de autor no valido"}, 404)
     return _lamina(f"{tipo}_{autor_id}", lambda: compartir.previa_de_autor(tipo, autor_id))
+
+
+@router.get("/player/{nickname}")
+@limiter.limit("60 per minute")
+def previa_de_jugador(request: Request, nickname: str):
+    return _texto(lambda: compartir.previa_de_jugador(nickname), DIEZ_MINUTOS)
+
+
+@router.get("/player/{nickname}/card.jpg")
+@limiter.limit("30 per minute")
+def lamina_de_jugador(request: Request, nickname: str):
+    # la galeria se consulta siempre, aunque la lamina ya este dibujada:
+    # puede haberse ocultado o haber cambiado
+    try:
+        previa = compartir.previa_de_jugador(nickname)
+    except Exception:
+        return responder({"message": "Error al dibujar la vista previa"}, 500)
+    clave = previa and f"player_{previa['nombre']}_{previa['datos']}_{[o['image'] for o in previa['obras']]}"
+    return _lamina(clave, lambda: previa, DIEZ_MINUTOS)

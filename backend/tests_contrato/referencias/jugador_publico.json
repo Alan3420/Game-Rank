@@ -1,0 +1,47 @@
+{
+  "cuerpo": {
+    "games": [
+      {
+        "id": 101,
+        "imge_url": "https://media.example/101.jpg",
+        "metacritic": 90,
+        "name": "Alpha Quest",
+        "rating": 4.5,
+        "release_date": "2020-05-01",
+        "status": "completado"
+      },
+      {
+        "id": 102,
+        "imge_url": "https://media.example/102.jpg",
+        "metacritic": 75,
+        "name": "Beta Racer",
+        "rating": 3.9,
+        "release_date": "2019-11-12",
+        "status": null
+      }
+    ],
+    "is_owner": false,
+    "nickname": "jugador_1",
+    "public": true,
+    "reviews": [
+      {
+        "date_of_comment": "<hoy-iso>",
+        "date_of_update": null,
+        "description": "Top",
+        "game": {
+          "id": 101,
+          "imge_url": "https://media.example/101.jpg",
+          "metacritic": 90,
+          "name": "Alpha Quest",
+          "rating": 4.5,
+          "release_date": "2020-05-01"
+        },
+        "id_comment": 1,
+        "id_game_api": 101,
+        "rating": 5
+      }
+    ],
+    "since": "<año>"
+  },
+  "status": 200
+}

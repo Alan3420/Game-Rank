@@ -3,7 +3,7 @@
 
     <header class="terminos-hero">
       <h1>Privacy Policy</h1>
-      <p>Last updated December 20, 2026 · 11 sections · Part of our
+      <p>Last updated December 21, 2026 · 11 sections · Part of our
         <router-link to="/terminos" class="terminos-inline-link">Terms and Conditions</router-link></p>
     </header>
 
@@ -48,9 +48,9 @@
           <h2>What We Collect</h2>
           <p>Only what you give us when you use your account:</p>
           <ul class="terminos-list">
-            <li><strong>Account details:</strong> first name, last name, an optional nickname and your email address.</li>
+            <li><strong>Account details:</strong> first name, last name, your nickname and your email address.</li>
             <li><strong>Password:</strong> stored only as a one-way hash. Nobody, including us, can read it.</li>
-            <li><strong>Account records:</strong> your registration date and your role (user or administrator).</li>
+            <li><strong>Account records:</strong> your registration date, your role (user or administrator) and whether your gallery is public.</li>
             <li><strong>Your gallery:</strong> the games you add, the status you give them (pending, playing, paused, completed) and the date you added them.</li>
             <li><strong>Your reviews:</strong> the text, the score and the dates you wrote or edited them.</li>
             <li><strong>Your daily puzzle:</strong> each day's guesses, passes and result, which make up your record and streak.</li>
@@ -91,7 +91,9 @@
           <div class="section-num">05</div>
           <h2>Who Can See It</h2>
           <ul class="terminos-list">
-            <li><strong>Other signed-in users</strong> see your reviews together with your first name, your nickname if you set one, the score and the dates. They do not see your last name or your email.</li>
+            <li><strong>Anyone, with or without an account,</strong> can open your public gallery at /u/ followed by your nickname. It shows your nickname, the year you joined, your games with their status, and your reviews with their scores and dates. It never shows your name or your email. It is public by default, and you can hide it at any time from the account settings in your profile.</li>
+            <li><strong>On each game's page,</strong> your review appears with your nickname, the score and the dates, also for visitors without an account and even if you hide your gallery. Signed-in users see your first name too. Neither sees your last name or your email.</li>
+            <li><strong>Link previews:</strong> when someone shares the address of a public gallery, chat apps and social networks receive its nickname, how many games and reviews it has, and the covers of up to three games.</li>
             <li><strong>Daily puzzle results</strong> are only ever shown to others as anonymous totals for the day: how many people finished it and how many named the work.</li>
             <li><strong>Administrators</strong> can see the list of accounts (name, last name, nickname, email, registration date and role) and every review, so they can moderate the Platform.</li>
             <li><strong>Nobody else</strong>, apart from the technical providers in the next section, who handle data only to keep the Platform running.</li>
@@ -210,7 +212,7 @@
         </section>
 
         <p class="terminos-footer-note">
-          This policy was published on December 20, 2026 and describes Game Rank as it works from that date.
+          This policy was published on December 21, 2026 and describes Game Rank as it works from that date.
         </p>
 
       </article>

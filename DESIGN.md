@@ -112,7 +112,7 @@ components:
 
 **Creative North Star: "The Collector's Gallery"**
 
-Game Rank is a private gallery that stays open after hours. Every game is a work hung on the wall: its cover, trailers and screenshots are the art and supply all the colour, and the interface is what a good gallery offers around a painting. That means a warm wall, a thin frame, a brass label and enough room to look. Two lightings share one building: the **night gallery** (dark, the default) and the **day gallery** (light). Both are full themes, not a dark mode bolted on.
+Game Rank is a collector's gallery that stays open after hours. Every game is a work hung on the wall: its cover, trailers and screenshots are the art and supply all the colour, and the interface is what a good gallery offers around a painting. That means a warm wall, a thin frame, a brass label and enough room to look. Two lightings share one building: the **night gallery** (dark, the default) and the **day gallery** (light). Both are full themes, not a dark mode bolted on.
 
 The interface recedes so the art leads. Type sets the tone: Gloock, a high-contrast display serif used only at weight 400, for titles; Hanken Grotesk for everything a player reads or touches. Motion is slow and scrubbed to the scroll. Art is hung by enlarging it into its frame (game detail, the Home trailer wall), never by bouncing or flying in. The player's own layer (status, rating, favourites) is marked with pigment-toned status colours and brass, never with saturated UI colour.
 

@@ -85,16 +85,13 @@
                 <button type="button" class="sh-menu__item" @click="manejarCierreSesion">
                   <i aria-hidden="true" class="pi pi-sign-out"></i>Sign out
                 </button>
-                <button type="button" class="sh-menu__item sh-menu__item--danger" @click="abrirConfirmEliminar">
-                  <i aria-hidden="true" class="pi pi-trash"></i>Delete account
-                </button>
               </div>
             </div>
           </Transition>
         </div>
 
         <template v-else>
-          <router-link to="/login" class="sh-link">Sign in</router-link>
+          <router-link :to="enlaceAcceso" class="sh-link">Sign in</router-link>
           <router-link to="/register" class="sh-btn">Open your gallery</router-link>
         </template>
       </div>
@@ -109,35 +106,6 @@
   <PantallaCarga />
   <RegistroCompletado />
   <ConfirmDialog />
-
-  <Transition name="modal-fade">
-    <div v-if="confirmEliminarAbierto" class="confirm-overlay cw-scope" @click.self="cerrarConfirmEliminar">
-      <div class="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-account-title"
-        aria-describedby="delete-account-desc">
-        <h2 id="delete-account-title">Delete your account?</h2>
-        <p id="delete-account-desc">This is <strong>permanent</strong>. Your comments, ratings and favorites are deleted
-          with it, and the account can't be recovered.</p>
-
-        <div class="confirm-input-group">
-          <label for="confirm-delete">Type <strong>DELETE</strong> to confirm</label>
-          <input id="confirm-delete" ref="confirmInput" name="confirm_delete" type="text" autocomplete="off"
-            spellcheck="false" v-model="confirmTexto" class="confirm-input" placeholder="DELETE"
-            :disabled="eliminandoCuenta" @keydown.enter="confirmarEliminarCuenta" />
-        </div>
-
-        <div class="confirm-actions">
-          <button type="button" class="confirm-btn confirm-btn-cancel" @click="cerrarConfirmEliminar" :disabled="eliminandoCuenta">
-            Keep my account
-          </button>
-          <button type="button" class="confirm-btn confirm-btn-delete" @click="confirmarEliminarCuenta"
-            :disabled="confirmTexto !== 'DELETE' || eliminandoCuenta">
-            <i aria-hidden="true" v-if="eliminandoCuenta" class="pi pi-spin pi-spinner"></i>
-            {{ eliminandoCuenta ? 'Deleting…' : 'Delete account' }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </Transition>
 
   <footer class="sh-foot cw-scope">
     <div class="sh-foot__row">

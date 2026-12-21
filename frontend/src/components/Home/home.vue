@@ -51,7 +51,7 @@
 
         <header class="hm-intro" data-sala="intro">
           <template v-if="!esJugador">
-            <h1 id="hm-title" class="hm-intro__title">A private gallery for every game you play.</h1>
+            <h1 id="hm-title" class="hm-intro__title">A gallery of your own for every game you play.</h1>
             <p class="hm-intro__lead">
               Hang what you're playing, what's next and what you've finished,
               and read what other players think before you start.

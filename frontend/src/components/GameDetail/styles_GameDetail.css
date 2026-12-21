@@ -652,6 +652,8 @@
 
 /* sin pasillo animado: carrusel nativo que se desliza con el dedo */
 .gx-corridor__track {
+    /* sin esto, los textos ocultos de cada pieza ensanchan la página */
+    position: relative;
     display: flex;
     gap: clamp(20px, 2.6vw, 40px);
     margin: 0;
@@ -877,6 +879,14 @@
 
 .gx-form .gx-h3 {
     margin: 0;
+}
+
+.gx-form--guest .gx-muted {
+    line-height: 1.6;
+}
+
+.gx-form--guest .gx-form__actions {
+    flex-wrap: wrap;
 }
 
 .gx-form.is-disabled {

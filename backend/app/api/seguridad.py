@@ -72,6 +72,12 @@ def id_usuario_actual(request: Request) -> str:
     return leer_identidad(request)
 
 
+def id_usuario_opcional(request: Request) -> str | None:
+    # Paginas que tambien ve un visitante sin cuenta. Un token presente pero
+    # caducado sigue siendo un 401, para que la web cierre esa sesion
+    return leer_identidad(request, obligatorio=bool(request.headers.get("Authorization")))
+
+
 def admin_requerido(request: Request) -> str:
     # Dependencia: equivale a @jwt_required() + @admin_required
     id_usuario = leer_identidad(request)

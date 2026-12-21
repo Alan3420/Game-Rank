@@ -5,31 +5,33 @@ import { estadoAutenticacion } from "../store/autenticacion";
 import Home from "../components/Home/home.vue";
 
 
+// publica: se ve sin cuenta. conVuelta: si el visitante inicia sesion desde
+// ahi, vuelve a la misma pagina
 const routes = [
     {
         path: "/",
         component: Home,
-        meta: { title: "Game Rank - Home" }
+        meta: { title: "Game Rank - Home", publica: true }
     },
     {
         path: "/login",
         component: () => import("../components/LoginRegister/login_user.vue"),
-        meta: { title: "Game Rank - Login" }
+        meta: { title: "Game Rank - Login", publica: true }
     },
     {
         path: "/register",
         component: () => import("../components/LoginRegister/register_user.vue"),
-        meta: { title: "Game Rank - Register" }
+        meta: { title: "Game Rank - Register", publica: true }
     },
     {
         path: "/terminos",
         component: () => import("../components/Legal/TerminosCondiciones.vue"),
-        meta: { title: "Game Rank - Terms and conditions" }
+        meta: { title: "Game Rank - Terms and conditions", publica: true }
     },
     {
         path: "/privacidad",
         component: () => import("../components/Legal/PoliticaPrivacidad.vue"),
-        meta: { title: "Game Rank - Privacy policy" }
+        meta: { title: "Game Rank - Privacy policy", publica: true }
     },
     {
         path: "/content/overview",
@@ -39,7 +41,13 @@ const routes = [
     {
         path: "/game/:id",
         component: () => import("../components/GameDetail/GameDetail.vue"),
-        meta: { title: "Game Rank - Game" }
+        meta: { title: "Game Rank - Game", publica: true, conVuelta: true }
+    },
+    // la galeria de un jugador vista por los demas
+    {
+        path: "/u/:nickname(\\w{3,30})",
+        component: () => import("../components/Jugador/Jugador.vue"),
+        meta: { title: "Game Rank - Gallery", publica: true, conVuelta: true }
     },
     // retrospectivas de autor: estudio, editora y creador comparten vista
     {
@@ -123,14 +131,13 @@ router.beforeEach(function (to) {
         document.title = 'GameRank';
     }
 
-    var rutasPublicas = ['/login', '/register', '/', '/terminos', '/privacidad'];
     var token = localStorage.getItem("token");
 
     // una direccion que no existe es un 404 tambien para el invitado,
     // no una invitacion a iniciar sesion
     var esDesconocida = to.name === 'not-found';
 
-    if (!token && !esDesconocida && rutasPublicas.indexOf(to.path) === -1) {
+    if (!token && !esDesconocida && !to.meta.publica) {
         // guardamos a donde iba para devolverle alli tras iniciar sesion
         return { path: "/login", query: { redirect: to.fullPath } };
     }

@@ -1,5 +1,5 @@
 from app.database.db import Base
-from sqlalchemy import Column, Integer, String, Date
+from sqlalchemy import Boolean, Column, Integer, String, Date, true
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -15,6 +15,8 @@ class User(Base):
     password = Column(String(255), nullable=False, unique=True)
     date_of_registration = Column(Date, nullable=False, default=datetime.now)
     role = Column(String(20), default='user')
+    # la galeria se ve en /u/<nickname>; cada jugador puede ocultarla
+    gallery_public = Column(Boolean, nullable=False, default=True, server_default=true())
 
     comments_rl = relationship('Comment', back_populates="users_rl")
     add_favorites_rl = relationship("AddFavorite", back_populates="users_rl")
@@ -42,5 +44,6 @@ class User(Base):
             "nickname": self.nickname,
             "email": self.email,
             "date_of_registration": self.date_of_registration,
-            "role": self.role
+            "role": self.role,
+            "gallery_public": self.gallery_public
         }

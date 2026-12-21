@@ -165,7 +165,7 @@
           <h2>Privacy and Personal Data</h2>
           <p>
             Game Rank processes only the personal data needed to run the service: the first name, last
-            name, optional nickname and email address you give us when you register, and the reviews,
+            name, nickname and email address you give us when you register, and the reviews,
             ratings and collection you create. What we collect, why, who else is involved and how long we
             keep it is explained in full in the
             <router-link to="/privacidad" class="terminos-inline-link">Privacy Policy</router-link>,
