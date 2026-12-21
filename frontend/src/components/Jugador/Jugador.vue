@@ -62,7 +62,7 @@
         <h2 id="ju-top-title" class="ju-h2">Rated highest</h2>
         <ul class="ju-top__wall">
           <li v-for="(r, i) in destacadas" :key="r.id_comment" class="ju-work">
-            <router-link :to="'/game/' + r.id_game_api" class="ju-work__frame" tabindex="-1" aria-hidden="true">
+            <router-link v-obra="r.game" :to="'/game/' + r.id_game_api" class="ju-work__frame" tabindex="-1" aria-hidden="true">
               <GameImage :src="r.game.imge_url" alt="" :variant="i === 0 ? 'wide' : 'crop'" width="1280" height="720" :eager="i === 0" />
             </router-link>
             <div class="ju-work__label">

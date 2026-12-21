@@ -34,7 +34,7 @@ function montarEntrada(raiz) {
   var obra = parte(raiz, 'hang');
   if (!escenario || !fijo || !obra) return;
 
-  var imagen = obra.querySelector('img');
+  var imagen = parte(raiz, 'foto');
 
   var tl = gsap.timeline({
     defaults: { ease: 'none' },
@@ -114,35 +114,52 @@ function montarRevelados(raiz) {
 export function montarExposicion(raiz) {
   var mm = gsap.matchMedia();
 
+  var condiciones = {
+    movimiento: '(prefers-reduced-motion: no-preference)',
+    ancho: '(min-width: 900px)'
+  };
+
   mm.add(
-    {
-      movimiento: '(prefers-reduced-motion: no-preference)',
-      ancho: '(min-width: 900px)'
-    },
+    condiciones,
     function (contexto) {
       if (!contexto.conditions.movimiento) return;
 
       raiz.classList.add('is-animated');
-      // En ancho el pasillo lo mueve el scroll de la pagina: la pista deja de
-      // desplazarse por si sola y no necesita parada de teclado
-      var pista = parte(raiz, 'track');
-      if (contexto.conditions.ancho) {
-        raiz.classList.add('is-wide');
-        if (pista) pista.removeAttribute('tabindex');
-      }
-
+      if (contexto.conditions.ancho) raiz.classList.add('is-wide');
       montarEntrada(raiz);
-      if (contexto.conditions.ancho) montarPasillo(raiz);
-      montarRevelados(raiz);
 
       return function () {
         raiz.classList.remove('is-animated', 'is-wide');
-        if (pista) pista.setAttribute('tabindex', '0');
       };
     }
   );
 
+  // el resto de la ficha llega despues de la obra
+  var completa = false;
+  function completar() {
+    if (completa) return;
+    completa = true;
+    mm.add(condiciones, function (contexto) {
+      if (!contexto.conditions.movimiento) return;
+
+      // En ancho el pasillo lo mueve el scroll de la pagina: la pista deja de
+      // desplazarse por si sola y no necesita parada de teclado
+      var pista = parte(raiz, 'track');
+      if (contexto.conditions.ancho) {
+        if (pista) pista.removeAttribute('tabindex');
+        montarPasillo(raiz);
+      }
+      montarRevelados(raiz);
+
+      return function () {
+        if (pista) pista.setAttribute('tabindex', '0');
+      };
+    });
+    ScrollTrigger.refresh();
+  }
+
   return {
+    completar: completar,
     refrescar: function () { ScrollTrigger.refresh(); },
     desmontar: function () { mm.revert(); }
   };

@@ -100,7 +100,7 @@
             <tr v-for="game in games" :key="game.id" class="cat-row cw-frame"
               :class="statuses.get(game.id) ? 'cw-frame--' + statuses.get(game.id) : ''">
               <td class="cat-row__game">
-                <router-link :to="'/game/' + game.id" class="cat-row__link">
+                <router-link v-obra="game" :to="'/game/' + game.id" class="cat-row__link">
                   <span class="cat-row__thumb"><GameImage :src="game.imge_url" alt="" variant="crop" width="600" height="400" /></span>
                   <span class="cat-row__name">{{ game.name }}</span>
                 </router-link>

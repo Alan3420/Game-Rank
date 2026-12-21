@@ -23,10 +23,10 @@
   initial-value: 0px;
 }
 
-::view-transition-old(root),
-::view-transition-new(root),
-::view-transition-old(tema-cabecera),
-::view-transition-new(tema-cabecera) {
+html.tema-cambiando::view-transition-old(root),
+html.tema-cambiando::view-transition-new(root),
+html.tema-cambiando::view-transition-old(tema-cabecera),
+html.tema-cambiando::view-transition-new(tema-cabecera) {
   animation: none;
   mix-blend-mode: normal;
 }

@@ -10,6 +10,7 @@ import { claseMetacritic } from '../../utils/metacritic.js';
 import { STATUS_META } from '../../utils/statusMeta.js';
 import DOMPurify from 'dompurify';
 import { mensajeDeError } from '../../utils/mensajeError.js';
+import { avanceDe, esperarVuelo } from '../../utils/viajeObra.js';
 
 
 export default {
@@ -17,7 +18,8 @@ export default {
 
     data() {
         return {
-            game: null,
+            // desde una lista ya se sabe lo justo para colgar la obra
+            game: avanceDe(this.$route.params.id),
             screenshots: [],
             loading: true,
             activeShot: 0,
@@ -226,14 +228,20 @@ export default {
 
         async cargarDetalleDelJuego(id) {
 
-            try {
-                var gameId = id;
-                if (!gameId) {
-                    gameId = this.$route.params.id;
-                }
+            var gameId = id;
+            if (!gameId) {
+                gameId = this.$route.params.id;
+            }
 
+            try {
                 this.loading = true;
-                this.game = await obtenerDetalleDeJuego(gameId);
+                this.game = avanceDe(gameId);
+                var detalle = await obtenerDetalleDeJuego(gameId);
+                await esperarVuelo();
+                if (this.$route.params.id !== String(gameId)) {
+                    return;
+                }
+                this.game = detalle;
 
             } catch (error) {
                 console.error('Error al cargar el detalle del juego:', error);
@@ -241,7 +249,10 @@ export default {
                 this.errorMessage = "Game details didn't load. Go back and open the game again, or reload the page.";
 
             } finally {
-                this.loading = false;
+                // si mientras tanto se ha abierto otro juego, sigue cargando
+                if (!this.$route.params.id || this.$route.params.id === String(gameId)) {
+                    this.loading = false;
+                }
             }
         },
 
@@ -511,6 +522,12 @@ export default {
         },
 
         volver() {
+            // al catalogo se vuelve donde se dejo: misma pagina, filtros y scroll
+            var anterior = window.history.state && window.history.state.back;
+            if (!this.esInvitado && /^\/content\/overview(\?|$)/.test(anterior || '')) {
+                this.$router.back();
+                return;
+            }
             this.$router.push(this.esInvitado ? '/' : '/content/overview');
         },
 

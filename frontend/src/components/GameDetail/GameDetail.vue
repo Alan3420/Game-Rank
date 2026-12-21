@@ -2,7 +2,7 @@
     <div class="gx card-world">
 
         <!-- Cargando: la sala a oscuras con el hueco de la obra -->
-        <div v-if="loading" class="gx-loading" aria-busy="true" aria-label="Loading game">
+        <div v-if="loading && !game" class="gx-loading" aria-busy="true" aria-label="Loading game">
             <Skeleton class="gx-loading__art" radius="0" />
             <div class="gx-loading__title">
                 <Skeleton width="min(520px, 70%)" height="3.75rem" radius="2px" />
@@ -21,7 +21,7 @@
         </div>
 
         <!-- La exposicion -->
-        <article v-else ref="expo" :key="game.id" class="gx-expo" aria-labelledby="gd-title">
+        <article v-else ref="expo" :key="game.id" class="gx-expo" aria-labelledby="gd-title" :aria-busy="loading">
 
             <!-- 1 · Entrada: el arte a pantalla completa se cuelga en la pared -->
             <section class="gx-stage" data-expo="stage">
@@ -29,8 +29,8 @@
                     <div class="gx-stage__light" data-expo="light" aria-hidden="true"></div>
 
                     <figure class="gx-hang" data-expo="hang">
-                        <div class="gx-hang__art">
-                            <GameImage :src="game.imge_url" :alt="`Key art of ${game.name}`" data-tema-ancla eager width="1920" height="1080" />
+                        <div class="gx-hang__art" data-obra-llegada>
+                            <ArteObra :src="game.imge_url" :alt="`Key art of ${game.name}`" :miniatura="game.previa" />
                         </div>
                         <div class="gx-hang__frame" data-expo="frame" aria-hidden="true"></div>
                     </figure>
@@ -40,9 +40,9 @@
                         <span>{{ unirDatos(anioDe(game.release_date), desarrolladores) }}</span>
                     </p>
 
-                    <div class="gx-stage__shade" data-expo="shade" aria-hidden="true"></div>
+                    <div class="gx-stage__shade" data-expo="shade" data-obra-encima="sombra" aria-hidden="true"></div>
 
-                    <header class="gx-title" data-expo="title">
+                    <header class="gx-title" data-expo="title" data-obra-encima="titulo">
                         <button type="button" class="gx-back" @click="volver">
                             <i aria-hidden="true" class="pi pi-arrow-left"></i>
                             {{ esInvitado ? 'Home' : 'Catalog' }}
@@ -53,13 +53,14 @@
                         </p>
                     </header>
 
-                    <p class="gx-cue" data-expo="cue" aria-hidden="true">
+                    <p class="gx-cue" data-expo="cue" data-obra-encima="pie" aria-hidden="true">
                         <span>Scroll</span>
                         <i class="pi pi-arrow-down"></i>
                     </p>
                 </div>
             </section>
 
+            <template v-if="!loading">
             <!-- 2 · La cartela: ficha tecnica, notas y descripcion -->
             <section class="gx-room gx-label" aria-label="About the game">
                 <div class="gx-label__card" data-reveal>
@@ -335,7 +336,7 @@
                 </header>
                 <ul class="gx-shelf" data-reveal-group>
                     <li v-for="dlc in adiciones" :key="dlc.id">
-                        <router-link :to="'/game/' + dlc.id" class="gx-shelf__item">
+                        <router-link v-obra="dlc" :to="'/game/' + dlc.id" class="gx-shelf__item">
                             <span class="gx-shelf__art">
                                 <GameImage v-if="dlc.imge_url" :src="dlc.imge_url" alt="" width="320" height="200" />
                                 <i aria-hidden="true" v-else class="pi pi-image"></i>
@@ -364,7 +365,7 @@
                 </header>
                 <ul class="gx-shelf" data-reveal-group>
                     <li v-for="juego in parecidos" :key="juego.id">
-                        <router-link :to="'/game/' + juego.id" class="gx-shelf__item">
+                        <router-link v-obra="juego" :to="'/game/' + juego.id" class="gx-shelf__item">
                             <span class="gx-shelf__art">
                                 <GameImage v-if="juego.imge_url" :src="juego.imge_url" alt="" width="320" height="200" />
                                 <i aria-hidden="true" v-else class="pi pi-image"></i>
@@ -377,7 +378,7 @@
             </section>
 
             <!-- Barra fija: lo que el jugador viene a hacer, siempre a mano -->
-            <aside class="gx-bar" data-tema-fijo :class="{ 'is-away': barraFuera }" aria-label="Your copy">
+            <aside class="gx-bar" data-obra-encima="barra" data-tema-fijo :class="{ 'is-away': barraFuera }" aria-label="Your copy">
                 <span class="gx-bar__name" aria-hidden="true">{{ game.name }}</span>
 
                 <router-link v-if="esInvitado" :to="enlaceAcceso" class="gx-bar__btn">
@@ -419,6 +420,7 @@
                     <span class="gx-bar__label">Compare</span>
                 </router-link>
             </aside>
+            </template>
         </article>
     </div>
 
@@ -450,6 +452,7 @@ import jsDetalles from "./script_GameDetail.js";
 import { montarExposicion } from "./exposicion.js";
 import Skeleton from '../Skeleton/Skeleton.vue';
 import GameImage from '../Image/GameImage.vue';
+import ArteObra from './ArteObra.vue';
 import GameStatusDropdown from '../Cards/GameStatusDropdown.vue';
 import StatusIcon from '../CardWorld/StatusIcon.vue';
 import SalaJugadores from './SalaJugadores.vue';
@@ -457,7 +460,7 @@ import ColeccionSaga from './ColeccionSaga.vue';
 
 export default {
     name: 'GameDetail',
-    components: { Skeleton, GameImage, GameStatusDropdown, StatusIcon, SalaJugadores, ColeccionSaga },
+    components: { Skeleton, GameImage, ArteObra, GameStatusDropdown, StatusIcon, SalaJugadores, ColeccionSaga },
     mixins: [jsDetalles],
 
     data() {
@@ -515,6 +518,10 @@ export default {
             return enlaces;
         },
 
+        faseExposicion() {
+            return (this.game ? this.game.id : '') + '|' + this.loading;
+        },
+
         // cualquier cambio de altura por datos que llegan tarde obliga a
         // recalcular los puntos de la exposicion
         alturaCambiante() {
@@ -525,11 +532,12 @@ export default {
 
     watch: {
         loading(cargando) {
-            if (cargando) {
-                this.desmontarExposicion();
-            } else {
-                this.$nextTick(this.prepararExposicion);
-            }
+            if (cargando) this.desmontarExposicion();
+        },
+
+        // la entrada se monta con la obra y el resto cuando llegan los datos
+        faseExposicion() {
+            this.$nextTick(this.prepararExposicion);
         },
 
         alturaCambiante() {
@@ -555,7 +563,7 @@ export default {
     },
 
     mounted() {
-        if (!this.loading) this.$nextTick(this.prepararExposicion);
+        this.$nextTick(this.prepararExposicion);
         this.vigilarPie();
     },
 
@@ -575,10 +583,14 @@ export default {
         },
 
         prepararExposicion() {
-            this.desmontarExposicion();
-            if (this.$refs.expo) {
-                this._expo = montarExposicion(this.$refs.expo);
+            var raiz = this.$refs.expo;
+            if (this._expo && this._expoRaiz !== raiz) this.desmontarExposicion();
+            if (!raiz) return;
+            if (!this._expo) {
+                this._expo = montarExposicion(raiz);
+                this._expoRaiz = raiz;
             }
+            if (!this.loading) this._expo.completar();
         },
 
         // la barra fija se retira cuando asoma el pie de pagina para no taparlo

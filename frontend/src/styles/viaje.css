@@ -1,0 +1,120 @@
+/* La caratula viaja entre las listas y la ficha (utils/viajeObra.js).
+   La portada antigua y la nueva comparten caja y se funden a mitad de camino:
+   --obra-fin y --obra-ini igualan el zoom de las dos, para que se vea crecer
+   una sola imagen. */
+html.obra-viaja {
+  --obra-dura: 560ms;
+  /* sale con decision y se posa despacio, como algo con peso */
+  --obra-curva: cubic-bezier(0.5, 0.05, 0.1, 1);
+}
+
+/* la pagina nueva se puede usar sin esperar a que la obra llegue */
+html.obra-viaja::view-transition {
+  pointer-events: none;
+}
+
+html.obra-viaja::view-transition-image-pair(obra) {
+  overflow: clip;
+}
+
+html.obra-viaja::view-transition-group(obra) {
+  animation-duration: var(--obra-dura);
+  animation-timing-function: var(--obra-curva);
+  overflow: clip;
+}
+
+html.obra-viaja::view-transition-old(obra),
+html.obra-viaja::view-transition-new(obra) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+  mix-blend-mode: normal;
+}
+
+html.obra-viaja::view-transition-old(obra) {
+  animation: obra-ajustar-vieja var(--obra-dura) var(--obra-curva) both;
+}
+
+html.obra-viaja::view-transition-new(obra) {
+  animation: obra-ajustar-nueva var(--obra-dura) var(--obra-curva) both,
+    obra-aparecer 200ms ease-out 60ms both;
+}
+
+html.obra-encoge::view-transition-old(obra) {
+  z-index: 1;
+  animation: obra-ajustar-vieja var(--obra-dura) var(--obra-curva) both,
+    obra-apagar 200ms ease-out 60ms both;
+}
+
+html.obra-encoge::view-transition-new(obra) {
+  animation: obra-ajustar-nueva var(--obra-dura) var(--obra-curva) both;
+}
+
+/* su hueco ya no esta a la vista: se apaga donde estaba */
+html.obra-viaja::view-transition-old(obra):only-child {
+  animation: obra-apagar 200ms ease-out both;
+}
+
+/* el resto de la pagina se retira pronto y la pared nueva espera debajo */
+html.obra-viaja::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: obra-apagar 180ms ease-out both;
+}
+
+html.obra-viaja::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+html.obra-viaja::view-transition-group(obra-cabecera),
+html.obra-viaja::view-transition-new(obra-cabecera) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.obra-viaja::view-transition-old(obra-cabecera) {
+  display: none;
+}
+
+/* el titulo y su sombra llegan cuando la obra ya esta en su sitio: antes
+   caerian sobre la pared, que de dia es clara */
+html.obra-viaja::view-transition-new(obra-sombra) {
+  animation: obra-aparecer 280ms ease-out 330ms both;
+}
+
+html.obra-viaja::view-transition-new(obra-titulo) {
+  animation: obra-subir 400ms cubic-bezier(0.16, 1, 0.3, 1) 350ms both;
+}
+
+html.obra-viaja::view-transition-new(obra-pie) {
+  animation: obra-aparecer 240ms ease-out 460ms both;
+}
+
+html.obra-viaja::view-transition-old(obra-sombra),
+html.obra-viaja::view-transition-old(obra-titulo),
+html.obra-viaja::view-transition-old(obra-pie),
+html.obra-viaja::view-transition-old(obra-barra) {
+  animation: obra-apagar 140ms ease-out both;
+}
+
+@keyframes obra-ajustar-vieja {
+  to { transform: scale(var(--obra-fin, 1)); }
+}
+
+@keyframes obra-ajustar-nueva {
+  from { transform: scale(var(--obra-ini, 1)); }
+}
+
+@keyframes obra-aparecer {
+  from { opacity: 0; }
+}
+
+@keyframes obra-apagar {
+  to { opacity: 0; }
+}
+
+@keyframes obra-subir {
+  from { opacity: 0; transform: translateY(14px); }
+}

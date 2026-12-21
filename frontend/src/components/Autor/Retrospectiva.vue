@@ -86,7 +86,7 @@
             <h2 class="rt-h3">Best known for</h2>
             <ul class="rt-best__list">
               <li v-for="pieza in destacadas" :key="pieza.obra.id">
-                <router-link :to="'/game/' + pieza.obra.id" class="rt-best__link">
+                <router-link v-obra="pieza.obra" :to="'/game/' + pieza.obra.id" class="rt-best__link">
                   <span class="rt-best__art">
                     <GameImage :src="pieza.obra.imge_url" variant="crop" alt="" width="600" height="400" />
                   </span>

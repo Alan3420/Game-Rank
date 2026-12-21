@@ -209,7 +209,7 @@
           <p v-else-if="mejoresAnio.length === 0" class="hm-muted">No rated releases this year yet.</p>
           <ol v-else class="hm-rows">
             <li v-for="(juego, i) in mejoresAnio" :key="juego.id">
-              <router-link :to="'/game/' + juego.id" class="hm-row">
+              <router-link v-obra="juego" :to="'/game/' + juego.id" class="hm-row">
                 <span class="hm-row__rank">{{ i + 1 }}</span>
                 <span class="hm-row__thumb"><GameImage :src="juego.imge_url" variant="thumb" alt="" width="96" height="64" /></span>
                 <span class="hm-row__text">
@@ -240,7 +240,7 @@
           <p v-else-if="novedades.length === 0" class="hm-muted">No releases this month yet.</p>
           <ol v-else class="hm-rows">
             <li v-for="(juego, i) in novedades" :key="juego.id">
-              <router-link :to="'/game/' + juego.id" class="hm-row">
+              <router-link v-obra="juego" :to="'/game/' + juego.id" class="hm-row">
                 <span class="hm-row__rank">{{ i + 1 }}</span>
                 <span class="hm-row__thumb"><GameImage :src="juego.imge_url" variant="thumb" alt="" width="96" height="64" /></span>
                 <span class="hm-row__text">
@@ -268,7 +268,7 @@
           <p v-else-if="proximos.length === 0" class="hm-muted">No upcoming releases found.</p>
           <ol v-else class="hm-rows">
             <li v-for="juego in proximos" :key="juego.id">
-              <router-link :to="'/game/' + juego.id" class="hm-row">
+              <router-link v-obra="juego" :to="'/game/' + juego.id" class="hm-row">
                 <span class="hm-row__date">
                   <span class="hm-row__month">{{ juego.release_date ? mesCorto(juego.release_date) : 'TBA' }}</span>
                   <span v-if="juego.release_date" class="hm-row__day">{{ Number(juego.release_date.split('-')[2]) }}</span>

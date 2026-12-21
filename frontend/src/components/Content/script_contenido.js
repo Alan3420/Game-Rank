@@ -7,6 +7,7 @@ import { estadoAutenticacion } from "../../store/autenticacion";
 import { STATUS_META } from "../../utils/statusMeta.js";
 import { claseMetacritic } from "../../utils/metacritic.js";
 import { formatearFechaCorta } from "../../utils/formatoFecha.js";
+import { guardarCatalogo, leerCatalogo } from "../../utils/recuerdoCatalogo.js";
 
 const POR_PAGINA = 20;
 
@@ -127,7 +128,7 @@ export default {
         }
     },
 
-    async mounted() {
+    created() {
 
         if (this.$route.query.q) {
             this.game_name = this.$route.query.q;
@@ -145,7 +146,23 @@ export default {
             paginaInicial = 500;
         }
 
-        await this.cargarPagina(paginaInicial);
+        this.currentPage = paginaInicial;
+
+        // al volver de una ficha la pared sigue como estaba, ya en el primer
+        // pintado: asi el scroll y la obra que regresa encuentran su sitio
+        var recuerdo = leerCatalogo(this.$route.query);
+        if (recuerdo) {
+            Object.assign(this, recuerdo);
+            this._recordada = true;
+        }
+    },
+
+    async mounted() {
+        if (this._recordada) {
+            this.refrescarFavoritos();
+        } else {
+            await this.cargarPagina(this.currentPage);
+        }
 
         document.addEventListener('mousedown', this.cerrarMenuEstadoSiFuera);
 
@@ -155,12 +172,25 @@ export default {
     },
 
     beforeUnmount() {
+        if (!this.loading && this.games.length) {
+            guardarCatalogo(this.consultaActual(), {
+                games: this.games,
+                totalCount: this.totalCount,
+                favorites: this.favorites,
+                statuses: this.statuses
+            });
+        }
         document.removeEventListener('mousedown', this.cerrarMenuEstadoSiFuera);
     },
 
     watch: {
 
+        // al salir hacia otra pagina la consulta tambien cambia: no es cosa
+        // del catalogo, y recargarlo escribiria sus filtros en la otra URL
         '$route.query.page'(nuevoValor) {
+            if (this.$route.path !== '/content/overview') {
+                return;
+            }
             var pagina = parseInt(nuevoValor);
             if (!pagina || isNaN(pagina)) {
                 pagina = 1;
@@ -174,6 +204,9 @@ export default {
         },
 
         async '$route.query.q'(nuevoValor) {
+            if (this.$route.path !== '/content/overview') {
+                return;
+            }
             if (nuevoValor) {
                 this.game_name = nuevoValor;
             } else {
@@ -246,6 +279,26 @@ export default {
                 console.error(error);
                 this.games = [];
                 this.loading = false;
+            }
+        },
+
+        // en la ficha se pudo guardar o quitar el juego
+        async refrescarFavoritos() {
+            if (!this.haySesion()) {
+                return;
+            }
+            var revisados = await Promise.all(this.games.map(function (juego) {
+                return consultarSiEsFavorito(juego.id).then(function (data) {
+                    return { id: juego.id, es: data.is_favorite };
+                }, function () {
+                    return null;
+                });
+            }));
+            for (var i = 0; i < revisados.length; i++) {
+                var r = revisados[i];
+                if (!r) continue;
+                if (r.es) this.favorites.add(r.id);
+                else this.favorites.delete(r.id);
             }
         },
 

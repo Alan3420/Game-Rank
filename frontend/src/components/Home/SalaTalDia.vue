@@ -44,7 +44,7 @@
 
         <p v-else-if="!destacado" class="td-muted td-none">RAWG lists no well-known games released on this date.</p>
 
-        <router-link v-else :to="'/game/' + destacado.id" class="td-feature" :key="'f' + claveDia">
+        <router-link v-else v-obra="destacado" :to="'/game/' + destacado.id" class="td-feature" :key="'f' + claveDia">
           <span class="td-feature__art">
             <GameImage :src="destacado.imge_url" variant="crop" alt="" width="600" height="400" />
           </span>
@@ -64,7 +64,7 @@
     <!-- el resto de años, del mas antiguo al mas reciente -->
     <ol v-if="!cargando && !error && resto.length" class="td-years" :key="'y' + claveDia">
       <li v-for="(e, i) in resto" :key="e.id" :style="{ '--i': i }">
-        <router-link :to="'/game/' + e.id" class="td-year">
+        <router-link v-obra="e" :to="'/game/' + e.id" class="td-year">
           <span class="td-year__num">{{ e.year }}</span>
           <GameImage :src="e.imge_url" variant="thumb" alt="" width="84" height="56" image-class="td-year__thumb" />
           <span class="td-year__text">

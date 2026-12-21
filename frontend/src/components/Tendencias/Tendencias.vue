@@ -47,7 +47,7 @@
 
           <template v-else>
             <!-- el primero, colgado en grande -->
-            <router-link :to="'/game/' + sala.juegos[0].id" class="tr-first">
+            <router-link v-obra="sala.juegos[0]" :to="'/game/' + sala.juegos[0].id" class="tr-first">
               <span class="tr-first__art">
                 <GameImage :src="sala.juegos[0].imge_url" variant="crop" alt="" width="600" height="400" />
               </span>
@@ -71,7 +71,7 @@
 
             <ol class="tr-list">
               <li v-for="(juego, i) in sala.juegos.slice(1)" :key="juego.id">
-                <router-link :to="'/game/' + juego.id" class="tr-row">
+                <router-link v-obra="juego" :to="'/game/' + juego.id" class="tr-row">
                   <span class="tr-row__rank"><span class="sr-only">Place </span>{{ sala.puestos[i + 1] }}</span>
                   <span class="tr-row__thumb">
                     <GameImage :src="juego.imge_url" variant="thumb" alt="" width="96" height="64" />

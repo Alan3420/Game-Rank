@@ -1,7 +1,7 @@
 <template>
   <article ref="raiz" class="pz cw-frame" :class="[status ? `cw-frame--${status}` : '', { 'pz--menu': menuAbierto }]"
     @keydown.esc="cerrarMenu">
-    <component :is="game.id ? 'router-link' : 'div'" :to="game.id ? '/game/' + game.id : undefined" class="pz__link">
+    <component :is="game.id ? 'router-link' : 'div'" v-obra="game" :to="game.id ? '/game/' + game.id : undefined" class="pz__link">
       <span class="pz__art">
         <GameImage :src="game.imge_url" alt="" variant="crop" width="600" height="400" />
       </span>
