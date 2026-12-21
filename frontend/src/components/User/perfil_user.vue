@@ -52,11 +52,11 @@
       <template v-else>
         <!-- indice de salas: salta a cada una -->
         <nav class="pf-rooms-nav" aria-label="Rooms" data-barra-fija>
-          <a v-for="sala in salas" :key="sala.clave" :href="'#pf-room-' + sala.clave" class="pf-rooms-nav__link cw-frame"
+          <a v-for="sala in salas" :key="sala.clave" :href="'#pf-room-' + sala.clave" :data-sala="sala.clave" class="pf-rooms-nav__link cw-frame"
             :class="sala.estado ? 'cw-frame--' + sala.estado : ''" @click.prevent="irASala(sala.clave)">
             <StatusIcon v-if="sala.estado" :status="sala.estado" />
             {{ sala.titulo }}
-            <span class="pf-rooms-nav__n">{{ favoritosLoading ? '–' : sala.juegos.length }}</span>
+            <span class="pf-rooms-nav__n" :data-cuenta="sala.clave">{{ favoritosLoading ? '–' : sala.juegos.length }}</span>
           </a>
         </nav>
 
@@ -66,7 +66,7 @@
           <header class="pf-room__head">
             <h2 :id="'pf-room-title-' + sala.clave" class="pf-room__title">
               {{ sala.titulo }}
-              <span class="pf-room__n">{{ favoritosLoading ? '' : sala.juegos.length }}</span>
+              <span class="pf-room__n" :data-cuenta="sala.clave">{{ favoritosLoading ? '' : sala.juegos.length }}</span>
             </h2>
             <p class="pf-room__desc">{{ sala.descripcion }}</p>
           </header>
@@ -84,8 +84,8 @@
             {{ sala.vacia }}
           </p>
 
-          <TransitionGroup v-else tag="ul" name="pf-piece" class="pf-wall">
-            <li v-for="juego in sala.juegos" :key="juego.id">
+          <TransitionGroup v-else tag="ul" name="pf-piece" class="pf-wall" @before-leave="soltarHueco">
+            <li v-for="juego in sala.juegos" :key="juego.id" :data-pieza="juego.id">
               <MiniCard
                 :game="juego"
                 :status="juego.status || null"

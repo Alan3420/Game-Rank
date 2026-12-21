@@ -20,6 +20,8 @@ var TONOS = { pendiente: '--gd-pending', jugando: '--gd-playing', pausado: '--gd
 var piezas = new Map();
 var enCurso = new Set();
 var ultima = null;
+// id -> momento en que ya se puede dibujar su marco
+var aplazados = new Map();
 
 function quieto() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
@@ -231,6 +233,11 @@ export function alCambiarEstado(id, estado) {
   avisar(id, 'estado', estado);
 }
 
+// La obra va de camino a otro sitio: su marco espera a que llegue
+export function aplazarMarco(id, ms) {
+  aplazados.set(String(id), ms);
+}
+
 export const cuelga = {
   mounted: function (el, binding) {
     var m = binding.modifiers;
@@ -241,7 +248,10 @@ export const cuelga = {
     var u = ultima;
     if (u && u.id === el._cuelga.id && !el._cuelga.boton && !el._cuelga.latido
       && (u.fase === 'estado' || u.fase === 'alta') && performance.now() - u.cuando < 300) {
-      representar(el, u.fase, u.estado);
+      var espera = aplazados.get(u.id) || 0;
+      aplazados.delete(u.id);
+      if (!espera) representar(el, u.fase, u.estado);
+      else el._cuelga.fin = setTimeout(function () { representar(el, u.fase, u.estado); }, espera);
     }
   },
   updated: function (el, binding) {

@@ -9,6 +9,7 @@ import { STATUS_META } from '../../utils/statusMeta.js';
 import { obtenerMisComentarios } from '../../services/comment_services';
 import { formatearFechaCorta } from '../../utils/formatoFecha.js';
 import { mensajeDeError } from '../../utils/mensajeError.js';
+import { mudarDeSala, soltarHueco } from '../../utils/mudanza.js';
 
 export default {
   name: "perfil",
@@ -469,11 +470,15 @@ export default {
     // El juego cambia de sala: se actualiza su estado en la lista de
     // favoritos y las salas se recalculan solas
     manejarActualizacionEstado(datos) {
-      this.favoritos = this.favoritos.map(function (f) {
-        if (f.id !== datos.gameId) return f;
-        return Object.assign({}, f, { status: datos.status || null });
+      mudarDeSala(this.$el, datos.gameId, datos.status || 'storage', () => {
+        this.favoritos = this.favoritos.map(function (f) {
+          if (f.id !== datos.gameId) return f;
+          return Object.assign({}, f, { status: datos.status || null });
+        });
       });
     },
+
+    soltarHueco,
 
     irASala(clave) {
       var sala = document.getElementById('pf-room-' + clave);
