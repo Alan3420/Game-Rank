@@ -576,8 +576,14 @@
     z-index: 1500;
     display: flex;
     justify-content: flex-end;
-    background: rgba(10, 8, 6, 0.62);
+    /* --velo baja mientras el panel se arrastra para cerrarlo */
+    background: rgba(10, 8, 6, calc(0.62 * var(--velo, 1)));
     overscroll-behavior: contain;
+}
+
+.pf-drawer-overlay.es-arrastre,
+.pf-drawer-overlay.es-arrastre .pf-drawer {
+    transition: none;
 }
 
 .pf-drawer {
@@ -592,6 +598,9 @@
     background: var(--gd-face);
     box-shadow: var(--gd-raise);
     color: var(--gd-ink);
+    touch-action: pan-y;
+    /* el scroll del panel no pasa a la pagina de detras */
+    overscroll-behavior: contain;
 }
 
 .pf-drawer__head {

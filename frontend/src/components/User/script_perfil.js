@@ -11,6 +11,7 @@ import { formatearFechaCorta } from '../../utils/formatoFecha.js';
 import { mensajeDeError } from '../../utils/mensajeError.js';
 import { mudarDeSala, soltarHueco } from '../../utils/mudanza.js';
 import { prepararEntradas, contarHasta } from '../../utils/entradas.js';
+import { arrastrarParaCerrar } from '../../utils/arrastreCierre.js';
 
 // la galeria entra una vez por visita: al volver de una ficha ya esta colgada
 var yaEntro = false;
@@ -194,7 +195,22 @@ export default {
     ]);
   },
 
+  watch: {
+    // en el movil el panel se cierra arrastrandolo hacia su borde
+    panelCuenta(abierto) {
+      if (this._soltarArrastre) this._soltarArrastre();
+      this._soltarArrastre = null;
+      if (!abierto) return;
+      this.$nextTick(() => {
+        if (!this.$refs.cajon || !this.$refs.capaPanel) return;
+        this._soltarArrastre = arrastrarParaCerrar(this.$refs.cajon, this.$refs.capaPanel,
+          () => this.cerrarPanelCuenta(), () => !this.panelOcupado);
+      });
+    }
+  },
+
   beforeUnmount() {
+    if (this._soltarArrastre) this._soltarArrastre();
     (this._entradas || []).forEach(function (vigia) { vigia.disconnect(); });
   },
 

@@ -146,8 +146,8 @@
       <!-- ── PANEL DE CUENTA (datos, editar y contraseña en el mismo panel) ── -->
       <Teleport to="body">
         <Transition name="pf-drawer">
-          <div v-if="panelCuenta" class="pf-drawer-overlay cw-scope" @click.self="cerrarPanelCuenta" @keydown.esc="cerrarPanelCuenta">
-            <aside id="pf-panel" class="pf-drawer" role="dialog" aria-modal="true" aria-labelledby="pf-panel-title">
+          <div v-if="panelCuenta" ref="capaPanel" class="pf-drawer-overlay cw-scope" @click.self="cerrarPanelCuenta" @keydown.esc="cerrarPanelCuenta">
+            <aside id="pf-panel" ref="cajon" class="pf-drawer" role="dialog" aria-modal="true" aria-labelledby="pf-panel-title">
               <div class="pf-drawer__head">
                 <button v-if="vistaPanel !== 'info'" type="button" class="pf-icon-btn" aria-label="Back to account settings"
                   :disabled="panelOcupado" @click="volverAInfo">

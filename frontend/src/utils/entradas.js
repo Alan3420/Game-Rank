@@ -31,22 +31,30 @@ export function prepararEntradas(raiz, selector, alEntrar, margen) {
   return vigia;
 }
 
-// Cuenta desde cero hasta el valor que ya esta escrito, con sus decimales
+// Cuenta desde cero hasta el valor que ya esta escrito, con sus decimales.
+// Escribe en el mismo nodo de texto que maneja Vue: si lo sustituyera, Vue
+// dejaria de poder actualizar la cifra. Si Vue la cambia mientras cuenta,
+// manda Vue y la cuenta se para
 export function contarHasta(el, espera) {
-  var texto = el.textContent.trim();
+  var nodo = el.firstChild;
+  if (!nodo || nodo.nodeType !== 3 || el.childNodes.length !== 1) return;
+  var texto = nodo.nodeValue.trim();
   if (!/^\d+(\.\d+)?$/.test(texto)) return;
   var final = Number(texto);
   var decimales = (texto.split('.')[1] || '').length;
   var dura = 900;
   // el hueco de la cifra final ya esta reservado: lo de al lado no se mueve
   el.style.minWidth = el.getBoundingClientRect().width + 'px';
-  el.textContent = (0).toFixed(decimales);
+  var escrito = nodo.nodeValue = (0).toFixed(decimales);
   var inicio = performance.now() + (espera || 0);
 
   requestAnimationFrame(function paso(ahora) {
-    if (!el.isConnected) return;
+    if (!el.isConnected || nodo.nodeValue !== escrito) {
+      el.style.minWidth = '';
+      return;
+    }
     var t = Math.min(1, Math.max(0, (ahora - inicio) / dura));
-    el.textContent = t === 1 ? texto : (final * (1 - Math.pow(1 - t, 3))).toFixed(decimales);
+    escrito = nodo.nodeValue = t === 1 ? texto : (final * (1 - Math.pow(1 - t, 3))).toFixed(decimales);
     if (t < 1) requestAnimationFrame(paso);
     else el.style.minWidth = '';
   });
