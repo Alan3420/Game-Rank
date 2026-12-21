@@ -20,7 +20,7 @@ target_metadata = Base.metadata
 
 
 def incluir_objeto(objeto, nombre, tipo, reflejado, comparado_con):
-    # La base de Aiven tiene tablas que no son de este backend (friendships,
+    # La base antigua de Aiven tenia tablas que no son de este backend (friendships,
     # messages...): autogenerate no debe proponer borrarlas
     if tipo == "table" and reflejado and comparado_con is None:
         return False

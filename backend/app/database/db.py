@@ -1,4 +1,5 @@
 import os
+import certifi
 import threading
 from contextvars import ContextVar
 from dotenv import load_dotenv
@@ -10,20 +11,30 @@ from sqlalchemy.orm import DeclarativeBase, scoped_session, sessionmaker
 # (load_dotenv no pisa variables que ya existan)
 load_dotenv(os.path.join(os.path.dirname(os.path.dirname(__file__)), '.env'))
 
-_RUTA_CERTIFICADO_CA = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'ca.pem')
+_CERTIFICADO_AIVEN = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'ca.pem')
 
 
 _HOSTS_LOCALES = {"localhost", "127.0.0.1", "mysql", "db", "host.docker.internal"}
 
 
 def _usar_ssl(url):
-    # ca.pem es el certificado de Aiven: solo para un MySQL remoto. Un MySQL
-    # local (docker-compose) no tiene ese certificado y rechazaria la
-    # conexion. DB_SSL=true|false lo fuerza en cualquier sentido.
+    # Solo para una base remota: la local (docker-compose) no tiene un
+    # certificado valido. DB_SSL=true|false lo fuerza en cualquier sentido.
     forzado = (os.getenv("DB_SSL") or "").lower()
     if forzado in ("true", "false"):
         return forzado == "true"
     return url.get_backend_name() == "mysql" and url.host not in _HOSTS_LOCALES
+
+
+def _certificado_ca(url):
+    # TiDB Cloud usa un certificado publico (Let's Encrypt), que ya esta en
+    # certifi. Aiven firma con su propia CA. DB_SSL_CA indica otra distinta.
+    ruta = os.getenv("DB_SSL_CA")
+    if ruta:
+        return ruta
+    if (url.host or "").endswith(".aivencloud.com"):
+        return _CERTIFICADO_AIVEN
+    return certifi.where()
 
 
 def _crear_motor():
@@ -31,8 +42,8 @@ def _crear_motor():
     # pool_pre_ping y pool_recycle hacen falta porque en produccion las
     # conexiones se quedan colgadas y MySQL las tira ("gone away")
     opciones = {"pool_pre_ping": True, "pool_recycle": 280}
-    if _usar_ssl(url) and os.path.exists(_RUTA_CERTIFICADO_CA):
-        opciones["connect_args"] = {"ssl": {"ca": _RUTA_CERTIFICADO_CA}}
+    if _usar_ssl(url):
+        opciones["connect_args"] = {"ssl": {"ca": _certificado_ca(url)}}
     return create_engine(url, **opciones)
 
 

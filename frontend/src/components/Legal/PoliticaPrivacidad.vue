@@ -108,8 +108,8 @@
               <dd>Runs the Game Rank server in the Netherlands. Like any web server, it receives your IP address with each request and keeps short-lived technical logs.</dd>
             </div>
             <div>
-              <dt>Aiven</dt>
-              <dd>Hosts the database with your account, gallery, reviews and puzzle results in Amsterdam. The connection to it is encrypted.</dd>
+              <dt>TiDB Cloud</dt>
+              <dd>Hosts the database with your account, gallery, reviews and puzzle results in Frankfurt, Germany. The connection to it is encrypted.</dd>
             </div>
             <div>
               <dt>Cloudflare Pages</dt>

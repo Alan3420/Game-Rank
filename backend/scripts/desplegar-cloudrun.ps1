@@ -3,8 +3,8 @@
 #
 # Lee DB_URI, SECRET_KEY y RAWG_API_KEY de app/.env y las pasa a Cloud Run en
 # un archivo temporal que se borra al terminar: los secretos nunca se suben
-# al repositorio. La region europe-west4 (Paises Bajos) esta junto a la base
-# de Aiven (Amsterdam).
+# al repositorio. La region europe-west4 (Paises Bajos) es de las mas cercanas a
+# la base de TiDB Cloud (Francfort).
 param(
     [string]$Servicio = "game-rank-api",
     [string]$Region = "europe-west4",

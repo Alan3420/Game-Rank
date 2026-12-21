@@ -17,9 +17,9 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 - **API REST con seguridad básica de producción:** autenticación JWT, roles de administrador, límite de peticiones con SlowAPI y saneado con DOMPurify del HTML que llega de RAWG antes de mostrarlo.
 - **Arquitectura por capas:** routers, servicios, repositorios y un cliente de RAWG con caché.
 - **Recomendaciones propias:** un perfil de gustos calculado con los géneros y etiquetas de RAWG de la galería, ponderado por estado y por las reseñas del jugador (las malas restan). Cada sugerencia explica a qué juego de la galería se parece y el reparto evita que un solo juego las explique todas. En la ficha, una sala de juegos parecidos que excluye la saga y lo que ya está en la galería.
-- **Despliegue real:** backend en Google Cloud Run, base de datos en Aiven MySQL, frontend en Cloudflare Pages y migraciones con Alembic.
+- **Despliegue real:** backend en Google Cloud Run, base de datos en TiDB Cloud (compatible con MySQL), frontend en Cloudflare Pages y migraciones con Alembic.
 - **Sistema de diseño propio:** "Galería de coleccionista" documentado en `DESIGN.md`, con tema de noche y de día, animaciones ligadas al scroll con GSAP y versión estática completa para `prefers-reduced-motion`.
-- **Tests en CI:** 91 tests unitarios y 33 de contrato, ejecutados con GitHub Actions en cada push.
+- **Tests en CI:** 101 tests unitarios y 33 de contrato, ejecutados con GitHub Actions en cada push.
 
 ---
 
@@ -149,7 +149,8 @@ RECARGA=true
 | `RECARGA` | Reinicia el servidor al guardar cambios al arrancar con `python -m app.main` (`true`/`false`). Solo para desarrollo. | No |
 | `MOSTRAR_DOCS` | Publica la documentación interactiva de la API en `/docs` y `/redoc` (`true` por defecto; `false` para ocultarla). | No |
 | `PORT` / `WEB_CONCURRENCY` | Puerto y número de workers de uvicorn en el contenedor (por defecto 5000 y 2). | No |
-| `DB_SSL` | Fuerza (`true`) o desactiva (`false`) el certificado `ca.pem` en la conexión a MySQL. Sin ella se usa solo con servidores remotos como Aiven. | No |
+| `DB_SSL` | Fuerza (`true`) o desactiva (`false`) la conexión cifrada a la base. Sin ella se cifra solo con servidores remotos. | No |
+| `DB_SSL_CA` | Ruta a un certificado CA propio. Sin ella se usan las CA públicas de `certifi` (las que necesita TiDB Cloud) o `ca.pem` si el servidor es de Aiven. | No |
 
 El archivo `.env` está en `.gitignore` y nunca debe subirse al repositorio.
 
@@ -322,8 +323,8 @@ alembic -c migrations/alembic.ini current
 | Parte | Dónde | URL |
 |---|---|---|
 | Frontend | Cloudflare Pages (proyecto `game-rank`) | https://game-rank-2h1.pages.dev |
-| Backend | Google Cloud Run (`game-rank-api`, región `europe-west4`, junto a la base de Aiven en Ámsterdam) | https://game-rank-api-931293666046.europe-west4.run.app |
-| Base de datos | Aiven MySQL | — |
+| Backend | Google Cloud Run (`game-rank-api`, región `europe-west4`, Países Bajos) | https://game-rank-api-931293666046.europe-west4.run.app |
+| Base de datos | TiDB Cloud Starter (Fráncfort), compatible con MySQL | — |
 
 ### Backend (Cloud Run)
 
@@ -337,7 +338,8 @@ powershell -ExecutionPolicy Bypass -File scripts\desplegar-cloudrun.ps1
 El script lee `DB_URI`, `SECRET_KEY` y `RAWG_API_KEY` de `backend/app/.env` (nunca se suben al repositorio; `.gcloudignore` también los excluye), construye la imagen con el `Dockerfile` y la publica. Cloud Run escala a cero sin tráfico: la primera petición tras un rato sin uso tarda unos segundos en arrancar el contenedor. Para que no se apague nunca: `gcloud run services update game-rank-api --region europe-west4 --min-instances 1` (tiene coste).
 
 - **Variables opcionales:** `FRONTEND_ORIGIN` (orígenes permitidos por CORS, separados por comas), `MOSTRAR_DOCS=false` para ocultar `/docs`, `WEB_CONCURRENCY` (workers de uvicorn).
-- **Base de datos:** con Aiven se usa el certificado `backend/app/ca.pem` automáticamente; con una MySQL local (por ejemplo la del `docker-compose`) no. `DB_SSL=true|false` lo fuerza.
+- **Base de datos:** la conexión remota va siempre cifrada y verifica el certificado; con una MySQL local (por ejemplo la del `docker-compose`) no se cifra. Aiven retiró su plan gratuito de MySQL el 21 de diciembre de 2026.
+- **Base nueva y vacía:** no se recorren las migraciones antiguas, que parten de un esquema anterior. Se crean las tablas con `python -m app.cli crear-tablas` y se marca la versión con `alembic -c migrations/alembic.ini stamp head`.
 - **Sesiones:** los tokens emitidos por la versión anterior (Flask) siguen siendo válidos, así que desplegar no cierra la sesión de nadie.
 
 ### Frontend (Cloudflare Pages)
