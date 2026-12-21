@@ -1160,6 +1160,7 @@
 }
 
 .gx-bar__btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1337,12 +1338,20 @@
         font-size: 0.8125rem;
     }
 
-    /* en movil comparar se queda en icono para que quepan las tres */
-    .gx-bar > .gx-bar__btn--compare {
+    /* en movil comparar, y el corazon ya lleno, se quedan en icono para que
+       quepan los cuatro */
+    .gx-bar > .gx-bar__btn--compare,
+    .gx-bar > .gx-bar__btn--add.is-on {
         flex: 0 0 44px;
         padding: 0;
     }
 
+    .gx-bar__chev {
+        display: none;
+    }
+
+    .gx-bar__largo,
+    .gx-bar__btn--add.is-on .gx-bar__label,
     .gx-bar__btn--compare .gx-bar__label {
         position: absolute;
         width: 1px;
@@ -1350,6 +1359,18 @@
         overflow: hidden;
         clip-path: inset(50%);
         white-space: nowrap;
+    }
+}
+
+@media (max-width: 350px) {
+    .gx-bar {
+        gap: 4px;
+        padding: 5px;
+    }
+
+    .gx-bar__btn {
+        gap: 6px;
+        padding: 0 5px;
     }
 }
 

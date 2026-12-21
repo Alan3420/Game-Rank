@@ -29,11 +29,13 @@
             <span class="gs__hook" aria-hidden="true"></span>
 
             <div class="gs__piece">
-              <component :is="entrada.actual ? 'span' : 'router-link'" :to="entrada.actual ? null : '/game/' + entrada.id"
-                class="gs__frame" :tabindex="entrada.actual ? null : -1" aria-hidden="true">
-                <GameImage v-if="entrada.imge_url" :src="entrada.imge_url" alt="" width="320" height="200" />
-                <i v-else class="pi pi-image"></i>
-              </component>
+              <div v-cuelga="entrada.id" class="gs__cuelga">
+                <component :is="entrada.actual ? 'span' : 'router-link'" :to="entrada.actual ? null : '/game/' + entrada.id"
+                  class="gs__frame" :tabindex="entrada.actual ? null : -1" aria-hidden="true">
+                  <GameImage v-if="entrada.imge_url" :src="entrada.imge_url" alt="" width="320" height="200" />
+                  <i v-else class="pi pi-image"></i>
+                </component>
+              </div>
 
               <p class="gs__name">
                 <span v-if="entrada.actual" aria-current="page">{{ entrada.name }}</span>
@@ -425,6 +427,14 @@ onBeforeUnmount(function () {
   45% { opacity: 1; transform: translateY(0) rotate(1.2deg); }
   75% { transform: rotate(-0.4deg); }
   100% { opacity: 1; transform: none; }
+}
+
+.gs__cuelga {
+  /* el muro recorta por los lados: el marco va sobre el borde del cuadro */
+  --cuelga-separa: 0px;
+  --cuelga-x: 25px;
+  position: relative;
+  transform-origin: 25px 0;
 }
 
 .gs__frame {

@@ -2,8 +2,10 @@
   <article ref="raiz" class="pz cw-frame" :class="[status ? `cw-frame--${status}` : '', { 'pz--menu': menuAbierto }]"
     @keydown.esc="cerrarMenu">
     <component :is="game.id ? 'router-link' : 'div'" v-obra="game" :to="game.id ? '/game/' + game.id : undefined" class="pz__link">
-      <span class="pz__art">
-        <GameImage :src="game.imge_url" alt="" variant="crop" width="600" height="400" />
+      <span v-cuelga="game.id" class="pz__hang">
+        <span class="pz__art">
+          <GameImage :src="game.imge_url" alt="" variant="crop" width="600" height="400" />
+        </span>
       </span>
       <span class="pz__name">{{ game.name }}</span>
     </component>
@@ -35,6 +37,7 @@
         </button>
         <button
           v-if="showFavorite"
+          v-cuelga.latido="game.id"
           type="button"
           class="pz__btn"
           :aria-pressed="favorite"
@@ -164,6 +167,14 @@ onBeforeUnmount(function () {
   text-decoration: none;
 }
 
+/* el clavo queda arriba: de ahi se balancea al colgarse */
+.pz__hang {
+  position: relative;
+  display: block;
+  transform-origin: 50% -6px;
+  transition: transform 420ms var(--gd-ease);
+}
+
 /* la portada cuelga de la pared: sombra con caida, no halo */
 .pz__art {
   display: block;
@@ -171,7 +182,7 @@ onBeforeUnmount(function () {
   overflow: hidden;
   background: var(--gd-skel);
   box-shadow: 0 18px 30px -20px rgba(0, 0, 0, 0.7), 0 2px 4px rgba(0, 0, 0, 0.12);
-  transition: transform 420ms var(--gd-ease), box-shadow 420ms var(--gd-ease);
+  transition: box-shadow 420ms var(--gd-ease);
 }
 
 .pz__art :deep(img) {
@@ -332,8 +343,11 @@ onBeforeUnmount(function () {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .pz__link:hover .pz__art {
+  .pz__link:hover .pz__hang {
     transform: translateY(-4px);
+  }
+
+  .pz__link:hover .pz__art {
     box-shadow: 0 28px 40px -22px rgba(0, 0, 0, 0.75), 0 4px 8px rgba(0, 0, 0, 0.14);
   }
 
@@ -371,12 +385,13 @@ onBeforeUnmount(function () {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pz__hang,
   .pz__art,
   .pz__art :deep(img) {
     transition: none;
   }
 
-  .pz__link:hover .pz__art,
+  .pz__link:hover .pz__hang,
   .pz__link:hover .pz__art :deep(img) {
     transform: none;
   }

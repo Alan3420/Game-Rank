@@ -101,7 +101,9 @@
               :class="statuses.get(game.id) ? 'cw-frame--' + statuses.get(game.id) : ''">
               <td class="cat-row__game">
                 <router-link v-obra="game" :to="'/game/' + game.id" class="cat-row__link">
-                  <span class="cat-row__thumb"><GameImage :src="game.imge_url" alt="" variant="crop" width="600" height="400" /></span>
+                  <span v-cuelga="game.id" class="cat-row__hang">
+                    <span class="cat-row__thumb"><GameImage :src="game.imge_url" alt="" variant="crop" width="600" height="400" /></span>
+                  </span>
                   <span class="cat-row__name">{{ game.name }}</span>
                 </router-link>
               </td>
@@ -136,7 +138,7 @@
                     </div>
                   </Transition>
                 </div>
-                <button type="button" class="cat-icon-btn" :aria-pressed="favorites.has(game.id)"
+                <button v-cuelga.latido="game.id" type="button" class="cat-icon-btn" :aria-pressed="favorites.has(game.id)"
                   :aria-label="(favorites.has(game.id) ? 'Remove ' + game.name + ' from' : 'Add ' + game.name + ' to') + ' your gallery'"
                   @click="alternarFavorito(game.id)">
                   <i aria-hidden="true" :class="favorites.has(game.id) ? 'pi pi-heart-fill' : 'pi pi-heart'"></i>

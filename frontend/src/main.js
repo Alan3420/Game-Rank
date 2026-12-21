@@ -4,6 +4,7 @@ import router from "./router/index.js";
 import PrimeVue from "primevue/config";
 import { activable } from "./utils/activable.js";
 import { obra, prepararViajes } from "./utils/viajeObra.js";
+import { cuelga } from "./utils/colgar.js";
 import { iniciarApertura } from "./apertura/apertura.js";
 
 import 'primeicons/primeicons.css';
@@ -13,6 +14,7 @@ import "@fontsource-variable/hanken-grotesk";
 import "./styles/card-world.css";
 import "./styles/tema.css";
 import "./styles/viaje.css";
+import "./styles/colgar.css";
 
 
 const app = createApp(App);
@@ -21,6 +23,7 @@ app.use(router);
 app.use(PrimeVue);
 app.directive("activable", activable);
 app.directive("obra", obra);
+app.directive("cuelga", cuelga);
 prepararViajes(router);
 
 iniciarApertura(router);

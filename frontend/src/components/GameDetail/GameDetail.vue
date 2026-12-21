@@ -28,7 +28,7 @@
                 <div class="gx-stage__pin" data-expo="pin" data-tema-foto>
                     <div class="gx-stage__light" data-expo="light" aria-hidden="true"></div>
 
-                    <figure class="gx-hang" data-expo="hang">
+                    <figure v-cuelga="game.id" class="gx-hang" data-expo="hang">
                         <div class="gx-hang__art" data-obra-llegada>
                             <ArteObra :src="game.imge_url" :alt="`Key art of ${game.name}`" :miniatura="game.previa" />
                         </div>
@@ -385,15 +385,15 @@
                     <i aria-hidden="true" class="pi pi-heart"></i>
                     Sign in to collect it
                 </router-link>
-                <button v-else type="button" class="gx-bar__btn" :class="{ 'is-on': isFavorite }"
+                <button v-else v-cuelga.boton="game.id" type="button" class="gx-bar__btn gx-bar__btn--add" :class="{ 'is-on': isFavorite }"
                     :disabled="favoriteLoading" :aria-pressed="isFavorite" @click="alternarFavorito">
                     <i aria-hidden="true" v-if="favoriteLoading" class="pi pi-spin pi-spinner"></i>
                     <i aria-hidden="true" v-else :class="isFavorite ? 'pi pi-heart-fill' : 'pi pi-heart'"></i>
-                    {{ isFavorite ? 'In your gallery' : 'Add to your gallery' }}
+                    <span class="gx-bar__label">{{ isFavorite ? 'In your gallery' : 'Add to your gallery' }}</span>
                 </button>
 
                 <div v-if="juegoYaSalio && isFavorite" class="gx-bar__status">
-                    <button type="button" class="gx-bar__btn" aria-haspopup="menu" :aria-expanded="showStatusModal"
+                    <button v-cuelga.estado="game.id" type="button" class="gx-bar__btn" aria-haspopup="menu" :aria-expanded="showStatusModal"
                         @click.stop="showStatusModal = !showStatusModal">
                         <StatusIcon v-if="gameStatus" :status="gameStatus" class="pi" />
                         <i v-else aria-hidden="true" class="pi pi-bookmark"></i>
@@ -412,7 +412,8 @@
                 <a href="#gd-reviews" class="gx-bar__btn">
                     <i aria-hidden="true" class="pi pi-star"></i>
                     <template v-if="esInvitado">Reviews</template>
-                    <template v-else>{{ formRating && !editingId ? `Your rating ${formRating} of 5` : 'Rate it' }}</template>
+                    <span v-else-if="formRating && !editingId"><span class="gx-bar__largo">Your rating </span>{{ formRating }} of 5</span>
+                    <template v-else>Rate it</template>
                 </a>
 
                 <router-link v-if="!esInvitado" :to="'/compare?a=' + game.id" class="gx-bar__btn gx-bar__btn--compare">

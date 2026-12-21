@@ -1,4 +1,5 @@
 import api from "./api";
+import { alColgar, alDescolgar, alCambiarEstado } from "../utils/colgar.js";
 
 // Sin sesion no hay a quien guardar el favorito: se avisa con un error en
 // lugar de devolver undefined, que la vista confundia con un exito
@@ -23,7 +24,7 @@ export const agregarAFavoritos = async (idJuego, estado = null) => {
     const datos = { id_game: idJuego };
     if (estado) datos.status = estado;
     try {
-        const respuesta = await api.post('/favorite/add', datos);
+        const respuesta = await alColgar(idJuego, estado, () => api.post('/favorite/add', datos));
         return respuesta.data;
     } catch (error) {
         registrarError("Error al añadir favorito:", error);
@@ -37,6 +38,7 @@ export const quitarDeFavoritos = async (idJuego) => {
         const respuesta = await api.delete('/favorite/remove', {
             data: { id_game: idJuego }
         });
+        alDescolgar(idJuego);
         return respuesta.data;
     } catch (error) {
         registrarError("Error al eliminar favorito:", error);
@@ -87,6 +89,7 @@ export const actualizarEstadoDeJuego = async (idJuego, estado) => {
         id_game: idJuego,
         status: estado
     });
+    alCambiarEstado(idJuego, estado);
     return respuesta.data;
 }
 

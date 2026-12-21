@@ -1,6 +1,7 @@
 import { obtenerJuegosFiltrados } from "../../services/catalog_filters";
 import { obtenerJuegosDelCatalogo } from "../../services/resume_cards";
 import { agregarAFavoritos, consultarSiEsFavorito, quitarDeFavoritos } from "../../services/favorites_area";
+import { seEstaColgando } from "../../utils/colgar.js";
 import { listarEstadosDeJuego } from "../../services/user_game_status";
 import { notificaciones } from "../../store/notificaciones";
 import { estadoAutenticacion } from "../../store/autenticacion";
@@ -364,6 +365,7 @@ export default {
 
         async alternarFavorito(gameId) {
 
+            if (seEstaColgando(gameId)) return;
             var eraFavorito = this.favorites.has(gameId);
 
             try {

@@ -250,8 +250,16 @@
     text-decoration: none;
 }
 
-.cat-row__thumb {
+.cat-row__hang {
+    /* la tabla recorta por la izquierda: el marco va sobre el borde */
+    --cuelga-separa: 0px;
+    position: relative;
     flex-shrink: 0;
+    transform-origin: 50% -6px;
+}
+
+.cat-row__thumb {
+    display: block;
     width: 84px;
     aspect-ratio: 3 / 2;
     overflow: hidden;

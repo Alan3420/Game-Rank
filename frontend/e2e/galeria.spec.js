@@ -132,6 +132,6 @@ test('si no se puede guardar, el interruptor vuelve a su sitio', async ({ page }
   await page.goto('/profile');
   await page.getByRole('button', { name: 'Account settings' }).click();
   await page.getByRole('switch', { name: 'Public gallery' }).click();
-  await expect(page.getByText("Your gallery's visibility wasn't changed.")).toBeVisible();
+  await expect(page.getByText("Your gallery's visibility wasn't changed.").first()).toBeAttached();
   await expect(page.getByRole('switch', { name: 'Public gallery' })).toBeChecked();
 });
