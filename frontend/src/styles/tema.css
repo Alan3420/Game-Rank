@@ -1,8 +1,21 @@
 /* Cambio de tema: encender o apagar las luces de la sala.
    script_app.js fija --tema-x/--tema-y (el interruptor) y --tema-r (hasta la
-   esquina mas lejana) y abre una View Transition. El tema nuevo se revela
-   desde el interruptor en un circulo de borde difuminado, como la luz que
-   se extiende por la pared, sin recorte duro. */
+   esquina mas lejana), y abre una View Transition.
+   - De noche a dia, un impacto: el interruptor se sobrecarga y salta. El tema
+     nuevo se revela en un circulo de borde difuminado que sale disparado y
+     frena, con una onda de choque detras.
+   - De dia a noche, un pozo: el interruptor se abre en agujero negro y se
+     traga la luz, que cae en espiral cada vez mas deprisa. Solo cae el color:
+     el contenido de la pagina no se mueve de su sitio.
+   La deformacion de la pagina la pone base/ondaTema.js. */
+
+:root {
+  --tema-dura: 1150ms;
+  /* de golpe y frenando, como lo que empuja un impacto */
+  --tema-curva: cubic-bezier(0.2, 0.62, 0.3, 1);
+  --tema-chispa: 214, 176, 112;
+  --tema-dura-pozo: 1350ms;
+}
 
 @property --tema-radio {
   syntax: '<length>';
@@ -18,27 +31,86 @@
   mix-blend-mode: normal;
 }
 
-/* la cabecera, cuando va aparte (hay videos en marcha), recibe la misma luz:
-   esta en lo alto de la pantalla, asi que las coordenadas coinciden */
-html.tema-cambiando::view-transition-new(root),
-html.tema-cambiando::view-transition-new(tema-cabecera) {
+/* El contenido de la sala anterior va en fotos aparte y enteras, no solo lo que
+   cabia en la pantalla: se puede hacer scroll mientras dura el cambio, y lo que
+   se descubre sigue en el tema anterior. script_app.js las mueve con la pagina
+   (--tema-dx, --tema-dy, --tema-escala) y dice donde empezaba cada una
+   (--tema-px, --tema-py). */
+html.tema-cambiando::view-transition-old(*.tema-foto) {
+  animation: none;
+  mix-blend-mode: normal;
+  transform-origin: calc(var(--tema-px) * -1) calc(var(--tema-py) * -1);
+  transform: translate(var(--tema-dx, 0px), var(--tema-dy, 0px)) scale(var(--tema-escala, 1));
+}
+
+/* lo que aun no se ha revelado con el scroll sale ya colgado en la foto */
+html.tema-capturando [data-reveal],
+html.tema-capturando [data-reveal-group] > * {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* al encender, las fotos van debajo del dia, sobre la pared de noche */
+html.tema-impacto::view-transition {
+  background: #15120F;
+}
+
+html.tema-impacto::view-transition-group(*.tema-foto) {
+  z-index: -1;
+}
+
+html.tema-impacto::view-transition-old(root) {
+  display: none;
+}
+
+/* la cabecera va aparte y recibe la misma luz: esta en lo alto de la pantalla, asi que las coordenadas coinciden */
+html.tema-impacto::view-transition-new(root),
+html.tema-impacto::view-transition-new(tema-cabecera) {
   --tema-borde: 140px;
   -webkit-mask-image: radial-gradient(circle at var(--tema-x) var(--tema-y),
     #000 calc(var(--tema-radio) - var(--tema-borde)), transparent var(--tema-radio));
   mask-image: radial-gradient(circle at var(--tema-x) var(--tema-y),
     #000 calc(var(--tema-radio) - var(--tema-borde)), transparent var(--tema-radio));
-  animation: tema-luz 1050ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: tema-luz var(--tema-dura) var(--tema-curva) both;
 }
 
 /* la sala anterior se apaga un poco mientras la cubre la nueva */
-html.tema-cambiando::view-transition-old(root),
-html.tema-cambiando::view-transition-old(tema-cabecera) {
-  animation: tema-atenuar 1050ms ease both;
+html.tema-impacto::view-transition-old(*.tema-foto),
+html.tema-impacto::view-transition-old(tema-cabecera) {
+  animation: tema-atenuar var(--tema-dura) ease both;
 }
 
 @keyframes tema-luz {
   from { --tema-radio: 0px; }
   to { --tema-radio: calc(var(--tema-r) + 140px); }
+}
+
+/* en el pozo manda la sala anterior: va encima de la nueva y su circulo de luz
+   se cierra sobre el interruptor */
+html.tema-pozo::view-transition-old(root),
+html.tema-pozo::view-transition-old(tema-cabecera) {
+  z-index: 1;
+  -webkit-mask-image: radial-gradient(circle at var(--tema-x) var(--tema-y),
+    #000 calc(var(--tema-radio) - min(140px, var(--tema-radio) * 0.4)), transparent var(--tema-radio));
+  mask-image: radial-gradient(circle at var(--tema-x) var(--tema-y),
+    #000 calc(var(--tema-radio) - min(140px, var(--tema-radio) * 0.4)), transparent var(--tema-radio));
+  animation: tema-hundir var(--tema-dura-pozo) both;
+}
+
+/* el circulo se queda en el interruptor aunque la foto se mueva */
+html.tema-pozo::view-transition-old(*.tema-foto) {
+  --tema-r-foto: calc(var(--tema-radio) / var(--tema-escala, 1));
+  --tema-luz: radial-gradient(circle at calc((var(--tema-x) - var(--tema-dx, 0px)) / var(--tema-escala, 1) - var(--tema-px)) calc((var(--tema-y) - var(--tema-dy, 0px)) / var(--tema-escala, 1) - var(--tema-py)),
+    #000 calc(var(--tema-r-foto) - min(140px, var(--tema-r-foto) * 0.4)), transparent var(--tema-r-foto));
+  -webkit-mask-image: var(--tema-luz);
+  mask-image: var(--tema-luz);
+  animation: tema-hundir var(--tema-dura-pozo) both;
+}
+
+/* la caida acaba al 80%: el resto es del cierre del agujero */
+@keyframes tema-hundir {
+  from { --tema-radio: calc(var(--tema-r) + 140px); animation-timing-function: cubic-bezier(0.5, 0.05, 0.75, 0.55); }
+  80%, to { --tema-radio: 0px; }
 }
 
 @keyframes tema-atenuar {
@@ -51,4 +123,298 @@ html.tema-cambiando *:not(.sh-astro-enter-active):not(.sh-astro-leave-active),
 html.tema-cambiando *::before,
 html.tema-cambiando *::after {
   transition: none !important;
+}
+
+/* ── el impacto: carga, destello y frente de la onda ──
+   La capa se captura aparte para quedar por encima de todo mientras dura. */
+.tema-efecto {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  overflow: hidden;
+  pointer-events: none;
+  view-transition-name: tema-efecto;
+}
+
+::view-transition-old(tema-efecto) {
+  display: none;
+}
+
+::view-transition-new(tema-efecto),
+::view-transition-group(tema-efecto) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.tema-efecto > * {
+  position: absolute;
+  left: var(--tema-x);
+  top: var(--tema-y);
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* la energia entra: dos anillos se cierran sobre el interruptor. Nacen a su
+   tamaño mayor para que el trazo se afine al cerrarse */
+.tema-efecto > .tema-efecto__anillo {
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
+  border: 1.5px solid rgb(var(--tema-chispa));
+  animation: tema-contraer 380ms cubic-bezier(0.55, 0, 0.85, 0.35) both;
+}
+
+.tema-efecto > .tema-efecto__anillo + .tema-efecto__anillo {
+  animation-delay: 130ms;
+  animation-duration: 330ms;
+}
+
+/* y se acumula: el halo crece y el nucleo se enciende */
+.tema-efecto > .tema-efecto__halo {
+  background: radial-gradient(circle, rgba(var(--tema-chispa), 0.55), rgba(var(--tema-chispa), 0.16) 45%, transparent 70%);
+  animation: tema-acumular 460ms cubic-bezier(0.5, 0, 0.9, 0.5) both;
+}
+
+.tema-efecto > .tema-efecto__nucleo {
+  background: radial-gradient(circle, #FFF6E2 12%, rgb(var(--tema-chispa)) 58%, rgba(var(--tema-chispa), 0) 72%);
+  animation: tema-encender 460ms cubic-bezier(0.6, 0, 0.9, 0.4) both;
+}
+
+/* salta */
+.tema-efecto.is-suelta > .tema-efecto__anillo,
+.tema-efecto.is-suelta > .tema-efecto__halo,
+.tema-efecto.is-suelta > .tema-efecto__nucleo {
+  animation: none;
+}
+
+.tema-efecto.is-suelta > .tema-efecto__destello {
+  background: radial-gradient(circle, #FFF6E2 8%, rgba(var(--tema-chispa), 0.75) 34%, rgba(var(--tema-chispa), 0) 70%);
+  animation: tema-destello 520ms cubic-bezier(0.1, 0.8, 0.3, 1) both;
+}
+
+/* el frente: un filo de laton que corre con el borde de la luz. Ocupa la
+   pantalla ya durante la carga: crear la capa al saltar daba un tiron */
+.tema-efecto > .tema-efecto__frente {
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  background: radial-gradient(circle at var(--tema-x) var(--tema-y),
+    transparent calc(var(--tema-radio) - 150px),
+    rgba(var(--tema-chispa), 0.1) calc(var(--tema-radio) - 90px),
+    rgba(var(--tema-chispa), 0.85) calc(var(--tema-radio) - 71px),
+    transparent calc(var(--tema-radio) - 68px));
+  will-change: opacity;
+}
+
+.tema-efecto.es-impacto.is-suelta > .tema-efecto__frente {
+  animation: tema-luz var(--tema-dura) var(--tema-curva) both, tema-disipar var(--tema-dura) ease-in both;
+}
+
+@keyframes tema-contraer {
+  from { opacity: 0; transform: none; }
+  60% { opacity: 0.9; }
+  to { opacity: 0; transform: scale(0.22); }
+}
+
+@keyframes tema-acumular {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(2.6); }
+}
+
+@keyframes tema-encender {
+  from { opacity: 0; transform: scale(0.2); }
+  to { opacity: 1; transform: scale(0.8); }
+}
+
+@keyframes tema-destello {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(7); }
+}
+
+@keyframes tema-disipar {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* el interruptor aguanta la carga, encogido y temblando al final... */
+.foco-carga-impacto {
+  border-color: rgb(var(--tema-chispa)) !important;
+  animation: tema-aguantar 460ms linear both;
+}
+
+/* ...y rebota al soltarla */
+.foco-suelta-impacto {
+  animation: tema-retroceso 620ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes tema-aguantar {
+  from { transform: none; }
+  45% { transform: scale(0.94); }
+  60% { transform: translate(-0.6px, 0.4px) scale(0.92); }
+  68% { transform: translate(0.8px, -0.5px) scale(0.91); }
+  76% { transform: translate(-1px, -0.6px) scale(0.9); }
+  84% { transform: translate(1.2px, 0.7px) scale(0.89); }
+  92% { transform: translate(-1.4px, 0.5px) scale(0.87); }
+  to { transform: scale(0.84); }
+}
+
+@keyframes tema-retroceso {
+  from { transform: scale(0.84); }
+  24% { transform: scale(1.22); }
+  58% { transform: scale(0.96); }
+  to { transform: none; }
+}
+
+/* ── el pozo: horizonte, disco de luz y estela ── */
+
+/* el horizonte se abre sobre el interruptor, engorda con lo que traga y al
+   final se cierra de golpe */
+.tema-efecto > .tema-efecto__horizonte {
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  background: radial-gradient(circle, #050403 58%, #14100B 66%);
+  box-shadow: 0 0 0 1.5px #FFE9BF, 0 0 10px 2px rgba(var(--tema-chispa), 0.9), 0 0 34px 8px rgba(var(--tema-chispa), 0.45);
+  animation: tema-abrir 460ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+/* el disco: luz atrapada dando vueltas, mas viva por un lado */
+.tema-efecto > .tema-efecto__disco {
+  width: 132px;
+  height: 132px;
+  margin: -66px 0 0 -66px;
+  background: conic-gradient(from 0deg,
+    rgba(var(--tema-chispa), 0) 0deg, rgba(var(--tema-chispa), 0.25) 70deg, rgb(var(--tema-chispa)) 150deg, #FFF3D8 178deg,
+    rgba(var(--tema-chispa), 0) 186deg, rgba(var(--tema-chispa), 0.2) 260deg, rgba(var(--tema-chispa), 0.85) 340deg, rgba(var(--tema-chispa), 0) 360deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 44%, #000 47%, rgba(0, 0, 0, 0.5) 56%, transparent 70%);
+  mask-image: radial-gradient(circle, transparent 44%, #000 47%, rgba(0, 0, 0, 0.5) 56%, transparent 70%);
+  animation: tema-formar 460ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+/* la estela: hebras que rodean el agujero mientras la luz aun lo llena todo */
+.tema-efecto > .tema-efecto__estela {
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+}
+
+/* la espiral: la luz que se desprende de la orilla. Mide el doble que el
+   circulo (ORILLA_ESPIRAL en ondaTema.js) y se encoge a la vez que el */
+.tema-efecto > .tema-efecto__espiral {
+  --tema-lado: calc((var(--tema-r) + 140px) * 4);
+  width: var(--tema-lado);
+  height: var(--tema-lado);
+  margin: calc(var(--tema-lado) / -2) 0 0 calc(var(--tema-lado) / -2);
+}
+
+.tema-efecto.es-pozo.is-suelta > .tema-efecto__espiral {
+  animation: tema-desprender var(--tema-dura-pozo) both, tema-orilla var(--tema-dura-pozo) both;
+}
+
+.tema-efecto.es-pozo.is-suelta > .tema-efecto__horizonte {
+  animation: tema-tragar var(--tema-dura-pozo) both;
+}
+
+.tema-efecto.es-pozo.is-suelta > .tema-efecto__disco {
+  animation: tema-girar var(--tema-dura-pozo) both;
+}
+
+.tema-efecto.es-pozo.is-suelta > .tema-efecto__estela {
+  animation: tema-espiral var(--tema-dura-pozo) both;
+}
+
+/* la orilla de la luz, que se cierra con ella */
+.tema-efecto.es-pozo > .tema-efecto__frente {
+  background: radial-gradient(circle at var(--tema-x) var(--tema-y),
+    transparent calc(var(--tema-radio) * 0.8 - 40px),
+    rgba(var(--tema-chispa), 0.4) calc(var(--tema-radio) * 0.86),
+    rgba(var(--tema-chispa), 0.12) calc(var(--tema-radio) * 0.94 + 6px),
+    transparent calc(var(--tema-radio) + 30px));
+}
+
+.tema-efecto.es-pozo.is-suelta > .tema-efecto__frente {
+  animation: tema-hundir var(--tema-dura-pozo) both, tema-orilla var(--tema-dura-pozo) both;
+}
+
+/* cerrado el agujero, un ultimo aro fino se pierde en la noche */
+.tema-efecto > .tema-efecto__eco {
+  width: 260px;
+  height: 260px;
+  margin: -130px 0 0 -130px;
+  border: 1px solid rgb(var(--tema-chispa));
+}
+
+.tema-efecto.es-pozo.is-suelta > .tema-efecto__eco {
+  animation: tema-eco var(--tema-dura-pozo) both;
+}
+
+@keyframes tema-abrir {
+  from { opacity: 0; transform: scale(0); }
+  25% { opacity: 1; }
+  to { opacity: 1; transform: scale(0.8); }
+}
+
+@keyframes tema-formar {
+  from { opacity: 0; transform: rotate(120deg) scale(1.7); }
+  to { opacity: 1; transform: rotate(-60deg) scale(0.8); }
+}
+
+@keyframes tema-tragar {
+  from { opacity: 1; transform: scale(0.8); animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1); }
+  74% { opacity: 1; transform: scale(1.35); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6); }
+  84%, to { opacity: 1; transform: scale(0); }
+}
+
+@keyframes tema-girar {
+  from { opacity: 1; transform: rotate(-60deg) scale(0.8); animation-timing-function: cubic-bezier(0.4, 0.2, 0.8, 0.8); }
+  74% { opacity: 1; transform: rotate(-900deg) scale(1.4); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6); }
+  84%, to { opacity: 0; transform: rotate(-1080deg) scale(0); }
+}
+
+@keyframes tema-espiral {
+  from { opacity: 0; transform: rotate(40deg) scale(1.9); animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.6); }
+  30% { opacity: 0.7; }
+  80%, to { opacity: 0; transform: rotate(-260deg) scale(0.15); }
+}
+
+/* misma curva que tema-hundir, para ir pegada a la orilla */
+@keyframes tema-desprender {
+  from { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.5, 0.05, 0.75, 0.55); }
+  80%, to { transform: rotate(-150deg) scale(0); }
+}
+
+@keyframes tema-orilla {
+  from { opacity: 0; }
+  25% { opacity: 0.7; }
+  78% { opacity: 1; }
+  80%, to { opacity: 0; }
+}
+
+@keyframes tema-eco {
+  from, 82% { opacity: 0; transform: scale(0.05); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+  84% { opacity: 0.8; }
+  to { opacity: 0; transform: none; }
+}
+
+/* el interruptor cae en su propio agujero y vuelve cuando se cierra */
+.foco-carga-pozo {
+  animation: tema-caer-foco 460ms cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+
+.foco-suelta-pozo {
+  animation: tema-volver-foco var(--tema-dura-pozo) both;
+}
+
+@keyframes tema-caer-foco {
+  to { opacity: 0; transform: rotate(-200deg) scale(0); }
+}
+
+@keyframes tema-volver-foco {
+  from, 82% { opacity: 0; transform: scale(0); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  to { opacity: 1; transform: none; }
 }

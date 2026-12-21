@@ -25,12 +25,12 @@
 
             <!-- 1 · Entrada: el arte a pantalla completa se cuelga en la pared -->
             <section class="gx-stage" data-expo="stage">
-                <div class="gx-stage__pin" data-expo="pin">
+                <div class="gx-stage__pin" data-expo="pin" data-tema-foto>
                     <div class="gx-stage__light" data-expo="light" aria-hidden="true"></div>
 
                     <figure class="gx-hang" data-expo="hang">
                         <div class="gx-hang__art">
-                            <GameImage :src="game.imge_url" :alt="`Key art of ${game.name}`" eager width="1920" height="1080" />
+                            <GameImage :src="game.imge_url" :alt="`Key art of ${game.name}`" data-tema-ancla eager width="1920" height="1080" />
                         </div>
                         <div class="gx-hang__frame" data-expo="frame" aria-hidden="true"></div>
                     </figure>
@@ -185,13 +185,13 @@
             </section>
 
             <!-- 3 · El pasillo: trailers y capturas -->
-            <section v-if="mediaItems.length" class="gx-corridor" data-expo="corridor" aria-labelledby="gd-media-title">
+            <section v-if="mediaItems.length" class="gx-corridor" data-expo="corridor" data-tema-foto aria-labelledby="gd-media-title">
                 <header class="gx-corridor__head">
                     <h2 id="gd-media-title" class="gx-h2">Trailers and screenshots</h2>
                     <p class="gx-muted">via RAWG</p>
                 </header>
                 <ul class="gx-corridor__track" data-expo="track" tabindex="0" aria-labelledby="gd-media-title">
-                    <li v-for="(item, i) in mediaItems" :key="i" class="gx-piece">
+                    <li v-for="(item, i) in mediaItems" :key="i" class="gx-piece" data-tema-foto>
                         <div class="gx-piece__frame" data-tema-vivo>
                             <video v-if="item.type === 'video'" :src="item.url" :poster="item.preview" controls preload="none"
                                 playsinline width="1280" height="720" :aria-label="`${game.name}, trailer`"></video>
@@ -377,7 +377,7 @@
             </section>
 
             <!-- Barra fija: lo que el jugador viene a hacer, siempre a mano -->
-            <aside class="gx-bar" :class="{ 'is-away': barraFuera }" aria-label="Your copy">
+            <aside class="gx-bar" data-tema-fijo :class="{ 'is-away': barraFuera }" aria-label="Your copy">
                 <span class="gx-bar__name" aria-hidden="true">{{ game.name }}</span>
 
                 <router-link v-if="esInvitado" :to="enlaceAcceso" class="gx-bar__btn">

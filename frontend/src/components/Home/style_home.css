@@ -211,9 +211,15 @@
     margin-left: 12px;
 }
 
-/* la cartela va por debajo de la pantalla, fuera del marco */
+/* la cartela va por debajo de la pantalla, fuera del marco. Los 32px de mas,
+   que la sala devuelve, la separan del borde: ahi la onda del cambio de tema
+   rellena con la imagen sin deformar (ver ondaTema.js) */
 .hm-screen--side {
-    margin-bottom: 64px;
+    margin-bottom: 96px;
+}
+
+.hm-sala:not(.is-wall) .hm-sala__pin:has(.hm-screen--side) {
+    margin-bottom: -32px;
 }
 
 .hm-screen__art {
