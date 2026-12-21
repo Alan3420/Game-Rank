@@ -1,5 +1,6 @@
 import { estadoAutenticacion } from '../store/autenticacion';
 import { notificaciones } from '../store/notificaciones';
+import { despedirse } from '../store/despedida.js';
 import { prepararOnda, cargarInterruptor, lanzarOnda } from './ondaTema.js';
 
 
@@ -247,9 +248,8 @@ export default {
 
     manejarCierreSesion() {
       this.menuAbierto = false;
-      estadoAutenticacion.cerrarSesion();
-      this.$router.push("/login");
-      notificaciones.success("You've signed out successfully.", { title: "Goodbye" });
+      // la galeria se apaga y detras aparece el acceso
+      despedirse(this.$router, "/login");
     },
 
     irAModeracion() {

@@ -104,6 +104,7 @@
 
   <NotificationToast />
   <PantallaCarga />
+  <Despedida />
   <RegistroCompletado />
   <ConfirmDialog />
 
@@ -150,11 +151,12 @@ import Skeleton from '../components/Skeleton/Skeleton.vue';
 import ConfirmDialog from '../components/Confirm/ConfirmDialog.vue';
 import BrandMark from '../components/Brand/BrandMark.vue';
 import PantallaCarga from '../components/Carga/PantallaCarga.vue';
+import Despedida from '../components/Carga/Despedida.vue';
 import RegistroCompletado from '../components/LoginRegister/RegistroCompletado.vue';
 
 export default {
   name: 'App',
-  components: { NotificationToast, Skeleton, ConfirmDialog, BrandMark, PantallaCarga, RegistroCompletado },
+  components: { NotificationToast, Skeleton, ConfirmDialog, BrandMark, PantallaCarga, Despedida, RegistroCompletado },
   mixins: [jsApp]
 };
 </script>
