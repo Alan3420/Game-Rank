@@ -1,6 +1,7 @@
 from app.database.db import db
 from app.models.User import User
-from sqlalchemy import func
+from sqlalchemy import func, select, update
+from werkzeug.security import generate_password_hash
 
 
 def obtener_todos_los_usuarios(excluir_id_usuario=None) -> list[User]:
@@ -21,6 +22,18 @@ def obtener_usuario_por_nickname(nickname) -> User:
 
 def obtener_usuario_por_email(email) -> User:
     return User.query.filter_by(email=email).first()
+
+
+# Solo leen y escriben id, email y contraseña: sirven aunque la base aun no
+# tenga columnas nuevas del modelo (una migracion sin aplicar)
+def obtener_id_por_email(email) -> int | None:
+    return db.session.execute(select(User.id_user).where(User.email == email)).scalar()
+
+
+def guardar_contrasena(id_usuario, contrasena) -> None:
+    db.session.execute(update(User).where(User.id_user == id_usuario)
+                       .values(password=generate_password_hash(contrasena)))
+    db.session.commit()
 
 
 def crear_usuario(nombre, apellido, nickname, email, contrasena) -> User:

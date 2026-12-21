@@ -73,7 +73,7 @@ Game-Rank/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py            # aplicación FastAPI (middlewares, CORS, routers)
-│   │   ├── cli.py             # crear-tablas, seed y hacer-admin
+│   │   ├── cli.py             # crear-tablas, seed, hacer-admin y nueva-clave
 │   │   ├── api/
 │   │   │   ├── routers/       # endpoints: acceso, contenido, cuenta, comentarios, favoritos, tendencias, jugador, compartir
 │   │   │   ├── esquemas.py    # cuerpos de las peticiones (Pydantic)
@@ -234,6 +234,12 @@ La seed solo crea usuarios normales. Para tener un administrador, regístrate en
 
 ```bash
 python -m app.cli hacer-admin tu-correo@gmail.com
+```
+
+La web no recupera contraseñas olvidadas. Para poner una nueva a una cuenta, desde la base a la que apunte `DB_URI` (el comando la nombra antes de pedir nada; la contraseña se escribe oculta, dos veces, y solo se guarda su hash):
+
+```bash
+python -m app.cli nueva-clave tu-correo@gmail.com
 ```
 
 **Paso 7 — Arrancar el servidor:**
