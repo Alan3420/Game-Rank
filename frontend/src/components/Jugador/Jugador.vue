@@ -42,8 +42,7 @@
           <p v-if="galeria.since" class="ju-muted">On Game Rank since {{ galeria.since }}</p>
         </div>
         <button v-if="galeria.public" type="button" class="ju-btn ju-btn--line" @click="compartir">
-          <i aria-hidden="true" class="pi" :class="copiado ? 'pi-check' : 'pi-share-alt'"></i>
-          <span aria-live="polite">{{ copiado ? 'Link copied' : 'Share gallery' }}</span>
+          <EtiquetaCopiado :hecho="copiado" texto="Share gallery" texto-hecho="Link copied" icono="pi-share-alt" />
         </button>
       </header>
 
@@ -133,6 +132,7 @@ import { computed, h, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import GameImage from '../Image/GameImage.vue';
 import MiniCard from '../CardWorld/MiniCard.vue';
+import EtiquetaCopiado from '../CardWorld/EtiquetaCopiado.vue';
 import Skeleton from '../Skeleton/Skeleton.vue';
 import StatusIcon from '../CardWorld/StatusIcon.vue';
 import { obtenerGaleriaPublica } from '../../services/jugador.js';

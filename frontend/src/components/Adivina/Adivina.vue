@@ -156,7 +156,7 @@
             </ol>
             <p v-if="hoyEnGameRank" class="nw-next">Today on Game Rank: <strong class="nw-tabular">{{ hoyEnGameRank }}</strong></p>
             <p class="nw-next">Next work in <strong class="nw-tabular">{{ cuentaAtras }}</strong></p>
-            <button type="button" class="nw-btn nw-btn--quiet" @click="copiar">{{ copiado ? 'Copied' : 'Copy result' }}</button>
+            <button type="button" class="nw-btn nw-btn--quiet" @click="copiar"><EtiquetaCopiado :hecho="copiado" texto="Copy result" texto-hecho="Copied" /></button>
           </section>
         </div>
 
@@ -216,7 +216,7 @@
                 Best <strong class="nw-tabular">{{ stats.mejorRacha }}</strong>
               </p>
               <div class="nw-modal__actions">
-                <button type="button" class="nw-btn nw-btn--quiet" @click="copiar">{{ copiado ? 'Copied' : 'Copy result' }}</button>
+                <button type="button" class="nw-btn nw-btn--quiet" @click="copiar"><EtiquetaCopiado :hecho="copiado" texto="Copy result" texto-hecho="Copied" /></button>
                 <router-link v-if="partida.respuesta" :to="'/game/' + partida.respuesta.id" class="nw-btn">Open its page</router-link>
               </div>
             </div>
@@ -231,6 +231,7 @@
 import { computed, ref, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import Skeleton from '../Skeleton/Skeleton.vue';
 import BuscadorJuego from '../Comparador/BuscadorJuego.vue';
+import EtiquetaCopiado from '../CardWorld/EtiquetaCopiado.vue';
 import { imagenRawg } from '../../utils/rawgImagen.js';
 import { obtenerReto, enviarIntento, enviarPase, rendirse } from '../../services/talDia.js';
 import { fechaISO } from '../Home/peticionesHome.js';
@@ -249,6 +250,7 @@ const error = ref(false);
 const enviando = ref(false);
 const anuncio = ref('');
 const copiado = ref(false);
+let copiadoReloj = 0;
 const ahora = ref(Date.now());
 const partida = ref(partidaVacia());
 const stats = ref(estadisticasVacias());
@@ -462,7 +464,8 @@ async function copiar() {
   try {
     await navigator.clipboard.writeText(texto);
     copiado.value = true;
-    setTimeout(() => { copiado.value = false; }, 2000);
+    clearTimeout(copiadoReloj);
+    copiadoReloj = setTimeout(() => { copiado.value = false; }, 2000);
   } catch (e) { /* sin permiso de portapapeles no pasa nada */ }
 }
 
@@ -488,6 +491,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearInterval(reloj);
   temporizadores.forEach(clearTimeout);
+  clearTimeout(copiadoReloj);
   if (detenerConfeti) detenerConfeti();
 });
 </script>
