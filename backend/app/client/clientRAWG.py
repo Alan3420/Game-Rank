@@ -270,3 +270,21 @@ def buscar_por_rasgos(generos=None, etiquetas=None, ordering="-added", per_page=
         return resultado.get("results", [])
     return []
 
+
+# las laminas solo cuelgan arte de RAWG: ninguna otra direccion se descarga
+_PREFIJO_IMAGEN = "https://media.rawg.io/media/"
+MAX_BYTES_IMAGEN = 8 * 1024 * 1024
+
+
+def descargar_imagen(url) -> bytes | None:
+    if not url or not url.startswith(_PREFIJO_IMAGEN):
+        return None
+    if "/media/resize/" not in url and "/media/crop/" not in url:
+        url = url.replace(_PREFIJO_IMAGEN, _PREFIJO_IMAGEN + "resize/1280/-/")
+    try:
+        respuesta = _sesion_http.get(url, timeout=(3, 6), allow_redirects=False)
+    except requests.RequestException:
+        return None
+    if respuesta.status_code != 200 or len(respuesta.content) > MAX_BYTES_IMAGEN:
+        return None
+    return respuesta.content

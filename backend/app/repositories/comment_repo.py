@@ -96,6 +96,14 @@ def obtener_promedio_por_juego(id_juego) -> float:
     return round(float(resultado), 2)
 
 
+def obtener_nota_de_comunidad(id_juego) -> tuple[float, int]:
+    # media y numero de reseñas en una sola consulta
+    media, total = (db.session.query(func.avg(Comment.rating), func.count(Comment.id_comment))
+                    .filter(Comment.id_game_api == id_juego)
+                    .one())
+    return (round(float(media), 1) if media is not None else 0.0), total
+
+
 def obtener_top_comentados(limite):
     total = func.count(Comment.id_comment).label("total")
     # desempate fijo por id para que el orden no cambie entre peticiones

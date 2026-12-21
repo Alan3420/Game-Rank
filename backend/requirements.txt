@@ -38,6 +38,9 @@ charset-normalizer==3.4.6
 idna==3.11
 python-dotenv==1.2.2
 
+# Láminas de las vistas previas al compartir
+Pillow==13.0.0
+
 # Tests
 pytest==9.0.3
 httpx==0.28.1

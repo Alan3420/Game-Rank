@@ -17,9 +17,10 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 - **API REST con seguridad básica de producción:** autenticación JWT, roles de administrador, límite de peticiones con SlowAPI y saneado con DOMPurify del HTML que llega de RAWG antes de mostrarlo.
 - **Arquitectura por capas:** routers, servicios, repositorios y un cliente de RAWG con caché.
 - **Recomendaciones propias:** un perfil de gustos calculado con los géneros y etiquetas de RAWG de la galería, ponderado por estado y por las reseñas del jugador (las malas restan). Cada sugerencia explica a qué juego de la galería se parece y el reparto evita que un solo juego las explique todas. En la ficha, una sala de juegos parecidos que excluye la saga y lo que ya está en la galería.
+- **Vistas previas al compartir:** cada enlace a un juego, una comparación o un autor lleva su título, sus notas y una lámina propia de 1200×630, dibujada en el backend con Pillow. Una función de Cloudflare Pages escribe las etiquetas Open Graph solo para los bots; las personas reciben el HTML estático sin esperas.
 - **Despliegue real:** backend en Google Cloud Run, base de datos en TiDB Cloud (compatible con MySQL), frontend en Cloudflare Pages y migraciones con Alembic.
 - **Sistema de diseño propio:** "Galería de coleccionista" documentado en `DESIGN.md`, con tema de noche y de día, animaciones ligadas al scroll con GSAP y versión estática completa para `prefers-reduced-motion`.
-- **Tests en CI:** 101 tests unitarios y 37 de contrato, ejecutados con GitHub Actions en cada push.
+- **Tests en CI:** 101 tests unitarios y 44 de contrato, ejecutados con GitHub Actions en cada push.
 
 ---
 
@@ -73,11 +74,12 @@ Game-Rank/
 │   │   ├── main.py            # aplicación FastAPI (middlewares, CORS, routers)
 │   │   ├── cli.py             # crear-tablas, seed y hacer-admin
 │   │   ├── api/
-│   │   │   ├── routers/       # endpoints: acceso, contenido, cuenta, comentarios, favoritos, tendencias
+│   │   │   ├── routers/       # endpoints: acceso, contenido, cuenta, comentarios, favoritos, tendencias, compartir
 │   │   │   ├── esquemas.py    # cuerpos de las peticiones (Pydantic)
 │   │   │   ├── seguridad.py   # tokens JWT y permisos de admin
 │   │   │   ├── limites.py     # límite de peticiones (SlowAPI)
 │   │   │   └── respuestas.py  # formato JSON de las respuestas
+│   │   ├── assets/fuentes/    # tipografías de las láminas (licencia OFL)
 │   │   ├── client/            # cliente de RAWG con caché
 │   │   ├── database/          # motor, sesión y seed (SQLAlchemy)
 │   │   ├── models/
@@ -87,6 +89,8 @@ Game-Rank/
 │   ├── tests/                 # tests unitarios de servicios
 │   └── tests_contrato/        # tests de contrato de la API
 └── frontend/
+    ├── functions/             # rutas de Cloudflare Pages para las vistas previas
+    ├── compartir/             # etiquetas Open Graph que usan esas funciones
     └── src/
         ├── assets/            # imágenes; brand/ con el logo y sus variantes
         ├── base/              # App.vue: cabecera, menú y pie
@@ -303,7 +307,7 @@ Si un cambio de la API es intencionado, las referencias se regraban con `CONTRAT
 
 ### Tests de extremo a extremo del frontend
 
-`frontend/e2e/` recorre en Chromium (escritorio y móvil) el reto diario, el registro, el inicio de sesión, las rutas protegidas, las páginas legales, la 404 y el cambio de tema. La API va simulada en cada test (`e2e/apiFalsa.js`), así que no hace falta backend y nunca se toca una base real.
+`frontend/e2e/` recorre en Chromium (escritorio y móvil) el reto diario, el registro, el inicio de sesión, las rutas protegidas, las páginas legales, la 404 y el cambio de tema, y comprueba las funciones de las vistas previas. La API va simulada en cada test (`e2e/apiFalsa.js`), así que no hace falta backend y nunca se toca una base real.
 
 ```bash
 cd frontend
