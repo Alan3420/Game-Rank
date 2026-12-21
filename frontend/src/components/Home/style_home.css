@@ -613,13 +613,12 @@
     min-height: 44px;
     padding: 0;
     border: 0;
-    border-bottom: 2px solid transparent;
     background: none;
     color: var(--gd-ink-3);
     font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
-    transition: color 160ms ease, border-color 160ms ease;
+    transition: color 160ms ease;
 }
 
 .hm-tabs__btn:hover {
@@ -627,7 +626,6 @@
 }
 
 .hm-tabs__btn[aria-selected="true"] {
-    border-bottom-color: var(--gd-brass);
     color: var(--gd-ink);
 }
 
@@ -754,8 +752,9 @@
     display: block;
     width: 72px;
     aspect-ratio: 3 / 2;
+    /* sin esquinas redondas: recortarlas durante el fundido de la fila
+       cuesta un fotograma de 80 ms */
     overflow: hidden;
-    border-radius: 2px;
     background: var(--gd-skel);
 }
 
@@ -879,89 +878,73 @@
     color: var(--gd-ink-3);
 }
 
-/* ─────────────────────────────────────────
-   INVITADO · las cuatro salas
-───────────────────────────────────────── */
 .hm-rooms {
     margin-top: clamp(96px, 12vw, 168px);
 }
 
-.hm-rooms__head {
-    display: grid;
-    gap: 18px;
-    max-width: 760px;
-    margin-bottom: clamp(40px, 5vw, 64px);
+/* ─────────────────────────────────────────
+   LLEGADA · lo de abajo espera a que se baje hasta el (utils/entradas.js)
+───────────────────────────────────────── */
+.hm-grid--pared {
+    position: relative;
 }
 
-.hm-rooms__body {
-    display: grid;
-    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
-    align-items: start;
-    gap: clamp(32px, 6vw, 104px);
+.hm-grid > li {
+    transform-origin: 50% -10px;
 }
 
-.hm-rooms__list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(24px, 3vw, 48px);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+.hm-grid--pared,
+.hm-rows {
+    transition: opacity 260ms ease;
 }
 
-.hm-room {
-    display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    column-gap: 16px;
-    row-gap: 6px;
-    width: 100%;
-    padding: 26px 0 30px;
-    border: 0;
-    border-top: 1px solid var(--gd-rule);
-    background: none;
-    color: var(--gd-ink);
-    text-align: left;
-    cursor: pointer;
-    transition: border-color 200ms ease, box-shadow 200ms var(--gd-ease);
+.hm-grid--pared.is-espera,
+.hm-rows.is-espera {
+    opacity: 0.4;
+    transition-delay: 140ms;
 }
 
-.hm-room:hover {
-    border-top-color: var(--gd-rule-strong);
+.hm-head,
+.hm-col__head {
+    position: relative;
 }
 
-.hm-room[aria-pressed="true"] {
-    border-top-color: var(--gd-frame);
-    box-shadow: inset 0 2px 0 var(--gd-frame);
+/* un hilo de laton recorre la moldura y se apaga */
+.hm-head::after,
+.hm-col__head::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--gd-brass);
+    opacity: 0;
+    transform-origin: 0 50%;
 }
 
-.hm-room__no {
-    grid-row: 1 / 3;
-    font-family: var(--gd-font-display);
-    font-size: 2.25rem;
-    line-height: 1;
-    color: var(--gd-frame);
+.hm-grid > li[data-entra="espera"],
+.hm-rows > li[data-entra="espera"] { opacity: 0; }
+
+.hm-head[data-entra="si"]::after,
+.hm-col__head[data-entra="si"]::after { animation: hm-hilo 1500ms var(--gd-ease) var(--turno); }
+
+.hm-grid > li[data-entra="si"] { animation: pared-colgar 760ms linear calc(var(--turno) + 60ms) backwards; }
+.hm-rows > li[data-entra="si"] { animation: hm-fila 520ms var(--gd-ease) calc(var(--turno) * 0.7) backwards; }
+
+.hm-ranked[data-entra="si"] .hm-ranked__no { animation: hm-puesto 700ms var(--gd-ease) calc(var(--turno) + 220ms) backwards; }
+
+.hm-rows--pasa > li { animation: hm-pasa 420ms var(--gd-ease) calc(var(--i) * 32ms) backwards; }
+
+@keyframes hm-hilo {
+    0% { opacity: 1; transform: scaleX(0); }
+    60% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: none; }
 }
 
-[data-theme="dark"] .hm-room__no {
-    color: color-mix(in srgb, var(--gd-frame) 55%, var(--gd-ink));
-}
-
-[data-theme="dark"] .hm-room[aria-pressed="true"] {
-    border-top-color: color-mix(in srgb, var(--gd-frame) 55%, var(--gd-ink));
-    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--gd-frame) 55%, var(--gd-ink));
-}
-
-.hm-room__name {
-    font-family: var(--gd-font-display);
-    font-size: 1.5rem;
-    line-height: 1.1;
-}
-
-.hm-room__desc {
-    font-size: 0.9375rem;
-    color: var(--gd-ink-3);
-}
+@keyframes hm-fila { from { opacity: 0; transform: translateY(12px); } }
+@keyframes hm-pasa { from { opacity: 0; transform: translateX(calc(var(--lado) * 22px)); } }
+@keyframes hm-puesto { from { opacity: 0; transform: translateY(0.35em); } }
 
 .hm-close {
     position: relative;
@@ -1000,16 +983,6 @@
     }
 }
 
-@media (max-width: 900px) {
-    .hm-rooms__body {
-        grid-template-columns: 1fr;
-    }
-
-    .hm-rooms__piece {
-        max-width: 300px;
-    }
-}
-
 @media (max-width: 760px) {
     .hm {
         --hm-hero: max(480px, calc(100svh - var(--hm-head)));
@@ -1044,22 +1017,21 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 32px 16px;
     }
-
-    .hm-rooms__list {
-        grid-template-columns: 1fr;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .hm-btn,
     .hm-link .pi,
-    .hm-row__thumb :deep(img),
-    .hm-room {
+    .hm-row__thumb :deep(img) {
         transition: none;
     }
 
     .hm-link:hover .pi,
     .hm-row:hover .hm-row__thumb :deep(img) {
         transform: none;
+    }
+
+    .hm-rows--pasa > li {
+        animation: none;
     }
 }

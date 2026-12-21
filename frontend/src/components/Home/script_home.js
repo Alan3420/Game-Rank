@@ -8,6 +8,8 @@ import { notificaciones } from '../../store/notificaciones.js';
 import { STATUS_META, STATUS_LIST } from '../../utils/statusMeta.js';
 import { claseMetacritic } from '../../utils/metacritic.js';
 import { imagenRawg } from '../../utils/rawgImagen.js';
+import { prepararEntradas } from '../../utils/entradas.js';
+import { cortarEntradas, medirHuecos, soltarHueco } from '../../utils/mudanza.js';
 
 const TRAILERS = TRAILERS_PARED;
 const CARTAS_DESCUBRIR = 10;
@@ -23,6 +25,10 @@ const PESTANAS_DESCUBRIR = [
 // orden en que se ensenan las salas del jugador en la Home
 const ORDEN_SALAS = ['jugando', 'pendiente', 'pausado', 'completado'];
 
+// las secciones que ya se han preparado: al volver a la Home no entran otra
+// vez, tambien si se bajo de golpe por encima de ellas
+const encendidas = new Set();
+
 function sinMovimiento() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -35,17 +41,12 @@ export default {
       STATUS_META,
       STATUS_LIST,
       PESTANAS_DESCUBRIR,
-      ORDEN_SALAS,
-      NUMERALES: ['I', 'II', 'III', 'IV'],
 
       // La sala de proyeccion (invitado y jugador)
       trailers: [],
       trailersListos: false,
       videoPausado: sinMovimiento(),
       pantallaEstrecha: window.matchMedia('(max-width: 760px)').matches,
-
-      // Invitado: sala elegida en la prueba
-      estadoDemo: null,
 
       // Jugador
       favoritos: [],
@@ -66,6 +67,9 @@ export default {
       proximos: [],
       proximosLoading: true,
       paginaProximos: 1,
+      // la que se ve, y hacia que lado ha pasado
+      paginaPuesta: 1,
+      pasaPagina: 0,
       totalProximos: 0
     };
   },
@@ -134,8 +138,10 @@ export default {
 
   async mounted() {
     this.cargarTrailers();
+    this._entradas = [];
     if (!this.esJugador && !localStorage.getItem('token')) return;
 
+    this.encender('titulos', '.hm-head, .hm-col__head', this.$el);
     this.cargarFavoritosYDescubrir();
     this.cargarMejoresDelAnio();
     this.cargarNovedadesDelMes();
@@ -147,10 +153,24 @@ export default {
     this._desmontada = true;
     this.desmontarSala();
     if (this._vigia) this._vigia.disconnect();
+    (this._entradas || []).forEach(function (vigia) { vigia.disconnect(); });
   },
 
   methods: {
     claseMetacritic,
+    soltarHueco,
+
+    // Lo que acaba de llegar a una seccion espera a que se baje hasta ella
+    async encender(clave, selector, raiz) {
+      if (encendidas.has(clave)) return;
+      await this.$nextTick();
+      var lista = raiz || this.$refs[clave];
+      lista = lista && (lista.$el || lista);
+      if (this._desmontada || !lista) return;
+      encendidas.add(clave);
+      var vigia = prepararEntradas(lista, selector);
+      if (vigia) this._entradas.push(vigia);
+    },
 
     anioDe(valor) {
       return valor ? String(valor).slice(0, 4) : '';
@@ -319,20 +339,22 @@ export default {
         this.favoritos = [];
       }
       this.favoritosCargados = true;
+      this.encender('paredes', ':scope > li');
 
       // con recomendaciones, Discover abre en "For you"
       var recomendadas = await recoger(claveHome('paraTi'), peticionesHome.paraTi);
-      this.paraTi = (recomendadas && recomendadas.games) ? recomendadas.games : [];
+      this.paraTi = ((recomendadas && recomendadas.games) || []).slice(0, CARTAS_DESCUBRIR);
       if (this.paraTi.length) this.tabDescubrir = PESTANA_PARA_TI.key;
       this.cargarDescubrir(1);
     },
 
     async cargarDescubrir(pagina) {
+      // si se cambia de pestaña antes de que llegue, solo cuenta la ultima
+      var pedido = this._pedido = (this._pedido || 0) + 1;
       if (this.tabDescubrir === PESTANA_PARA_TI.key) {
         // ya llegan calculadas y sin lo que esta en la galeria
         this.paginaDescubrir = 1;
-        this.descubrir = this.paraTi;
-        this.descubrirLoading = false;
+        this.ponerDescubrir(this.paraTi);
         return;
       }
       this.descubrirLoading = true;
@@ -342,16 +364,29 @@ export default {
         var datos = await recoger(claveHome('descubrir', pagina, pestana.ordering), function () {
           return peticionesHome.descubrir(pagina, pestana.ordering);
         });
+        if (pedido !== this._pedido) return;
         var propios = this.idsPropios;
-        this.descubrir = ((datos && datos.games) || []).filter(function (j) {
+        this.ponerDescubrir(((datos && datos.games) || []).filter(function (j) {
           return j.imge_url && !propios.has(j.id);
-        }).slice(0, CARTAS_DESCUBRIR);
+        }).slice(0, CARTAS_DESCUBRIR));
       } catch (error) {
+        if (pedido !== this._pedido) return;
         console.error('Error cargando descubrir:', error);
-        this.descubrir = [];
-      } finally {
-        this.descubrirLoading = false;
+        this.ponerDescubrir([]);
       }
+    },
+
+    ponerDescubrir(juegos) {
+      var pared = this.$refs.descubrir && this.$refs.descubrir.$el;
+      if (pared) {
+        // la que aun estuviera entrando se corta: ya manda la reordenacion
+        pared.querySelectorAll(':scope > li').forEach(function (li) { delete li.dataset.entra; });
+        medirHuecos(pared);
+        cortarEntradas(pared, 'pared');
+      }
+      this.descubrir = juegos;
+      this.descubrirLoading = false;
+      if (!pared) this.encender('descubrir', ':scope > li');
     },
 
     elegirDescubrir(key) {
@@ -413,6 +448,7 @@ export default {
         this.mejoresAnio = [];
       } finally {
         this.mejoresLoading = false;
+        this.encender('mejores', ':scope > li');
       }
     },
 
@@ -426,6 +462,7 @@ export default {
         this.novedades = [];
       } finally {
         this.novedadesLoading = false;
+        this.encender('novedades', ':scope > li');
       }
     },
 
@@ -447,6 +484,7 @@ export default {
         this.tendencias = [];
       } finally {
         this.tendenciasLoading = false;
+        this.encender('tendencias', ':scope > li');
       }
     },
 
@@ -467,6 +505,7 @@ export default {
 
     async cargarProximos(pagina) {
       this.proximosLoading = true;
+      var primera = !this.proximos.length;
       this.paginaProximos = pagina;
       try {
         var datos = await recoger(claveHome('proximos', pagina), function () {
@@ -477,11 +516,14 @@ export default {
           return String(a.release_date || '9999').localeCompare(String(b.release_date || '9999'));
         });
         this.totalProximos = (datos && datos.count) ? datos.count : 0;
+        this.pasaPagina = primera ? 0 : Math.sign(pagina - this.paginaPuesta);
+        this.paginaPuesta = pagina;
       } catch (error) {
         console.error('Error cargando proximos lanzamientos:', error);
         this.proximos = [];
       } finally {
         this.proximosLoading = false;
+        if (primera) this.encender('proximos', ':scope > li');
       }
     },
 

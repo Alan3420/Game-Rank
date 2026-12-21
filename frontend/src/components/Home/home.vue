@@ -95,31 +95,7 @@
 
     <!-- ══ INVITADO ══ -->
     <template v-if="!esJugador">
-      <section class="hm-shell hm-rooms" aria-labelledby="hm-rooms-title">
-        <div class="hm-rooms__head" data-reveal>
-          <h2 id="hm-rooms-title" class="hm-h2">Every game gets a room.</h2>
-          <p class="hm-lead">
-            Your gallery has four rooms, and a game moves between them as you play.
-            Pick where {{ juegoDemo.name }} would hang.
-          </p>
-        </div>
-
-        <div class="hm-rooms__body" data-reveal>
-          <div class="hm-rooms__piece">
-            <MiniCard :game="juegoDemo" :status="estadoDemo" />
-          </div>
-          <ul class="hm-rooms__list" aria-label="Pick a room">
-            <li v-for="(key, i) in ORDEN_SALAS" :key="key">
-              <button type="button" class="hm-room cw-frame" :class="'cw-frame--' + key"
-                :aria-pressed="estadoDemo === key" @click="estadoDemo = key">
-                <span class="hm-room__no" aria-hidden="true">{{ NUMERALES[i] }}</span>
-                <span class="hm-room__name">{{ STATUS_META[key].label }}</span>
-                <span class="hm-room__desc">{{ STATUS_META[key].desc }}</span>
-              </button>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <CuatroSalas class="hm-shell hm-rooms" :juego="juegoDemo" />
 
       <section class="hm-shell hm-close" aria-labelledby="hm-close-title" data-reveal>
         <h2 id="hm-close-title" class="hm-h2">Your walls are waiting.</h2>
@@ -142,7 +118,7 @@
             <i aria-hidden="true" class="pi pi-arrow-right"></i>
           </router-link>
         </div>
-        <ul class="hm-grid hm-grid--walls">
+        <ul ref="paredes" class="hm-grid hm-grid--walls">
           <li v-for="juego in enPared" :key="juego.id">
             <MiniCard :game="juego" :status="juego.status || null" can-change-status
               @update:status="manejarActualizacionEstado" />
@@ -157,7 +133,7 @@
             <h2 id="hm-discover-title" class="hm-h2">Discover</h2>
             <p class="hm-muted">Games that aren't in your gallery yet.</p>
           </div>
-          <div class="hm-tabs" role="tablist" aria-label="Discover list"
+          <div v-subrayado class="hm-tabs" role="tablist" aria-label="Discover list"
             @keydown="moverPestana($event, pestanasDescubrir.map(function (p) { return p.key; }), tabDescubrir, elegirDescubrir)">
             <button v-for="p in pestanasDescubrir" :key="p.key" :id="'hm-disc-' + p.key" type="button" role="tab"
               class="hm-tabs__btn" :aria-selected="tabDescubrir === p.key" :tabindex="tabDescubrir === p.key ? 0 : -1"
@@ -166,7 +142,7 @@
         </div>
 
         <div id="hm-discover-panel" role="tabpanel" :aria-labelledby="'hm-disc-' + tabDescubrir" :aria-busy="descubrirLoading">
-          <ul v-if="descubrirLoading" class="hm-grid" aria-hidden="true">
+          <ul v-if="descubrirLoading && !descubrir.length" class="hm-grid" aria-hidden="true">
             <li v-for="n in 10" :key="n" class="hm-grid__skel">
               <Skeleton class="hm-grid__skel-art" radius="2px" />
               <Skeleton width="80%" height="1.1rem" radius="2px" />
@@ -176,8 +152,10 @@
             <p>Nothing new on this wall right now.</p>
             <router-link to="/content/overview" class="hm-btn hm-btn--line">Browse the catalog</router-link>
           </div>
-          <ul v-else class="hm-grid">
-            <li v-for="juego in descubrir" :key="juego.id">
+          <!-- al cambiar de lista la pared no se vacia: se reordena, como en el catalogo -->
+          <TransitionGroup v-else ref="descubrir" tag="ul" name="pared" class="hm-grid hm-grid--pared"
+            :class="{ 'is-espera': descubrirLoading }" @before-leave="soltarHueco">
+            <li v-for="(juego, i) in descubrir" :key="juego.id" :style="{ '--turno': i }">
               <MiniCard :game="juego" :status="estadoPorJuego[juego.id] || null" :favorite="esFavorito(juego.id)"
                 show-favorite @toggle-favorite="alternarFavorito" />
               <!-- el motivo: el juego de su galeria al que se parece -->
@@ -185,7 +163,7 @@
                 Like <router-link :to="'/game/' + juego.reason.id">{{ juego.reason.name }}</router-link>
               </p>
             </li>
-          </ul>
+          </TransitionGroup>
           <div class="hm-foot">
             <button v-if="tabDescubrir !== 'paraTi'" type="button" class="hm-btn hm-btn--line" :disabled="descubrirLoading" @click="masDescubrir">More picks</button>
             <router-link to="/content/overview" class="hm-link">
@@ -207,7 +185,7 @@
             <li v-for="n in 5" :key="n"><Skeleton width="100%" height="56px" radius="2px" /></li>
           </ol>
           <p v-else-if="mejoresAnio.length === 0" class="hm-muted">No rated releases this year yet.</p>
-          <ol v-else class="hm-rows">
+          <ol v-else ref="mejores" class="hm-rows">
             <li v-for="(juego, i) in mejoresAnio" :key="juego.id">
               <router-link v-obra="juego" :to="'/game/' + juego.id" class="hm-row">
                 <span class="hm-row__rank">{{ i + 1 }}</span>
@@ -238,7 +216,7 @@
             <li v-for="n in 5" :key="n"><Skeleton width="100%" height="56px" radius="2px" /></li>
           </ol>
           <p v-else-if="novedades.length === 0" class="hm-muted">No releases this month yet.</p>
-          <ol v-else class="hm-rows">
+          <ol v-else ref="novedades" class="hm-rows">
             <li v-for="(juego, i) in novedades" :key="juego.id">
               <router-link v-obra="juego" :to="'/game/' + juego.id" class="hm-row">
                 <span class="hm-row__rank">{{ i + 1 }}</span>
@@ -262,12 +240,14 @@
             <h2 id="hm-soon-title" class="hm-h3">Coming soon</h2>
             <span class="hm-muted">Most anticipated on RAWG</span>
           </div>
-          <ol v-if="proximosLoading" class="hm-rows" aria-hidden="true">
+          <ol v-if="proximosLoading && !proximos.length" class="hm-rows" aria-hidden="true">
             <li v-for="n in 5" :key="n"><Skeleton width="100%" height="56px" radius="2px" /></li>
           </ol>
           <p v-else-if="proximos.length === 0" class="hm-muted">No upcoming releases found.</p>
-          <ol v-else class="hm-rows">
-            <li v-for="juego in proximos" :key="juego.id">
+          <!-- las paginas pasan hacia el lado de la flecha -->
+          <ol v-else ref="proximos" :key="'p' + paginaPuesta" class="hm-rows"
+            :class="{ 'is-espera': proximosLoading, 'hm-rows--pasa': pasaPagina }" :style="{ '--lado': pasaPagina }">
+            <li v-for="(juego, i) in proximos" :key="juego.id" :style="{ '--i': i }">
               <router-link v-obra="juego" :to="'/game/' + juego.id" class="hm-row">
                 <span class="hm-row__date">
                   <span class="hm-row__month">{{ juego.release_date ? mesCorto(juego.release_date) : 'TBA' }}</span>
@@ -324,7 +304,7 @@
         <p v-else-if="tendencias.length === 0" class="hm-muted">
           Not enough activity yet. Hang and review games to start the rankings.
         </p>
-        <ol v-else class="hm-grid hm-grid--ranked">
+        <ol v-else ref="tendencias" class="hm-grid hm-grid--ranked">
           <li v-for="(juego, i) in tendencias" :key="juego.id" class="hm-ranked">
             <span class="hm-ranked__no" aria-hidden="true">{{ i + 1 }}</span>
             <span class="sr-only">Number {{ i + 1 }}: </span>
@@ -344,10 +324,11 @@ import GameImage from "../Image/GameImage.vue";
 import MiniCard from "../CardWorld/MiniCard.vue";
 import SalaTalDia from "./SalaTalDia.vue";
 import BannerReto from "./BannerReto.vue";
+import CuatroSalas from "./CuatroSalas.vue";
 
 export default {
   name: 'Home',
-  components: { Skeleton, GameImage, MiniCard, SalaTalDia, BannerReto },
+  components: { Skeleton, GameImage, MiniCard, SalaTalDia, BannerReto, CuatroSalas },
   mixins: [jsHome]
 };
 </script>

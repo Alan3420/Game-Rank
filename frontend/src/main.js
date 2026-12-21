@@ -6,6 +6,7 @@ import { activable } from "./utils/activable.js";
 import { obra, prepararViajes } from "./utils/viajeObra.js";
 import { prepararSalas } from './utils/cambioSala.js';
 import { cuelga } from "./utils/colgar.js";
+import { subrayado } from "./utils/subrayado.js";
 import { iniciarApertura } from "./apertura/apertura.js";
 
 import 'primeicons/primeicons.css';
@@ -16,6 +17,7 @@ import "./styles/card-world.css";
 import "./styles/tema.css";
 import "./styles/viaje.css";
 import "./styles/colgar.css";
+import "./styles/pared.css";
 
 
 const app = createApp(App);
@@ -25,6 +27,7 @@ app.use(PrimeVue);
 app.directive("activable", activable);
 app.directive("obra", obra);
 app.directive("cuelga", cuelga);
+app.directive("subrayado", subrayado);
 prepararViajes(router);
 prepararSalas(router);
 

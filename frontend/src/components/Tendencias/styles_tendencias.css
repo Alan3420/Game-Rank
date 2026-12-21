@@ -70,13 +70,11 @@
     display: inline-flex;
     align-items: center;
     min-height: 52px;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
     color: var(--gd-ink-3);
     font-size: 0.9375rem;
     font-weight: 600;
     text-decoration: none;
-    transition: color 160ms ease, border-color 160ms ease;
+    transition: color 160ms ease;
 }
 
 .tr-index__link:hover {
@@ -84,7 +82,6 @@
 }
 
 .tr-index__link[aria-current="true"] {
-    border-bottom-color: var(--gd-brass);
     color: var(--gd-ink);
 }
 

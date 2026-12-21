@@ -1,7 +1,8 @@
 // Entradas al llegar con el scroll: lo que aun no se ha visto espera, y cada
 // pieza entra cuando asoma. Si asoman varias a la vez, entran en fila.
 // Sin IntersectionObserver o con movimiento reducido no se oculta nada.
-export function prepararEntradas(raiz, selector, alEntrar) {
+// margen: cuanto tiene que asomar por abajo antes de entrar
+export function prepararEntradas(raiz, selector, alEntrar, margen) {
   if (!raiz || !('IntersectionObserver' in window)
     || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
 
@@ -21,7 +22,7 @@ export function prepararEntradas(raiz, selector, alEntrar) {
       v.target.dataset.entra = 'si';
       if (alEntrar) alEntrar(v.target, espera);
     });
-  }, { rootMargin: '100000px 0px -8% 0px' });
+  }, { rootMargin: '100000px 0px ' + (margen || '-8%') + ' 0px' });
 
   raiz.querySelectorAll(selector).forEach(function (el) {
     el.dataset.entra = 'espera';

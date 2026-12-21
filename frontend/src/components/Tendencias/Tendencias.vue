@@ -9,7 +9,7 @@
         </p>
       </header>
 
-      <nav class="tr-index" aria-label="Rankings">
+      <nav v-subrayado class="tr-index" aria-label="Rankings">
         <a v-for="sala in salas" :key="sala.key" :href="'#tr-' + sala.slug" class="tr-index__link"
           :aria-current="actual === sala.key ? 'true' : null" @click.prevent="irA(sala)">
           {{ sala.titulo }}
