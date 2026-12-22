@@ -974,6 +974,37 @@
     background: var(--gd-face);
 }
 
+/* al pulsar editar, una linea de laton recorre el borde del formulario y se
+   apaga: aqui es donde se edita */
+.gx-form::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--gd-brass);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gd-brass) 22%, transparent);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.gx-form.is-llamada::after {
+    animation: gx-llamada 900ms var(--gd-ease-luz) var(--llamada-espera, 0ms) both;
+}
+
+@keyframes gx-llamada {
+    0% { opacity: 0; }
+    30% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* la reseña que se esta editando se aparta un poco */
+.gx-review {
+    transition: opacity var(--gd-t-estado) ease;
+}
+
+.gx-review.is-editando {
+    opacity: 0.5;
+}
+
 .gx-form .gx-h3 {
     margin: 0;
 }
@@ -1466,6 +1497,11 @@
     .gx-reviews__list {
         position: static;
         grid-column: 1 / -1;
+    }
+
+    /* sigue siendo la referencia de su linea de laton */
+    .gx-form {
+        position: relative;
     }
 
     .gx-bar__name {

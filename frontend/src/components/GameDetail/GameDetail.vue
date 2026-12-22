@@ -257,7 +257,8 @@
                             <router-link :to="enlaceAcceso" class="gx-btn gx-btn--line">Sign in</router-link>
                         </div>
                     </div>
-                    <div v-else class="gx-form" :class="{ 'is-disabled': formularioDeshabilitado }" data-reveal>
+                    <div v-else ref="formResena" class="gx-form" :class="{ 'is-disabled': formularioDeshabilitado }" data-reveal
+                        @animationend.self="soltarLlamada">
                         <h3 class="gx-h3">{{ editingId ? 'Edit your review' : 'Write a review' }}</h3>
                         <div class="gx-rate" @mouseleave="formHover = 0">
                             <span class="gx-rate__label" id="gd-rate-label">Your rating</span>
@@ -274,7 +275,7 @@
                             <span class="gx-rate__value">{{ (formHover || formRating) ? `${formHover || formRating} of 5` : 'Not rated' }}</span>
                         </div>
                         <label for="gd-review-text" class="sr-only">Your review</label>
-                        <textarea id="gd-review-text" v-model="newComment" name="comment"
+                        <textarea id="gd-review-text" ref="textoResena" v-model="newComment" name="comment"
                             placeholder="What did you think of it?"
                             class="gx-textarea" maxlength="255" rows="4"
                             :disabled="formularioDeshabilitado"></textarea>
@@ -298,7 +299,7 @@
 
                         <TransitionGroup v-else tag="ul" name="gx-review" class="gx-review-list">
                             <li v-for="comment in comments" :key="comment.id_comment" class="gx-review"
-                                :class="{ 'is-nueva': recienPublicada && data_user && comment.id_user === data_user.id_user }">
+                                :class="{ 'is-nueva': recienPublicada && data_user && comment.id_user === data_user.id_user, 'is-editando': editingId === comment.id_comment }">
                                 <div class="gx-review__head">
                                     <span class="gx-review__who">
                                         <!-- sin cuenta el nombre no llega: el apodo firma la reseña -->

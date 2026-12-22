@@ -440,6 +440,37 @@ export default {
             if (comment.rating) {
                 this.formRating = comment.rating;
             }
+            this.$nextTick(this.llevarAlFormulario);
+        },
+
+        // En el movil el formulario queda encima de la lista, fuera de la vista:
+        // se baja hasta el, el foco pasa al texto y una linea de laton lo marca
+        llevarAlFormulario() {
+            var form = this.$refs.formResena;
+            var texto = this.$refs.textoResena;
+            if (!form) return;
+            var reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var cabecera = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sh-head')) || 72;
+            var caja = form.getBoundingClientRect();
+            var fuera = caja.top < cabecera || caja.bottom > window.innerHeight;
+            if (fuera) {
+                window.scrollTo({ top: window.scrollY + caja.top - cabecera - 24, behavior: reducir ? 'auto' : 'smooth' });
+            }
+            if (texto) {
+                texto.focus({ preventScroll: true });
+                texto.setSelectionRange(texto.value.length, texto.value.length);
+            }
+            if (reducir) return;
+            form.classList.remove('is-llamada');
+            void form.offsetWidth;
+            form.style.setProperty('--llamada-espera', fuera ? '240ms' : '0ms');
+            form.classList.add('is-llamada');
+        },
+
+        soltarLlamada(e) {
+            if (e.animationName && e.animationName.indexOf('gx-llamada') !== -1) {
+                this.$refs.formResena.classList.remove('is-llamada');
+            }
         },
 
         cancelarEdicionComentario() {
