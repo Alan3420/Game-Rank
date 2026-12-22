@@ -3,6 +3,12 @@ import { notificaciones } from '../store/notificaciones';
 import { despedirse } from '../store/despedida.js';
 import { prepararOnda, cargarInterruptor, lanzarOnda } from './ondaTema.js';
 
+import { reactive } from 'vue';
+import { useSugerencias } from '../components/Buscador/useSugerencias.js';
+import { quietoAlEscribir } from '../utils/quietoAlEscribir.js';
+
+const MOVIL = '(max-width: 760px)';
+
 
 // Chrome recorta la foto de un elemento muy alto y deja fuera lo que queda
 // lejos de la pantalla. Lo que no se ve se fotografia por eso en bloques de
@@ -35,11 +41,19 @@ function bloquesLejanos(raiz) {
   });
 }
 
+// sugerencias del buscador de la cabecera. App.vue las monta en su setup()
+// (los mixins no heredan setup); reactive: la plantilla las lee sin .value
+export function sugerenciasCabecera() {
+  return { sug: reactive(useSugerencias()) };
+}
+
 export default {
 
   data() {
     return {
       headerSearch: '',
+      sugerenciasDesplegadas: false,
+      esMovil: window.matchMedia(MOVIL).matches,
       buscadorAbierto: false,
       menuAbierto: false,
       tema: localStorage.getItem('tema') || 'dark',
@@ -61,6 +75,13 @@ export default {
 
     estadoAutenticacion() {
       return estadoAutenticacion;
+    },
+
+    // en el movil solo con la franja del buscador abierta
+    sugerenciasAbiertas() {
+      if (!this.sugerenciasDesplegadas || (this.esMovil && !this.buscadorAbierto)) return false;
+      if (this.headerSearch.trim().length < 2) return false;
+      return this.sug.resultados.length > 0 || this.sug.vacio;
     },
 
     // desde una ficha o una galeria, iniciar sesion devuelve a ella
@@ -218,7 +239,49 @@ export default {
       });
     },
 
+    quietoAlEscribir,
+
+    pedirSugerencias() {
+      this.sugerenciasDesplegadas = true;
+      this.sug.pedir(this.headerSearch);
+    },
+
+    // total de opciones navegables: los juegos y la fila "ver todos"
+    moverSugerencia(paso) {
+      if (!this.sugerenciasAbiertas) {
+        this.sugerenciasDesplegadas = true;
+        return;
+      }
+      this.sug.mover(paso, this.sug.resultados.length ? this.sug.resultados.length + 1 : 0);
+    },
+
+    introBuscador(e) {
+      if (!this.sugerenciasAbiertas || this.sug.activo < 0) return;
+      e.preventDefault();
+      if (this.sug.activo < this.sug.resultados.length) this.irAJuego(this.sug.resultados[this.sug.activo]);
+      else this.enviarBusquedaCabecera();
+    },
+
+    escapeBuscador() {
+      if (this.sugerenciasAbiertas) {
+        this.sugerenciasDesplegadas = false;
+        return;
+      }
+      this.cerrarBuscador(true);
+    },
+
+    irAJuego(juego) {
+      this.headerSearch = '';
+      this.sug.limpiar();
+      this.sugerenciasDesplegadas = false;
+      if (this.$refs.buscadorInput) this.$refs.buscadorInput.blur();
+      this.cerrarBuscador(false);
+      this.$router.push('/game/' + juego.id);
+    },
+
     enviarBusquedaCabecera() {
+      this.sugerenciasDesplegadas = false;
+      this.sug.limpiar();
 
       var termino = this.headerSearch.trim();
       var consulta = {};
@@ -242,7 +305,7 @@ export default {
       this.buscadorAbierto = true;
       this.menuAbierto = false;
       this.$nextTick(() => {
-        if (this.$refs.buscadorInput) this.$refs.buscadorInput.focus();
+        if (this.$refs.buscadorInput) this.$refs.buscadorInput.focus({ preventScroll: true });
       });
     },
 
@@ -326,6 +389,9 @@ export default {
 
     document.addEventListener('mousedown', this.manejarClicFuera);
     document.addEventListener('keydown', this.manejarTeclado);
+    this._movil = window.matchMedia(MOVIL);
+    this._alCambiarMovil = (e) => { this.esMovil = e.matches; };
+    this._movil.addEventListener('change', this._alCambiarMovil);
     this.vigilarCabecera();
     prepararOnda();
 
@@ -355,5 +421,6 @@ export default {
     if (this._cabecera) this._cabecera.disconnect();
     document.removeEventListener('mousedown', this.manejarClicFuera);
     document.removeEventListener('keydown', this.manejarTeclado);
+    if (this._movil) this._movil.removeEventListener('change', this._alCambiarMovil);
   }
 };

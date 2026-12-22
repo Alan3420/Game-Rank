@@ -203,6 +203,7 @@ def formatear_resumen_juego(datos) -> dict:
             "imge_url": datos.get("background_image"),
             "rating": datos.get("rating"),
             "metacritic": datos.get("metacritic"),
+            "added": datos.get("added"),
         }
 
     resultado = []
@@ -217,6 +218,7 @@ def formatear_resumen_juego(datos) -> dict:
             "imge_url": juego.get("background_image"),
             "rating": juego.get("rating"),
             "metacritic": juego.get("metacritic"),
+            "added": juego.get("added"),
         })
 
     return resultado

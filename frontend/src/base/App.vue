@@ -14,11 +14,24 @@
 
       <!-- en movil el buscador se pliega tras un boton para que la cabecera
            ocupe una sola fila, y al abrirlo baja desde ella sobre la pagina -->
-      <form v-if="estadoAutenticacion.usuario" id="sh-search" class="sh-search" :class="{ 'is-open': buscadorAbierto }"
+      <form v-if="estadoAutenticacion.usuario" id="sh-search" class="sh-search"
+        :class="{ 'is-open': buscadorAbierto, 'is-buscando': sug.buscando }"
         role="search" @submit.prevent="enviarBusquedaCabecera">
         <i aria-hidden="true" class="pi pi-search sh-search__icon"></i>
-        <input ref="buscadorInput" type="search" name="q" autocomplete="off" :aria-label="$t('cabecera.buscar')" v-model="headerSearch"
-          :placeholder="$t('cabecera.buscarCatalogo')" class="sh-search__input" @keydown.esc.stop="cerrarBuscador(true)" />
+        <!-- combobox: escribir sugiere juegos; Intro sin elegir ninguno busca en el catalogo -->
+        <input ref="buscadorInput" type="search" name="q" autocomplete="off" spellcheck="false" :aria-label="$t('cabecera.buscar')" v-model="headerSearch"
+          :placeholder="$t('cabecera.buscarCatalogo')" class="sh-search__input"
+          role="combobox" aria-autocomplete="list" aria-controls="sh-sugerencias" :aria-expanded="sugerenciasAbiertas"
+          :aria-activedescendant="sugerenciasAbiertas && sug.activo >= 0 ? 'sh-sugerencias-' + sug.activo : null"
+          @beforeinput="quietoAlEscribir" @input="pedirSugerencias" @focus="sugerenciasDesplegadas = true" @blur="sugerenciasDesplegadas = false"
+          @keydown.down.prevent="moverSugerencia(1)" @keydown.up.prevent="moverSugerencia(-1)"
+          @keydown.enter="introBuscador" @keydown.esc.stop="escapeBuscador" />
+        <span class="sh-search__carga" aria-hidden="true"></span>
+        <ListaSugerencias :visible="sugerenciasAbiertas" :variante="esMovil ? 'integrada' : 'flotante'" :min-ancho="440"
+          id-lista="sh-sugerencias" :etiqueta="$t('cabecera.sugerencias')" :resultados="sug.resultados" :consulta="sug.consulta"
+          :activo="sug.activo" :vacio="sug.vacio" :texto-vacio="$t('cabecera.ninguno', { q: sug.consulta })"
+          :pie="sug.resultados.length ? $t('cabecera.verTodos', { q: headerSearch.trim() }) : ''"
+          @elegir="irAJuego" @activar="sug.activo = $event" @pie="enviarBusquedaCabecera" />
       </form>
 
       <div class="sh-tools">
@@ -150,7 +163,7 @@
 </template>
 
 <script>
-import jsApp from "./script_app.js";
+import jsApp, { sugerenciasCabecera } from "./script_app.js";
 import NotificationToast from '../components/Notifications/NotificationToast.vue';
 import Skeleton from '../components/Skeleton/Skeleton.vue';
 import ConfirmDialog from '../components/Confirm/ConfirmDialog.vue';
@@ -159,11 +172,13 @@ import PantallaCarga from '../components/Carga/PantallaCarga.vue';
 import Despedida from '../components/Carga/Despedida.vue';
 import RegistroCompletado from '../components/LoginRegister/RegistroCompletado.vue';
 import SelectorIdioma from '../components/Idioma/SelectorIdioma.vue';
+import ListaSugerencias from '../components/Buscador/ListaSugerencias.vue';
 
 export default {
   name: 'App',
-  components: { NotificationToast, Skeleton, ConfirmDialog, BrandMark, PantallaCarga, Despedida, RegistroCompletado, SelectorIdioma },
-  mixins: [jsApp]
+  components: { NotificationToast, Skeleton, ConfirmDialog, BrandMark, PantallaCarga, Despedida, RegistroCompletado, SelectorIdioma, ListaSugerencias },
+  mixins: [jsApp],
+  setup: sugerenciasCabecera
 };
 </script>
 

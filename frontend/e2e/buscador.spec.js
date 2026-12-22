@@ -11,7 +11,7 @@ async function entrar(page) {
   await montarApi(page, sesion);
   await page.goto('/privacidad');
   const alto = await page.locator('.sh-top').evaluate((e) => e.offsetHeight);
-  return { alto, boton: page.locator('.sh-search-toggle'), campo: page.getByRole('searchbox', { name: 'Search games' }) };
+  return { alto, boton: page.locator('.sh-search-toggle'), campo: page.getByRole('combobox', { name: 'Search games' }) };
 }
 
 test('baja sin mover la cabecera ni la pagina, y se pliega al tocar fuera', async ({ page }) => {

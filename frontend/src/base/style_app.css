@@ -119,6 +119,42 @@
   box-shadow: 0 1px 0 0 var(--gd-brass);
 }
 
+/* buscando sugerencias: un destello de laton recorre la linea del campo */
+.sh-search__carga {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--gd-t-salida) ease;
+}
+
+.sh-search__carga::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--gd-brass), transparent);
+  transform: translateX(-100%);
+}
+
+.sh-search.is-buscando .sh-search__carga {
+  opacity: 1;
+  transition: opacity var(--gd-t-estado) ease 120ms;
+}
+
+.sh-search.is-buscando .sh-search__carga::after {
+  animation: sh-carga 900ms var(--gd-ease-recorre) infinite;
+}
+
+@keyframes sh-carga {
+  to { transform: translateX(250%); }
+}
+
 .sh-tools {
   display: flex;
   align-items: center;
@@ -498,9 +534,11 @@
 
   /* el buscador baja desde la cabecera sobre la pagina, sin empujarla:
      la cabecera conserva su alto y nada de lo fijo a ella se mueve */
+  /* fijo y no absoluto: dentro de la cabecera sticky, Chrome y Safari
+     desplazan la pagina en cada letra para "ensenar" el cursor */
   .sh-search {
-    position: absolute;
-    top: 100%;
+    position: fixed;
+    top: var(--sh-head, 61px);
     left: 0;
     right: 0;
     max-width: none;
@@ -542,6 +580,13 @@
   .sh-search__input {
     height: 44px;
     font-size: 1rem;
+  }
+
+  .sh-search__carga {
+    top: 43px;
+    bottom: auto;
+    left: clamp(16px, 4vw, 48px);
+    right: clamp(16px, 4vw, 48px);
   }
 }
 
@@ -632,6 +677,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sh-search.is-buscando .sh-search__carga::after {
+    animation-duration: 2s;
+  }
+
   .sh-nav__link::after {
     transition: none;
   }
