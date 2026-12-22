@@ -1,3 +1,4 @@
+
 // El cambio de tema, en dos sentidos. Al encender, el interruptor se
 // sobrecarga y suelta una onda de choque ('impacto'); al apagar, se vuelve un
 // agujero negro que se traga la luz de la sala ('pozo'). Lo que ocurre en el
