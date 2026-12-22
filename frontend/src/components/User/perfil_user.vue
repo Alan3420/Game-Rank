@@ -39,8 +39,15 @@
         </template>
       </p>
 
+      <!-- ── NO SE HA PODIDO CARGAR ── -->
+      <section v-if="!favoritosLoading && favoritosFallo && favoritos.length === 0" class="pf-fallo" aria-labelledby="pf-fallo-title">
+        <h2 id="pf-fallo-title" class="pf-empty__title">{{ $t('perfil.fallo.titulo') }}</h2>
+        <p>{{ $t('perfil.fallo.texto') }}</p>
+        <button type="button" class="pf-btn pf-btn--solid" @click="reintentarGaleria">{{ $t('perfil.fallo.reintentar') }}</button>
+      </section>
+
       <!-- ── GALERIA VACIA ── -->
-      <section v-if="!favoritosLoading && favoritos.length === 0" class="pf-empty" aria-labelledby="pf-empty-title">
+      <section v-else-if="!favoritosLoading && favoritos.length === 0" class="pf-empty" aria-labelledby="pf-empty-title">
         <div class="pf-empty__frame" aria-hidden="true"><span class="pf-empty__light"></span></div>
         <div class="pf-empty__text">
           <h2 id="pf-empty-title" class="pf-empty__title">{{ $t('perfil.vacia.titulo') }}</h2>

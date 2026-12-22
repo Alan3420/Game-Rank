@@ -51,6 +51,19 @@
     cursor: not-allowed;
 }
 
+.pf-fallo {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    max-width: 52ch;
+    padding: 48px 0;
+    color: var(--gd-ink-2);
+}
+
+.pf-fallo p {
+    margin: 0;
+}
+
 .pf-btn--solid {
     background: var(--gd-ink);
     color: var(--gd-ground);

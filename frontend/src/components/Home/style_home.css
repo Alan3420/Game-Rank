@@ -360,6 +360,16 @@
     pointer-events: auto;
 }
 
+/* sobre la sala a oscuras, tambien en la galeria de dia */
+.hm-intro .hm-espera {
+    justify-items: start;
+    color: var(--hm-light-ink);
+}
+
+.hm-intro .hm-espera :deep(.aviso-carga__linea) {
+    background: rgba(237, 231, 221, 0.2);
+}
+
 .hm-intro :focus-visible {
     outline-color: var(--hm-light-ink);
 }
@@ -384,8 +394,7 @@
     color: rgba(237, 231, 221, 0.88);
 }
 
-.hm-intro__lead.is-waiting,
-.hm-intro__mine.is-waiting {
+.hm-intro__lead.is-waiting {
     visibility: hidden;
 }
 

@@ -3,8 +3,9 @@ export default {
     cargando: 'Loading game',
     error: {
       titulo: "This game didn't load.",
-      texto: 'Go back to the catalog and open it again, or reload the page.',
-      carga: "Game details didn't load. Go back and open the game again, or reload the page.",
+      texto: 'Check your connection and try again.',
+      carga: "Game details didn't load. Check your connection and try again.",
+      reintentar: 'Try again',
       irInicio: 'Go to the home page',
       volverCatalogo: 'Back to the catalog',
     },
@@ -190,8 +191,9 @@ export default {
     cargando: 'Cargando el juego',
     error: {
       titulo: 'Este juego no se ha cargado.',
-      texto: 'Vuelve al catálogo y ábrelo otra vez, o recarga la página.',
-      carga: 'No se han cargado los datos del juego. Vuelve atrás y ábrelo otra vez, o recarga la página.',
+      texto: 'Revisa la conexión y vuelve a intentarlo.',
+      carga: 'No se han cargado los datos del juego. Revisa la conexión y vuelve a intentarlo.',
+      reintentar: 'Reintentar',
       irInicio: 'Ir a la portada',
       volverCatalogo: 'Volver al catálogo',
     },

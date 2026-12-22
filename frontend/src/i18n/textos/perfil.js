@@ -16,6 +16,11 @@ export default {
       pausado: { one: '{n} paused', other: '{n} paused' },
       completado: { one: '{n} completed', other: '{n} completed' },
     },
+    fallo: {
+      titulo: "Your gallery didn't load.",
+      texto: 'Your games are still saved. Check your connection and try again.',
+      reintentar: 'Try again',
+    },
     vacia: {
       titulo: 'Your walls are bare.',
       texto: 'Add games from the catalog with the heart, then give each one a status: playing, pending, paused or completed. Each status is a room here.',
@@ -130,6 +135,11 @@ export default {
       pendiente: { one: '{n} pendiente', other: '{n} pendientes' },
       pausado: { one: '{n} en pausa', other: '{n} en pausa' },
       completado: { one: '{n} completado', other: '{n} completados' },
+    },
+    fallo: {
+      titulo: 'Tu galería no se ha cargado.',
+      texto: 'Tus juegos siguen guardados. Revisa la conexión y vuelve a intentarlo.',
+      reintentar: 'Reintentar',
     },
     vacia: {
       titulo: 'Tus paredes están vacías.',

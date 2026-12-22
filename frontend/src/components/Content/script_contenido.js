@@ -27,6 +27,7 @@ export default {
             currentPage: 1,
             totalCount: 0,
             loading: false,
+            fallo: false,
             // al volver de una ficha la pared ya estaba montada: no entra
             aparece: true,
             STATUS_META,
@@ -217,6 +218,7 @@ export default {
             // cuenta la ultima
             var pedido = this._pedido = (this._pedido || 0) + 1;
             this.loading = true;
+            this.fallo = false;
             this.aparece = true;
             this.currentPage = pagina;
 
@@ -281,6 +283,7 @@ export default {
                 }
                 console.error(error);
                 this.games = [];
+                this.fallo = true;
                 this.loading = false;
             }
         },

@@ -32,6 +32,7 @@ export default {
       // Los favoritos traen ya su estado: con ellos se cuelgan las salas
       favoritos: [],
       favoritosLoading: true,
+      favoritosFallo: false,
       remover: null,
 
       // Reseñas propias (el backend solo da el id del juego)
@@ -558,19 +559,26 @@ export default {
 
     async cargarFavoritos() {
       this.favoritosLoading = true;
+      this.favoritosFallo = false;
       try {
         var data = await obtenerListaDeFavoritos();
-        if (data && data.favorites) {
-          this.favoritos = data.favorites;
+        // sin respuesta no es una galeria vacia: lo que hubiera se queda
+        if (data) {
+          this.favoritos = data.favorites || [];
         } else {
-          this.favoritos = [];
+          this.favoritosFallo = true;
         }
       } catch (error) {
         console.error('Error al cargar favoritos:', error);
-        this.favoritos = [];
+        this.favoritosFallo = true;
       } finally {
         this.favoritosLoading = false;
       }
+    },
+
+    async reintentarGaleria() {
+      await this.cargarFavoritos();
+      if (!this.favoritosFallo) this.colgarSalas();
     },
 
     async quitarFavorito(idGame) {

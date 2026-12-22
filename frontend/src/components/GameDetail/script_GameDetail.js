@@ -217,19 +217,7 @@ export default {
             this.totalComments = 0;
             this.hasMoreComments = false;
 
-            var self = this;
-            this.cargarDetalleDelJuego(nuevoId).then(function () {
-                self.cargarComentarios();
-                self.cargarPromedioDeComunidad();
-                self.comprobarSiEsFavorito();
-                self.cargarEstadoDelJuego();
-                self.cargarSagaDelJuego(nuevoId).then(function() {
-                    self.cargarFavoritosDeSaga();
-                });
-                self.cargarAdiciones(nuevoId);
-                self.cargarLogros(nuevoId);
-                self.cargarParecidos(nuevoId);
-            });
+            this.cargarFicha(nuevoId);
         }
     },
 
@@ -245,6 +233,27 @@ export default {
             if (img) traerPieza(img.closest('.gx-piece'));
         },
 
+
+        // el juego y despues cada sala, sin que una espere a otra
+        async cargarFicha(id) {
+            await this.cargarDetalleDelJuego(id);
+            var self = this;
+            this.cargarComentarios();
+            this.cargarPromedioDeComunidad();
+            this.comprobarSiEsFavorito();
+            this.cargarEstadoDelJuego();
+            this.cargarSagaDelJuego(id).then(function () {
+                self.cargarFavoritosDeSaga();
+            });
+            this.cargarAdiciones(id);
+            this.cargarLogros(id);
+            this.cargarParecidos(id);
+        },
+
+        reintentar() {
+            this.errorMessage = '';
+            this.cargarFicha(this.$route.params.id);
+        },
 
         async cargarDetalleDelJuego(id) {
 

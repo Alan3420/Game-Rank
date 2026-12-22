@@ -3,8 +3,8 @@
     <header class="cat-head cat-shell">
       <h1 id="cat-title" class="cat-title">{{ titulo }}</h1>
       <p class="cat-sub" aria-live="polite">
-        {{ loading ? $t('catalogo.cargando') : textoTotal }}
-        <template v-if="game_name && !loading">
+        {{ loading ? $t('catalogo.cargando') : (fallo ? '' : textoTotal) }}
+        <template v-if="game_name && !loading && !fallo">
           <span aria-hidden="true">·</span>
           <button type="button" class="cat-link" @click="limpiarBusqueda">{{ $t('catalogo.limpiarBusqueda') }}</button>
         </template>
@@ -140,8 +140,17 @@
         </table>
       </div>
 
+      <!-- No ha llegado respuesta: no es lo mismo que no haber juegos -->
+      <div v-if="fallo && !loading" class="cat-fallo" role="alert">
+        <p class="cat-empty__title">{{ $t('catalogo.fallo.titulo') }}</p>
+        <p class="cat-empty__text">{{ $t('catalogo.fallo.texto') }}</p>
+        <div class="cat-empty__actions">
+          <button type="button" class="cat-btn" @click="cargarPagina(currentPage)">{{ $t('catalogo.fallo.reintentar') }}</button>
+        </div>
+      </div>
+
       <!-- Sin resultados -->
-      <div v-if="!sinObras && games.length === 0" class="cat-empty">
+      <div v-else-if="!sinObras && games.length === 0" class="cat-empty">
         <MarcoVacio class="cat-empty__marco" />
         <div class="cat-empty__copy">
           <p class="cat-empty__title">{{ $t('catalogo.vacio.titulo') }}</p>

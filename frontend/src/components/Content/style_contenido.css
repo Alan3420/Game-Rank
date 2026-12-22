@@ -195,6 +195,11 @@
     }
 }
 
+.cat-fallo {
+    max-width: 52ch;
+    padding: clamp(40px, 6vw, 80px) 0;
+}
+
 .cat-empty__marco {
     --mv-hueco: clamp(14px, 1.6vw, 22px);
     --mv-brazo: 8px;

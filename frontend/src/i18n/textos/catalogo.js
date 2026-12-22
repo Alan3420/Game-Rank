@@ -24,6 +24,11 @@ export default {
     cambiarEstado: 'Change status of {nombre}',
     quitar: 'Remove {nombre} from your gallery',
     anadir: 'Add {nombre} to your gallery',
+    fallo: {
+      titulo: "The catalog didn't load.",
+      texto: 'Check your connection and try again.',
+      reintentar: 'Try again',
+    },
     vacio: {
       titulo: 'Nothing on these walls.',
       busqueda: 'No games match "{busqueda}". Check the spelling or try a shorter name.',
@@ -114,6 +119,11 @@ export default {
     cambiarEstado: 'Cambiar el estado de {nombre}',
     quitar: 'Quitar {nombre} de tu galería',
     anadir: 'Añadir {nombre} a tu galería',
+    fallo: {
+      titulo: 'El catálogo no se ha cargado.',
+      texto: 'Revisa la conexión y vuelve a intentarlo.',
+      reintentar: 'Reintentar',
+    },
     vacio: {
       titulo: 'Nada en estas paredes.',
       busqueda: 'Ningún juego coincide con «{busqueda}». Revisa cómo está escrito o prueba con un nombre más corto.',

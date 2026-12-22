@@ -1475,41 +1475,7 @@
 }
 
 .gx-espera {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 14px;
     height: 112px;
-    font-size: 0.9375rem;
-    color: var(--gd-ink-2);
-}
-
-.gx-espera__linea {
-    width: 120px;
-    height: 2px;
-    overflow: hidden;
-    background: var(--gd-rule);
-}
-
-.gx-espera__linea::after {
-    content: '';
-    display: block;
-    width: 40%;
-    height: 100%;
-    background: var(--gd-brass);
-    animation: gx-espera 1.3s var(--gd-ease) infinite;
-}
-
-@keyframes gx-espera {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(250%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .gx-espera__linea::after {
-        width: 100%;
-        animation: none;
-    }
 }
 
 .gx-error {
@@ -1530,7 +1496,10 @@
     color: var(--gd-ink);
 }
 
-.gx-error .gx-btn {
+.gx-error__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
     margin-top: 8px;
 }
 

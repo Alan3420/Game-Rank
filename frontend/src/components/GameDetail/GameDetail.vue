@@ -14,10 +14,13 @@
         <div v-else-if="!game" class="gx-error">
             <h1 class="gx-error__title">{{ $t('ficha.error.titulo') }}</h1>
             <p class="gx-muted">{{ errorMessage || $t('ficha.error.texto') }}</p>
-            <button type="button" class="gx-btn gx-btn--line" @click="volver">
-                <i aria-hidden="true" class="pi pi-arrow-left"></i>
-                {{ esInvitado ? $t('ficha.error.irInicio') : $t('ficha.error.volverCatalogo') }}
-            </button>
+            <div class="gx-error__actions">
+                <button type="button" class="gx-btn gx-btn--solid" @click="reintentar">{{ $t('ficha.error.reintentar') }}</button>
+                <button type="button" class="gx-btn gx-btn--line" @click="volver">
+                    <i aria-hidden="true" class="pi pi-arrow-left"></i>
+                    {{ esInvitado ? $t('ficha.error.irInicio') : $t('ficha.error.volverCatalogo') }}
+                </button>
+            </div>
         </div>
 
         <!-- La exposicion -->
@@ -431,10 +434,7 @@
         </article>
 
         <!-- mientras llegan los datos la pagina solo baja hasta este aviso -->
-        <div v-if="loading" class="gx-espera" role="status">
-            <span class="gx-espera__linea" aria-hidden="true"></span>
-            <span>{{ $t('ficha.cargando') }}</span>
-        </div>
+        <AvisoCarga v-if="loading" class="gx-espera" :texto="$t('ficha.cargando')" />
     </div>
 
     <VisorCapturas v-if="capturas.length" ref="visor" :key="$route.params.id" :obras="capturas" :origen="capturaColgada" @cambia="traerCaptura" />
@@ -465,6 +465,7 @@
 import jsDetalles from "./script_GameDetail.js";
 import { montarExposicion } from "./exposicion.js";
 import { SALE } from "../../utils/movimiento.js";
+import AvisoCarga from "../Carga/AvisoCarga.vue";
 import { prepararEntradas } from '../../utils/entradas.js';
 import Skeleton from '../Skeleton/Skeleton.vue';
 import GameImage from '../Image/GameImage.vue';
@@ -478,7 +479,7 @@ import { t, datoRawg } from '../../i18n';
 
 export default {
     name: 'GameDetail',
-    components: { Skeleton, GameImage, ArteObra, GameStatusDropdown, StatusIcon, SalaJugadores, ColeccionSaga, VisorCapturas },
+    components: { AvisoCarga, Skeleton, GameImage, ArteObra, GameStatusDropdown, StatusIcon, SalaJugadores, ColeccionSaga, VisorCapturas },
     mixins: [jsDetalles],
 
     data() {

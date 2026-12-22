@@ -45,6 +45,7 @@ def detalle_de_juego(request: Request, game_id: int, id_usuario: str | None = De
     try:
         return responder(obtener_detalle_del_videojuego(id_juego=game_id), 200)
     except Exception:
+        registrar_fallo(f"Fallo al obtener el juego {game_id}")
         return responder({"message": "Error al obtener los detalles del juego"}, 500)
 
 

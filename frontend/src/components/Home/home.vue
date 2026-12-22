@@ -59,7 +59,9 @@
             </div>
           </template>
           <template v-else>
-            <div class="hm-intro__mine" :class="{ 'is-waiting': !trailersListos }">
+            <AvisoCarga v-if="!principal && !trailersListos" class="hm-espera" :texto="$t('inicio.cargandoSala')" />
+            <!-- con el primer trailer ya hay nombre que mostrar: no se espera al resto -->
+            <div v-show="principal || trailersListos" class="hm-intro__mine">
               <template v-if="principal">
                 <p class="hm-intro__eyebrow">{{ $t('inicio.enSala') }}</p>
                 <h1 id="hm-title" class="hm-intro__title">{{ principal.name }}</h1>
@@ -317,6 +319,7 @@
 <script>
 import jsHome from "./script_home.js";
 import Skeleton from "../Skeleton/Skeleton.vue";
+import AvisoCarga from "../Carga/AvisoCarga.vue";
 import GameImage from "../Image/GameImage.vue";
 import MiniCard from "../CardWorld/MiniCard.vue";
 import SalaTalDia from "./SalaTalDia.vue";
@@ -325,7 +328,7 @@ import CuatroSalas from "./CuatroSalas.vue";
 
 export default {
   name: 'Home',
-  components: { Skeleton, GameImage, MiniCard, SalaTalDia, BannerReto, CuatroSalas },
+  components: { AvisoCarga, Skeleton, GameImage, MiniCard, SalaTalDia, BannerReto, CuatroSalas },
   mixins: [jsHome]
 };
 </script>
