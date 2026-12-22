@@ -28,14 +28,15 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import GameImage from '../Image/GameImage.vue';
+import { t } from '../../i18n';
 import { obtenerJuegosFiltrados } from '../../services/catalog_filters.js';
 
 // Combobox de busqueda (patron ARIA 1.2): escribir, flechas, Intro y Esc
 const props = defineProps({
   // un id o una lista de ids que no deben salir en los resultados
   excluir: { type: [Number, Array], default: null },
-  etiqueta: { type: String, default: 'Search for a game' },
-  placeholder: { type: String, default: 'Find a game' },
+  etiqueta: { type: String, default: () => t('comparar.buscador.etiqueta') },
+  placeholder: { type: String, default: () => t('comparar.buscador.placeholder') },
   enfocar: { type: Boolean, default: false },
 });
 const emit = defineEmits(['elegir', 'cancelar']);
@@ -80,10 +81,10 @@ async function buscar(consulta) {
     activo.value = resultados.value.length ? 0 : -1;
     desplegado.value = true;
     anuncio.value = resultados.value.length
-      ? resultados.value.length + (resultados.value.length === 1 ? ' result' : ' results') + '. Use the arrow keys to choose.'
-      : 'No games found.';
+      ? t('comparar.buscador.resultados', { n: resultados.value.length })
+      : t('comparar.buscador.ninguno');
   } catch (e) {
-    if (mio === turno) anuncio.value = 'Search failed. Try again.';
+    if (mio === turno) anuncio.value = t('comparar.buscador.fallo');
   } finally {
     if (mio === turno) buscando.value = false;
   }

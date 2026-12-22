@@ -1,7 +1,7 @@
 <template>
     <div class="gsd-panel cw-scope" ref="panelRef" @click.stop @keydown="alPulsarTecla"
         role="menu" aria-labelledby="gsd-caption">
-        <p id="gsd-caption" class="gsd-caption">Status</p>
+        <p id="gsd-caption" class="gsd-caption">{{ $t('comun.menuEstado.titulo') }}</p>
 
         <button
             v-for="key in STATUS_LIST"
@@ -35,7 +35,7 @@
                 :disabled="loading"
             >
                 <i aria-hidden="true" v-if="loading && pendiente === 'quitar'" class="pi pi-spin pi-spinner"></i>
-                Remove status
+                {{ $t('comun.menuEstado.quitar') }}
             </button>
         </template>
     </div>
@@ -47,6 +47,7 @@ import { STATUS_META, STATUS_LIST } from '../../utils/statusMeta.js';
 import StatusIcon from '../CardWorld/StatusIcon.vue';
 import { establecerEstadoDeJuego, eliminarEstadoDeJuego } from '../../services/user_game_status.js';
 import { notificaciones } from '../../store/notificaciones.js';
+import { t } from '../../i18n';
 
 // Menu para asignar (o quitar) el estado de un juego. Emite "update:status"
 // cuando el backend confirma el cambio y "close" cuando hay que ocultarse.
@@ -146,11 +147,11 @@ async function manejarSeleccionEstado(estado) {
     try {
         await establecerEstadoDeJuego(props.gameId, estado);
         emit('update:status', { gameId: props.gameId, status: estado });
-        notificaciones.success('Marked as ' + STATUS_META[estado].label.toLowerCase() + '.', { title: 'Status saved' });
+        notificaciones.success(t('comun.menuEstado.marcado', { estado: STATUS_META[estado].label.toLowerCase() }), { title: t('comun.menuEstado.guardado') });
         emit('close');
 
     } catch (error) {
-        notificaciones.error("Status wasn't saved. Check your connection and try again.", { title: 'Status not saved' });
+        notificaciones.error(t('comun.menuEstado.noGuardado'), { title: t('comun.menuEstado.noGuardadoTitulo') });
 
     } finally {
         loading.value = false;
@@ -170,11 +171,11 @@ async function manejarEliminacionEstado() {
     try {
         await eliminarEstadoDeJuego(props.gameId);
         emit('update:status', { gameId: props.gameId, status: null });
-        notificaciones.success('The game stays in your gallery without a status.', { title: 'Status removed' });
+        notificaciones.success(t('comun.menuEstado.quitado'), { title: t('comun.menuEstado.quitadoTitulo') });
         emit('close');
 
     } catch (error) {
-        notificaciones.error("Status wasn't removed. Check your connection and try again.", { title: 'Status not removed' });
+        notificaciones.error(t('comun.menuEstado.noQuitado'), { title: t('comun.menuEstado.noQuitadoTitulo') });
 
     } finally {
         loading.value = false;

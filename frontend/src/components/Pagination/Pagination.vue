@@ -1,11 +1,11 @@
 <template>
-    <nav v-if="totalPages > 1" class="pagination-bar" aria-label="Pagination">
+    <nav v-if="totalPages > 1" class="pagination-bar" :aria-label="$t('catalogo.paginas.nav')">
         <button
             type="button"
             class="page-btn page-nav"
             :disabled="currentPage === 1"
             @click="cambiarPagina(currentPage - 1)"
-            aria-label="Previous page"
+            :aria-label="$t('catalogo.paginas.anterior')"
         >
             <i aria-hidden="true" class="pi pi-chevron-left"></i>
         </button>
@@ -18,7 +18,7 @@
                 class="page-btn"
                 :class="{ 'is-active': currentPage === item }"
                 :aria-current="currentPage === item ? 'page' : null"
-                :aria-label="'Page ' + item"
+                :aria-label="$t('catalogo.paginas.pagina', { n: $n(item) })"
                 @click="cambiarPagina(item)"
             >{{ item }}</button>
         </template>
@@ -28,7 +28,7 @@
             class="page-btn page-nav"
             :disabled="currentPage === totalPages"
             @click="cambiarPagina(currentPage + 1)"
-            aria-label="Next page"
+            :aria-label="$t('catalogo.paginas.siguiente')"
         >
             <i aria-hidden="true" class="pi pi-chevron-right"></i>
         </button>

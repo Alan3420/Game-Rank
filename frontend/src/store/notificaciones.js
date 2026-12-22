@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import { t } from '../i18n/index.js';
 
 const estado = reactive({
     items: [],
@@ -62,10 +63,10 @@ function iconoPorTipo(tipo) {
 
 
 function tituloPorDefecto(tipo) {
-    if (tipo === 'success') return 'Done';
-    if (tipo === 'error') return 'Something went wrong';
-    if (tipo === 'warning') return 'Warning';
-    return 'Info';
+    if (tipo === 'success') return t('comun.aviso.hecho');
+    if (tipo === 'error') return t('comun.aviso.error');
+    if (tipo === 'warning') return t('comun.aviso.atencion');
+    return t('comun.aviso.info');
 }
 
 

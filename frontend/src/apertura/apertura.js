@@ -5,6 +5,7 @@
 // vista pida esperar (los trailers de la Home). Al terminar, la obra se
 // aparta, la web se ve a traves del marco y la camara entra en el.
 import { nextTick } from 'vue';
+import { t } from '../i18n';
 
 const MINIMO_MS = 3000;          // lo que dura como poco, aunque la red vaya sobrada
 const MINIMO_QUIETO_MS = 1200;   // con movimiento reducido no hay nada que mirar
@@ -241,6 +242,9 @@ export async function iniciarApertura(router) {
     activa = true;
     inicio = typeof window.__aperturaInicio === 'number' ? window.__aperturaInicio : performance.now();
     raiz.classList.add('is-viva');
+    // el HTML trae el aviso en ingles: aqui ya se sabe el idioma
+    var aviso = raiz.querySelector('.ap__sr');
+    if (aviso) aviso.textContent = t('varios.apertura.abriendo');
     obra = raiz.querySelector('.ap__obra');
     var app = document.getElementById('app');
     if (app) app.inert = true;
@@ -253,7 +257,7 @@ export async function iniciarApertura(router) {
         completa = true;
         raiz.setAttribute('aria-busy', 'false');
         var mensaje = raiz.querySelector('.ap__sr');
-        if (mensaje) mensaje.textContent = 'The gallery is open.';
+        if (mensaje) mensaje.textContent = t('varios.apertura.abierta');
 
         if (saltar || sinMovimiento()) {
             await fundir();

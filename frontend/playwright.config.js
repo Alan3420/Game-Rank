@@ -16,6 +16,9 @@ export default defineConfig({
 
   use: {
     baseURL: `http://localhost:${PUERTO}`,
+    // el idioma de la interfaz sale del navegador: las pruebas van en ingles
+    // salvo las que eligen el espanol
+    locale: 'en-US',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

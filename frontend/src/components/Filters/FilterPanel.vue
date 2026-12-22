@@ -1,7 +1,7 @@
 <template>
   <div ref="raiz" class="fb">
     <div class="fb__bar">
-      <div class="fb__filters" role="group" aria-label="Filter the catalog">
+      <div class="fb__filters" role="group" :aria-label="$t('catalogo.filtros.grupo')">
         <div v-for="grupo in grupos" :key="grupo.id" class="fb__item">
           <button
             :ref="(el) => { disparadores[grupo.id] = el; }"
@@ -37,17 +37,17 @@
 
               <form v-else class="fb__years" @submit.prevent="aplicarAnios">
                 <label class="fb__year">
-                  <span>From</span>
+                  <span>{{ $t('catalogo.filtros.desde') }}</span>
                   <input id="filtro-anio-desde" v-model.number="anioDesde" name="year_from" type="number"
                     inputmode="numeric" autocomplete="off" min="1980" :max="anioActual" placeholder="1980" />
                 </label>
                 <span class="fb__dash" aria-hidden="true">–</span>
                 <label class="fb__year">
-                  <span>To</span>
+                  <span>{{ $t('catalogo.filtros.hasta') }}</span>
                   <input id="filtro-anio-hasta" v-model.number="anioHasta" name="year_to" type="number"
                     inputmode="numeric" autocomplete="off" min="1980" :max="anioActual" :placeholder="String(anioActual)" />
                 </label>
-                <button type="submit" class="fb__apply">Apply</button>
+                <button type="submit" class="fb__apply">{{ $t('catalogo.filtros.aplicar') }}</button>
               </form>
             </div>
           </Transition>
@@ -65,14 +65,14 @@
             aria-controls="fb-pop-sort"
             @click="alternar('sort')"
           >
-            <span class="fb__sort-label">Sort</span>
+            <span class="fb__sort-label">{{ $t('catalogo.filtros.ordenar') }}</span>
             {{ etiquetaOrden }}
             <i aria-hidden="true" class="pi pi-chevron-down fb__chev"></i>
           </button>
 
           <Transition name="fb-pop">
             <div v-if="abierto === 'sort'" id="fb-pop-sort" class="fb__pop fb__pop--end" role="menu"
-              aria-label="Sort by" @keydown.esc.stop="cerrar(true)" @keydown="moverEnMenu">
+              :aria-label="$t('catalogo.filtros.ordenarPor')" @keydown.esc.stop="cerrar(true)" @keydown="moverEnMenu">
               <button
                 v-for="op in opcionesDeOrden"
                 :key="op.value"
@@ -94,15 +94,15 @@
     </div>
 
     <!-- filtros aplicados: cada uno se quita por separado -->
-    <ul v-if="fichas.length" class="fb__tokens" aria-label="Applied filters">
+    <ul v-if="fichas.length" class="fb__tokens" :aria-label="$t('catalogo.filtros.aplicados')">
       <li v-for="ficha in fichas" :key="ficha.clave">
-        <button type="button" class="fb__token" :aria-label="'Remove filter ' + ficha.label" @click="quitarFicha(ficha)">
+        <button type="button" class="fb__token" :aria-label="$t('catalogo.filtros.quitarFiltro', { filtro: ficha.label })" @click="quitarFicha(ficha)">
           {{ ficha.label }}
           <i aria-hidden="true" class="pi pi-times"></i>
         </button>
       </li>
       <li>
-        <button type="button" class="fb__clear" @click="$emit('clear')">Clear all</button>
+        <button type="button" class="fb__clear" @click="$emit('clear')">{{ $t('catalogo.filtros.limpiarTodo') }}</button>
       </li>
     </ul>
   </div>
@@ -115,7 +115,15 @@
 // para agrupar varios clics) y lo aplicado queda como fichas que se
 // quitan una a una. El padre es la fuente de verdad: recibe "filters" y
 // recibe de vuelta el objeto completo con @apply.
+import { t } from '../../i18n';
+
 var ESPERA_MS = 450;
+var GENEROS = [
+  ['action', 'action'], ['adventure', 'adventure'], ['role-playing-games-rpg', 'rpg'],
+  ['shooter', 'shooter'], ['strategy', 'strategy'], ['simulation', 'simulation'],
+  ['puzzle', 'puzzle'], ['sports', 'sports'], ['racing', 'racing'], ['indie', 'indie'],
+  ['casual', 'casual'], ['arcade', 'arcade'], ['fighting', 'fighting'], ['platformer', 'platformer']
+];
 
 export default {
   name: 'FilterPanel',
@@ -139,34 +147,6 @@ export default {
       generos: [],
       plataformas: [],
 
-      opcionesDeOrden: [
-        { value: '', label: 'Relevance' },
-        { value: '-rating', label: 'Top rated' },
-        { value: '-metacritic', label: 'Metacritic' },
-        { value: '-released', label: 'Newest' },
-        { value: 'released', label: 'Oldest' },
-        { value: 'name', label: 'Name, A to Z' },
-        { value: '-added', label: 'Most popular' }
-      ],
-
-      // "value" son los slugs que usa RAWG
-      opcionesDeGenero: [
-        { value: 'action', label: 'Action' },
-        { value: 'adventure', label: 'Adventure' },
-        { value: 'role-playing-games-rpg', label: 'RPG' },
-        { value: 'shooter', label: 'Shooter' },
-        { value: 'strategy', label: 'Strategy' },
-        { value: 'simulation', label: 'Simulation' },
-        { value: 'puzzle', label: 'Puzzle' },
-        { value: 'sports', label: 'Sports' },
-        { value: 'racing', label: 'Racing' },
-        { value: 'indie', label: 'Indie' },
-        { value: 'casual', label: 'Casual' },
-        { value: 'arcade', label: 'Arcade' },
-        { value: 'fighting', label: 'Fighting' },
-        { value: 'platformer', label: 'Platformer' }
-      ],
-
       // "value" es el id numerico de plataforma en RAWG
       opcionesDePlataforma: [
         { value: '4', label: 'PC' },
@@ -182,11 +162,30 @@ export default {
   },
 
   computed: {
+    opcionesDeOrden() {
+      return [
+        { value: '', label: t('catalogo.filtros.orden.relevancia') },
+        { value: '-rating', label: t('catalogo.filtros.orden.valorados') },
+        { value: '-metacritic', label: t('catalogo.filtros.orden.metacritic') },
+        { value: '-released', label: t('catalogo.filtros.orden.recientes') },
+        { value: 'released', label: t('catalogo.filtros.orden.antiguos') },
+        { value: 'name', label: t('catalogo.filtros.orden.nombreAZ') },
+        { value: '-added', label: t('catalogo.filtros.orden.populares') }
+      ];
+    },
+
+    // "value" son los slugs que usa RAWG; el nombre cambia con el idioma
+    opcionesDeGenero() {
+      return GENEROS.map(function (g) {
+        return { value: g[0], label: t('catalogo.filtros.generos.' + g[1]) };
+      });
+    },
+
     grupos() {
       return [
-        { id: 'genre', titulo: 'Genre', opciones: this.opcionesDeGenero, seleccion: this.generos, cuenta: this.generos.length },
-        { id: 'platform', titulo: 'Platform', opciones: this.opcionesDePlataforma, seleccion: this.plataformas, cuenta: this.plataformas.length },
-        { id: 'year', titulo: 'Release year', opciones: [], seleccion: [], cuenta: (this.filters.dateFrom || this.filters.dateTo) ? 1 : 0 }
+        { id: 'genre', titulo: t('catalogo.filtros.genero'), opciones: this.opcionesDeGenero, seleccion: this.generos, cuenta: this.generos.length },
+        { id: 'platform', titulo: t('catalogo.filtros.plataforma'), opciones: this.opcionesDePlataforma, seleccion: this.plataformas, cuenta: this.plataformas.length },
+        { id: 'year', titulo: t('catalogo.filtros.anio'), opciones: [], seleccion: [], cuenta: (this.filters.dateFrom || this.filters.dateTo) ? 1 : 0 }
       ];
     },
 
@@ -195,8 +194,8 @@ export default {
       var op = this.opcionesDeOrden.find(function (o) { return o.value === actual; });
       if (op) return op.label;
       // ordenes que solo llegan desde la cabecera de la lista
-      var otros = { metacritic: 'Metacritic, low first', '-name': 'Name, Z to A' };
-      return otros[actual] || 'Relevance';
+      var otros = { metacritic: 'metacriticBajo', '-name': 'nombreZA' };
+      return t('catalogo.filtros.orden.' + (otros[actual] || 'relevancia'));
     },
 
     fichas() {
@@ -213,8 +212,8 @@ export default {
       if (this.filters.dateFrom || this.filters.dateTo) {
         var desde = this.filters.dateFrom;
         var hasta = this.filters.dateTo;
-        var texto = this.filters.dateFrom && !this.filters.dateTo ? 'From ' + desde
-          : !this.filters.dateFrom ? 'Up to ' + hasta
+        var texto = this.filters.dateFrom && !this.filters.dateTo ? t('catalogo.filtros.desdeAnio', { anio: desde })
+          : !this.filters.dateFrom ? t('catalogo.filtros.hastaAnio', { anio: hasta })
           : desde + '–' + hasta;
         lista.push({ clave: 'y', tipo: 'year', label: texto });
       }

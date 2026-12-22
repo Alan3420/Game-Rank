@@ -6,6 +6,7 @@ import {
 import { notificaciones } from '../../store/notificaciones';
 import { confirmacion } from '../../store/confirmacion';
 import { formatearFechaCorta } from '../../utils/formatoFecha.js';
+import { t } from '../../i18n';
 import { useRouter, useRoute } from 'vue-router';
 import { watchEffect } from 'vue';
 import { estadoAutenticacion } from '../../store/autenticacion';
@@ -125,8 +126,8 @@ export default {
         this.usuarios = data.users;
       } catch (error) {
         console.error('Error al cargar usuarios:', error);
-        notificaciones.error("User list didn't load. Reload the page to try again.", {
-          title: "Loading error"
+        notificaciones.error(t('admin.aviso.usuariosNoCargan'), {
+          title: t('admin.aviso.errorCarga')
         });
       } finally {
         this.loading = false;
@@ -138,13 +139,13 @@ export default {
       try {
         await cambiarRolDeUsuario(usuario.id_user, 'admin');
         usuario.role = 'admin';
-        notificaciones.success(usuario.name + ' has been promoted to administrator.', {
-          title: "User promoted"
+        notificaciones.success(t('admin.aviso.ascendido', { nombre: usuario.name }), {
+          title: t('admin.aviso.ascendidoTitulo')
         });
       } catch (error) {
         console.error('Error al promover usuario:', error);
-        notificaciones.error("User wasn't promoted. Check your connection and try again.", {
-          title: "Error"
+        notificaciones.error(t('admin.aviso.noAscendido'), {
+          title: t('admin.aviso.error')
         });
       }
     },
@@ -154,13 +155,13 @@ export default {
       try {
         await cambiarRolDeUsuario(usuario.id_user, 'user');
         usuario.role = 'user';
-        notificaciones.success(usuario.name + ' has been demoted to user.', {
-          title: "User demoted"
+        notificaciones.success(t('admin.aviso.degradado', { nombre: usuario.name }), {
+          title: t('admin.aviso.degradadoTitulo')
         });
       } catch (error) {
         console.error('Error al degradar usuario:', error);
-        notificaciones.error("User wasn't demoted. Check your connection and try again.", {
-          title: "Error"
+        notificaciones.error(t('admin.aviso.noDegradado'), {
+          title: t('admin.aviso.error')
         });
       }
     },
@@ -168,9 +169,9 @@ export default {
     async eliminarUsuario(usuario) {
 
       var confirmar = await confirmacion.pedir({
-        title: 'Delete user?',
-        message: usuario.name + ' ' + (usuario.last_name || '') + ' and all their comments, ratings and favorites will be removed permanently.',
-        confirmLabel: 'Delete user'
+        title: t('admin.aviso.borrarUsuario'),
+        message: t('admin.aviso.borrarUsuarioTexto', { nombre: (usuario.name + ' ' + (usuario.last_name || '')).trim() }),
+        confirmLabel: t('admin.aviso.borrarUsuarioBoton')
       });
       if (!confirmar) {
         return;
@@ -190,14 +191,14 @@ export default {
         this.usuarios = nuevaLista;
         this.$nextTick(function () { enfocarTrasBorrar(this.$el, vecina); }.bind(this));
 
-        notificaciones.success(usuario.name + ' has been deleted.', {
-          title: "User deleted"
+        notificaciones.success(t('admin.aviso.usuarioBorrado', { nombre: usuario.name }), {
+          title: t('admin.aviso.usuarioBorradoTitulo')
         });
 
       } catch (error) {
         console.error('Error al eliminar usuario:', error);
-        notificaciones.error("User wasn't deleted. Check your connection and try again.", {
-          title: "Error"
+        notificaciones.error(t('admin.aviso.usuarioNoBorrado'), {
+          title: t('admin.aviso.error')
         });
       }
     },
@@ -209,7 +210,7 @@ export default {
     formatearFecha(fecha) {
 
       if (!fecha) {
-        return 'Not available';
+        return t('admin.noDisponible');
       }
 
       return formatearFechaCorta(fecha);

@@ -12,6 +12,7 @@ import { mensajeDeError } from '../../utils/mensajeError.js';
 import { mudarDeSala, soltarHueco } from '../../utils/mudanza.js';
 import { prepararEntradas, contarHasta } from '../../utils/entradas.js';
 import { arrastrarParaCerrar } from '../../utils/arrastreCierre.js';
+import { t, numero } from '../../i18n';
 
 // la galeria entra una vez por visita: al volver de una ficha ya esta colgada
 var yaEntro = false;
@@ -78,18 +79,15 @@ export default {
 
     nombreCompleto() {
       var u = estadoAutenticacion.usuario;
-      return [u.name, u.last_name].filter(Boolean).join(' ') || (u.nickname ? '@' + u.nickname : 'Your gallery');
+      return [u.name, u.last_name].filter(Boolean).join(' ') || (u.nickname ? '@' + u.nickname : t('perfil.tuGaleria'));
     },
 
     // Una sala por estado, en el orden en que se juega, y un almacen para
     // los favoritos que aun no tienen estado
     salas() {
-      var textos = {
-        jugando: { titulo: 'Playing', descripcion: 'What you are in the middle of.', vacia: 'Nothing on the wall. Set a game to playing and it hangs here.' },
-        pendiente: { titulo: 'Pending', descripcion: 'Saved for later.', vacia: 'No games waiting. Mark one as pending to queue it.' },
-        pausado: { titulo: 'Paused', descripcion: 'On hold for now.', vacia: 'Nothing on hold.' },
-        completado: { titulo: 'Completed', descripcion: 'Finished, and yours to keep.', vacia: 'No finished games yet.' }
-      };
+      function textos(k) {
+        return { titulo: t('perfil.salas.' + k + '.titulo'), descripcion: t('perfil.salas.' + k + '.descripcion'), vacia: t('perfil.salas.' + k + '.vacia') };
+      }
       var orden = ['jugando', 'pendiente', 'pausado', 'completado'];
       var grupos = { sin: [] };
       orden.forEach(function (k) { grupos[k] = []; });
@@ -97,15 +95,15 @@ export default {
         (grupos[f.status] || grupos.sin).push(f);
       });
       var lista = orden.map(function (k) {
-        return Object.assign({ clave: k, estado: k, juegos: grupos[k] }, textos[k]);
+        return Object.assign({ clave: k, estado: k, juegos: grupos[k] }, textos(k));
       });
       // el almacen solo aparece si hay algo esperando sala
       if (grupos.sin.length === 0) return lista;
       lista.push({
         clave: 'storage',
         estado: null,
-        titulo: 'No status yet',
-        descripcion: 'In your gallery, waiting for a room.',
+        titulo: t('perfil.salas.almacen.titulo'),
+        descripcion: t('perfil.salas.almacen.descripcion'),
         juegos: grupos.sin
       });
       return lista;
@@ -115,7 +113,7 @@ export default {
       var partes = [];
       this.salas.forEach(function (sala) {
         if (sala.estado && sala.juegos.length) {
-          partes.push(sala.juegos.length + ' ' + sala.titulo.toLowerCase());
+          partes.push(t('perfil.resumen.' + sala.estado, { n: sala.juegos.length }));
         }
       });
       return partes.join(', ');
@@ -125,7 +123,7 @@ export default {
       var notas = this.misResenas.filter(function (r) { return r.rating; }).map(function (r) { return r.rating; });
       if (!notas.length) return '';
       var media = notas.reduce(function (a, b) { return a + b; }, 0) / notas.length;
-      return (Math.round(media * 10) / 10).toString();
+      return numero(Math.round(media * 10) / 10, { maximumFractionDigits: 1 });
     },
 
     resenasVisibles() {
@@ -137,15 +135,20 @@ export default {
 
     tituloPanel() {
       if (this.vistaPanel === 'editar') {
-        return 'Edit profile';
+        return t('perfil.panel.editar');
       }
       if (this.vistaPanel === 'contrasena') {
-        return 'Change password';
+        return t('perfil.panel.clave');
       }
       if (this.vistaPanel === 'eliminar') {
-        return 'Delete account';
+        return t('perfil.panel.borrar');
       }
-      return 'Account settings';
+      return t('perfil.ajustes');
+    },
+
+    // la palabra que confirma el borrado va en el idioma de la pagina
+    palabraBorrar() {
+      return t('perfil.borrar.palabra');
     },
 
     // mientras se guarda algo el panel no se cierra ni cambia de vista
@@ -236,7 +239,7 @@ export default {
       this.entrar('.pf-wall-text, .pf-room, .pf-wall > li, .pf-room__empty, .pf-empty', function (el, espera) {
         var cifras = [];
         // la media no cuenta: una nota que sube desde cero no dice nada
-        if (el.classList.contains('pf-wall-text')) cifras = Array.from(el.querySelectorAll('strong')).filter(function (s) { return s.textContent.indexOf('.') === -1; });
+        if (el.classList.contains('pf-wall-text')) cifras = Array.from(el.querySelectorAll('strong')).filter(function (s) { return /^\d+$/.test(s.textContent.trim()); });
         else if (el.classList.contains('pf-room')) cifras = el.querySelectorAll('.pf-room__n');
         cifras.forEach(function (cifra) { contarHasta(cifra, espera + 200); });
       });
@@ -359,8 +362,8 @@ export default {
         estadoAutenticacion.actualizarUsuario({ gallery_public: publica });
       } catch (error) {
         interruptor.checked = !publica;
-        notificaciones.error("Your gallery's visibility wasn't changed. Check your connection and try again.", {
-          title: "Not saved"
+        notificaciones.error(t('perfil.visibilidad.error'), {
+          title: t('perfil.visibilidad.errorTitulo')
         });
       } finally {
         this.guardandoVisibilidad = false;
@@ -413,7 +416,7 @@ export default {
     },
 
     async eliminarCuenta() {
-      if (this.textoEliminar !== 'DELETE' || this.eliminandoCuenta) {
+      if (this.textoEliminar !== this.palabraBorrar || this.eliminandoCuenta) {
         return;
       }
 
@@ -424,14 +427,14 @@ export default {
         await eliminarMiCuenta();
         estadoAutenticacion.cerrarSesion();
         this.router.push('/login');
-        notificaciones.success("Your account has been permanently deleted.", {
-          title: "Account deleted"
+        notificaciones.success(t('perfil.borrar.hecho'), {
+          title: t('perfil.borrar.hechoTitulo')
         });
 
       } catch (error) {
         console.error('Error al eliminar la cuenta:', error);
 
-        this.errorEliminar = mensajeDeError(error, "Account wasn't deleted. Check your connection and try again.");
+        this.errorEliminar = mensajeDeError(error, t('perfil.borrar.error'));
 
       } finally {
         this.eliminandoCuenta = false;
@@ -462,17 +465,17 @@ export default {
       }
 
       if (!name || !last_name) {
-        this.errorEditar = 'First name and last name are required.';
+        this.errorEditar = t('perfil.editar.faltan');
         return;
       }
 
       if (name.length > 50 || last_name.length > 50) {
-        this.errorEditar = 'Each field must have a maximum of 50 characters.';
+        this.errorEditar = t('perfil.editar.largo');
         return;
       }
 
       if (nickname && !/^[a-zA-Z0-9_]{3,30}$/.test(nickname)) {
-        this.errorEditar = 'Nickname can only contain letters, numbers and _ (min. 3, max. 30 characters).';
+        this.errorEditar = t('perfil.editar.apodoMal');
         return;
       }
 
@@ -490,7 +493,7 @@ export default {
         sinCambios = true;
       }
       if (sinCambios) {
-        this.errorEditar = 'No changes were made.';
+        this.errorEditar = t('perfil.editar.sinCambios');
         return;
       }
 
@@ -518,14 +521,14 @@ export default {
 
         this.vistaPanel = 'info';
         this.enfocar('pf-edit-btn');
-        notificaciones.success("Your information has been updated.", {
-          title: "Profile updated"
+        notificaciones.success(t('perfil.editar.hecho'), {
+          title: t('perfil.editar.hechoTitulo')
         });
 
       } catch (error) {
         console.error('Error al actualizar perfil:', error);
 
-        this.errorEditar = mensajeDeError(error, "Profile wasn't updated. Check the fields and try again.");
+        this.errorEditar = mensajeDeError(error, t('perfil.editar.error'));
 
       } finally {
         this.guardandoEditar = false;
@@ -573,9 +576,9 @@ export default {
     async quitarFavorito(idGame) {
       var juego = this.favoritos.find(function (f) { return f.id === idGame; });
       var confirmado = await confirmacion.pedir({
-        title: 'Take it off the wall?',
-        message: (juego ? juego.name : 'This game') + ' will leave your gallery, along with its status. You can add it again from the catalog.',
-        confirmLabel: 'Remove'
+        title: t('perfil.quitar.titulo'),
+        message: t('perfil.quitar.texto', { nombre: juego ? juego.name : t('perfil.quitar.esteJuego') }),
+        confirmLabel: t('perfil.quitar.boton')
       });
       if (!confirmado) {
         return;
@@ -593,12 +596,12 @@ export default {
         }
         this.favoritos = nuevaLista;
 
-        notificaciones.success("Game removed from your gallery.", { title: "Removed" });
+        notificaciones.success(t('catalogo.aviso.quitado'), { title: t('catalogo.aviso.quitadoTitulo') });
 
       } catch (error) {
         console.error("Error al quitar favorito:", error);
-        notificaciones.error("Game wasn't removed from your gallery. Check your connection and try again.", {
-          title: "Gallery not updated"
+        notificaciones.error(t('catalogo.aviso.noQuitado'), {
+          title: t('catalogo.aviso.errorTitulo')
         });
       } finally {
         this.remover = null;
@@ -620,17 +623,17 @@ export default {
       var confirmar = this.formularioCambiarContraseña.confirmar;
 
       if (!actual || !nueva || !confirmar) {
-        this.errorCambiarContraseña = 'All fields are required.';
+        this.errorCambiarContraseña = t('perfil.clave.faltan');
         return;
       }
 
       if (nueva.length < 8) {
-        this.errorCambiarContraseña = 'New password must be at least 8 characters.';
+        this.errorCambiarContraseña = t('perfil.clave.corta');
         return;
       }
 
       if (nueva !== confirmar) {
-        this.errorCambiarContraseña = 'Passwords do not match.';
+        this.errorCambiarContraseña = t('perfil.clave.distintas');
         return;
       }
 
@@ -641,14 +644,14 @@ export default {
         await cambiarContrasena(actual, nueva);
         this.limpiarFormularios();
         this.enfocar('pf-pwd-btn');
-        notificaciones.success("Your password has been updated successfully.", {
-          title: "Password changed"
+        notificaciones.success(t('perfil.clave.hecho'), {
+          title: t('perfil.clave.hechoTitulo')
         });
 
       } catch (error) {
         console.error('Error al cambiar contrasena:', error);
 
-        this.errorCambiarContraseña = mensajeDeError(error, "Password wasn't changed. Check your current password and try again.");
+        this.errorCambiarContraseña = mensajeDeError(error, t('perfil.clave.error'));
 
       } finally {
         this.cambiandoContraseña = false;

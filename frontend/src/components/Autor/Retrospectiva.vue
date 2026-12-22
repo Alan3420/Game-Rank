@@ -3,7 +3,7 @@
 
     <!-- cargando -->
     <div v-if="cargando" class="rt-shell rt-skel" aria-busy="true">
-      <span class="sr-only" role="status">Loading</span>
+      <span class="sr-only" role="status">{{ $t('autor.cargando') }}</span>
       <Skeleton width="120px" height="0.9rem" radius="2px" />
       <Skeleton width="min(640px, 90%)" height="clamp(3rem, 8vw, 6rem)" radius="2px" />
       <Skeleton width="180px" height="2rem" radius="2px" />
@@ -15,13 +15,13 @@
     <!-- no existe o ha fallado -->
     <div v-else-if="error" class="rt-shell rt-missing" role="alert">
       <p class="rt-kicker">{{ etiquetaBase }}</p>
-      <h1 class="rt-missing__title">{{ error === 'not-found' ? 'Nothing hangs under this name.' : 'This room could not be opened.' }}</h1>
+      <h1 class="rt-missing__title">{{ error === 'not-found' ? $t('autor.noExiste') : $t('autor.noAbre') }}</h1>
       <p class="rt-muted">
-        {{ error === 'not-found' ? 'RAWG has no record for this link. It may have been merged or removed.' : 'RAWG did not answer in time. Try again in a moment.' }}
+        {{ error === 'not-found' ? $t('autor.noExisteTexto') : $t('autor.noAbreTexto') }}
       </p>
       <div class="rt-missing__actions">
-        <button v-if="error !== 'not-found'" type="button" class="rt-btn" @click="cargar">Try again</button>
-        <router-link to="/content/overview" class="rt-btn rt-btn--quiet">Browse the catalog</router-link>
+        <button v-if="error !== 'not-found'" type="button" class="rt-btn" @click="cargar">{{ $t('autor.reintentar') }}</button>
+        <router-link to="/content/overview" class="rt-btn rt-btn--quiet">{{ $t('autor.verCatalogo') }}</router-link>
       </div>
     </div>
 
@@ -35,32 +35,32 @@
 
         <div class="rt-shell rt-hero__in">
           <figure v-if="autor.image" class="rt-portrait">
-            <GameImage :src="autor.image" variant="thumb" :alt="'Portrait of ' + autor.name" width="420" height="560" eager />
+            <GameImage :src="autor.image" variant="thumb" :alt="$t('autor.retrato', { nombre: autor.name })" width="420" height="560" eager />
           </figure>
 
           <div class="rt-hero__text">
             <p class="rt-kicker rt-in" style="--d: 0">{{ etiqueta }}</p>
             <h1 class="rt-name"><span class="rt-name__line" style="--d: 1">{{ autor.name }}</span></h1>
             <p v-if="tramo" class="rt-span rt-in" style="--d: 2">
-              <span class="sr-only">Works from </span>{{ tramo }}
+              <span class="sr-only">{{ $t('autor.obrasDe') }}</span>{{ tramo }}
             </p>
 
             <dl class="rt-facts">
               <div class="rt-in" style="--d: 3">
-                <dt>On view</dt>
+                <dt>{{ $t('autor.expuestas') }}</dt>
                 <dd>
-                  <strong>{{ autor.works.length }}</strong>
-                  <span v-if="autor.games_count > autor.works.length">of {{ formato(autor.games_count) }}</span>
-                  <span v-else>{{ autor.works.length === 1 ? 'work' : 'works' }}</span>
+                  <strong>{{ formato(autor.works.length) }}</strong>
+                  <span v-if="autor.games_count > autor.works.length">{{ $t('autor.deTotal', { n: formato(autor.games_count) }) }}</span>
+                  <span v-else>{{ $t('autor.obras', { n: autor.works.length }) }}</span>
                 </dd>
               </div>
               <div v-if="autor.metacritic_average" class="rt-in" style="--d: 4">
-                <dt>Metacritic average</dt>
-                <dd><strong>{{ autor.metacritic_average }}</strong><span>across {{ autor.metacritic_count }}</span></dd>
+                <dt>{{ $t('autor.mediaMc') }}</dt>
+                <dd><strong>{{ formato(autor.metacritic_average) }}</strong><span>{{ $t('autor.sobre', { n: formato(autor.metacritic_count) }) }}</span></dd>
               </div>
               <div v-if="autor.works.length" class="rt-in" style="--d: 5">
-                <dt>In your gallery</dt>
-                <dd><strong>{{ enGaleria }}</strong><span>of {{ autor.works.length }}</span></dd>
+                <dt>{{ $t('autor.enGaleria') }}</dt>
+                <dd><strong>{{ formato(enGaleria) }}</strong><span>{{ $t('autor.deTotal', { n: formato(autor.works.length) }) }}</span></dd>
               </div>
             </dl>
           </div>
@@ -72,18 +72,18 @@
         <!-- texto de sala y piezas destacadas -->
         <div v-if="autor.about.length || destacadas.length" class="rt-intro">
           <div v-if="autor.about.length" class="rt-about">
-            <h2 class="rt-h3">About</h2>
+            <h2 class="rt-h3">{{ $t('autor.acerca') }}</h2>
             <div id="rt-about-text" class="rt-prose" :class="{ 'is-clamped': textoLargo && !textoAbierto }">
               <p v-for="(parrafo, i) in parrafosVisibles" :key="i">{{ parrafo }}</p>
             </div>
             <button v-if="textoLargo" type="button" class="rt-text-btn" aria-controls="rt-about-text"
               :aria-expanded="textoAbierto" @click="textoAbierto = !textoAbierto">
-              {{ textoAbierto ? 'Show less' : 'Read more' }}
+              {{ textoAbierto ? $t('autor.leerMenos') : $t('autor.leerMas') }}
             </button>
           </div>
 
           <div v-if="destacadas.length" class="rt-best" :class="{ 'rt-best--pair': destacadas.length > 1 }">
-            <h2 class="rt-h3">Best known for</h2>
+            <h2 class="rt-h3">{{ $t('autor.conocido') }}</h2>
             <ul class="rt-best__list">
               <li v-for="pieza in destacadas" :key="pieza.obra.id">
                 <router-link v-obra="pieza.obra" :to="'/game/' + pieza.obra.id" class="rt-best__link">
@@ -95,7 +95,7 @@
                   <span class="rt-best__meta">
                     <span v-if="pieza.obra.metacritic" class="cw-mc" :class="claseMetacritic(pieza.obra.metacritic)"><span class="sr-only">Metacritic </span>{{ pieza.obra.metacritic }}</span>
                     <span>{{ año(pieza.obra.release_date) }}</span>
-                    <span v-if="pieza.obra.added">· In {{ formato(pieza.obra.added) }} RAWG libraries</span>
+                    <span v-if="pieza.obra.added">{{ $t('autor.bibliotecas', { n: formato(pieza.obra.added) }) }}</span>
                   </span>
                 </router-link>
               </li>
@@ -106,7 +106,7 @@
         <!-- trayectoria: obras por año -->
         <section v-if="tira.length > 1" class="rt-room" aria-labelledby="rt-career-title">
           <header class="rt-room__head">
-            <h2 id="rt-career-title" class="rt-h2">The career</h2>
+            <h2 id="rt-career-title" class="rt-h2">{{ $t('autor.trayectoria') }}</h2>
             <p class="rt-muted">{{ notaTrayectoria }}</p>
           </header>
 
@@ -116,7 +116,7 @@
               <template v-for="(col, i) in tira" :key="col.año">
                 <button v-if="col.obras.length && tiraInteractiva" type="button" class="rt-strip__col"
                   :style="{ '--h': col.obras.length / maxPorAño, '--i': i }"
-                  :aria-label="col.año + ': ' + col.obras.length + (col.obras.length === 1 ? ' work' : ' works') + '. Go to ' + col.año"
+                  :aria-label="$t('autor.columna', { anio: col.año, n: col.obras.length })"
                   :aria-describedby="punta === col.año ? 'rt-tip' : null"
                   @mouseenter="punta = col.año" @focus="punta = col.año" @blur="punta = null"
                   @click="irAlAño(col.año)">
@@ -136,7 +136,7 @@
               :style="{ '--x': (puntaCol.indice + 0.5) / tira.length }">
               <strong>{{ puntaCol.año }}</strong>
               <span v-for="obra in puntaCol.obras.slice(0, 3)" :key="obra.id" class="rt-tip__item">{{ obra.name }}</span>
-              <span v-if="puntaCol.obras.length > 3" class="rt-tip__more">and {{ puntaCol.obras.length - 3 }} more</span>
+              <span v-if="puntaCol.obras.length > 3" class="rt-tip__more">{{ $t('autor.yMas', { n: puntaCol.obras.length - 3 }) }}</span>
             </div>
           </div>
         </section>
@@ -144,7 +144,7 @@
         <!-- la obra, año a año -->
         <section v-if="autor.works.length" class="rt-room" aria-labelledby="rt-works-title">
           <header class="rt-room__head">
-            <h2 id="rt-works-title" class="rt-h2">The works</h2>
+            <h2 id="rt-works-title" class="rt-h2">{{ $t('autor.laObra') }}</h2>
             <p class="rt-muted">{{ notaObras }}</p>
           </header>
 
@@ -153,7 +153,7 @@
               class="rt-piece" :class="{ 'is-first': pieza.primero, 'is-target': objetivo === pieza.clave, 'is-visible': visibles.has(pieza.obra.id) }"
               :style="{ '--k': i % 4 }" :data-rt-reveal="pieza.obra.id">
               <p class="rt-piece__year" :tabindex="pieza.primero ? -1 : null">
-                <span :aria-hidden="pieza.primero ? null : 'true'">{{ pieza.año || 'Undated' }}</span>
+                <span :aria-hidden="pieza.primero ? null : 'true'">{{ pieza.año || $t('autor.sinFecha') }}</span>
               </p>
               <router-link :to="'/game/' + pieza.obra.id" class="rt-work"
                 :class="estadoDe(pieza.obra.id) !== undefined ? 'rt-work--owned' : null"
@@ -165,48 +165,48 @@
                 <span class="rt-work__name">{{ pieza.obra.name }}</span>
                 <span class="rt-work__meta">
                   <span v-if="pieza.obra.metacritic" class="cw-mc" :class="claseMetacritic(pieza.obra.metacritic)"><span class="sr-only">Metacritic </span>{{ pieza.obra.metacritic }}</span>
-                  <span v-if="pieza.obra.genres.length">{{ pieza.obra.genres.join(', ') }}</span>
+                  <span v-if="pieza.obra.genres.length">{{ pieza.obra.genres.map(function (g) { return datoRawg('generos', g); }).join(', ') }}</span>
                 </span>
                 <span v-if="estadoDe(pieza.obra.id) !== undefined" class="rt-work__owned">
                   <StatusIcon v-if="estadoDe(pieza.obra.id)" :status="estadoDe(pieza.obra.id)" />
                   <i v-else aria-hidden="true" class="pi pi-bookmark-fill"></i>
-                  {{ estadoDe(pieza.obra.id) ? STATUS_META[estadoDe(pieza.obra.id)].label : 'In your gallery' }}
+                  {{ estadoDe(pieza.obra.id) ? STATUS_META[estadoDe(pieza.obra.id)].label : $t('autor.enGaleria') }}
                 </span>
               </router-link>
             </li>
           </ol>
         </section>
 
-        <p v-else class="rt-empty">RAWG lists no released works here yet.</p>
+        <p v-else class="rt-empty">{{ $t('autor.sinObras') }}</p>
 
         <!-- lo que esta por venir y lo que no se cuelga -->
         <div v-if="autor.upcoming.length || autor.extras.length" class="rt-annex">
           <section v-if="autor.upcoming.length" aria-labelledby="rt-next-title">
-            <h2 id="rt-next-title" class="rt-h3">Not out yet</h2>
+            <h2 id="rt-next-title" class="rt-h3">{{ $t('autor.porSalir') }}</h2>
             <ul class="rt-list">
               <li v-for="obra in autor.upcoming" :key="obra.id">
                 <router-link :to="'/game/' + obra.id">{{ obra.name }}</router-link>
-                <span class="rt-muted">{{ obra.release_date ? formatearFecha(obra.release_date) : 'Date to be announced' }}</span>
+                <span class="rt-muted">{{ obra.release_date ? formatearFecha(obra.release_date) : $t('autor.fechaPorAnunciar') }}</span>
               </li>
             </ul>
           </section>
 
           <details v-if="autor.extras.length" class="rt-extras">
             <summary>
-              <span>{{ autor.extras.length }} more {{ autor.extras.length === 1 ? 'entry' : 'entries' }} in RAWG</span>
-              <span class="rt-muted">Editions, bundles, extras and little-known releases</span>
+              <span>{{ $t('autor.extras', { n: autor.extras.length }) }}</span>
+              <span class="rt-muted">{{ $t('autor.extrasNota') }}</span>
               <i aria-hidden="true" class="pi pi-chevron-down"></i>
             </summary>
             <ul class="rt-list rt-list--compact">
               <li v-for="obra in autor.extras" :key="obra.id">
                 <router-link :to="'/game/' + obra.id">{{ obra.name }}</router-link>
-                <span class="rt-muted">{{ año(obra.release_date) || 'Undated' }}</span>
+                <span class="rt-muted">{{ año(obra.release_date) || $t('autor.sinFecha') }}</span>
               </li>
             </ul>
           </details>
         </div>
 
-        <p class="rt-credit">Data from RAWG</p>
+        <p class="rt-credit">{{ $t('autor.credito') }}</p>
       </div>
     </template>
   </div>
@@ -224,12 +224,12 @@ import { imagenRawg } from '../../utils/rawgImagen.js';
 import { obtenerRetrospectiva } from '../../services/gameDetail.js';
 import { obtenerListaDeFavoritos } from '../../services/favorites_area.js';
 import { estadoAutenticacion } from '../../store/autenticacion.js';
+import { t, numero, fecha, datoRawg } from '../../i18n';
 
 // Retrospectiva de un estudio, una editora o un creador: su obra colgada
 // en orden de salida, con lo que el visitante ya tiene en su galeria
 
 const PIGMENTO = { pendiente: 'pending', jugando: 'playing', pausado: 'paused', completado: 'completed' };
-const ETIQUETAS = { developer: 'Studio', publisher: 'Publisher', creator: 'Creator' };
 const MAX_OBRAS = 40;
 
 const route = useRoute();
@@ -254,11 +254,11 @@ let observador = null;
 let peticion = 0;
 
 const tipo = computed(() => route.meta.autor);
-const etiquetaBase = computed(() => ETIQUETAS[tipo.value] || 'Studio');
+const etiquetaBase = computed(() => t('autor.tipo.' + (['developer', 'publisher', 'creator'].includes(tipo.value) ? tipo.value : 'developer')));
 
 const etiqueta = computed(() => {
   if (!autor.value) return etiquetaBase.value;
-  if (tipo.value === 'creator' && autor.value.positions.length) return autor.value.positions.join(' · ');
+  if (tipo.value === 'creator' && autor.value.positions.length) return autor.value.positions.map((p) => datoRawg('puestos', p)).join(' · ');
   return etiquetaBase.value;
 });
 
@@ -292,20 +292,20 @@ const destacadas = computed(() => {
   const mejor = porId.value.get(a.best_rated);
   const masTenida = porId.value.get(a.most_collected);
   if (mejor && masTenida && mejor.id === masTenida.id) {
-    return [{ obra: mejor, etiqueta: 'Highest rated and most collected' }];
+    return [{ obra: mejor, etiqueta: t('autor.destacada.ambas') }];
   }
   const piezas = [];
-  if (mejor) piezas.push({ obra: mejor, etiqueta: 'Highest rated' });
-  if (masTenida) piezas.push({ obra: masTenida, etiqueta: 'Most collected' });
+  if (mejor) piezas.push({ obra: mejor, etiqueta: t('autor.destacada.valorada') });
+  if (masTenida) piezas.push({ obra: masTenida, etiqueta: t('autor.destacada.coleccionada') });
   return piezas;
 });
 
 function etiquetaDestacada(id) {
   const a = autor.value;
   if (!a || a.works.length < 3) return '';
-  if (id === a.best_rated && id === a.most_collected) return 'Best known';
-  if (id === a.best_rated) return 'Highest rated';
-  if (id === a.most_collected) return 'Most collected';
+  if (id === a.best_rated && id === a.most_collected) return t('autor.destacada.conocida');
+  if (id === a.best_rated) return t('autor.destacada.valorada');
+  if (id === a.most_collected) return t('autor.destacada.coleccionada');
   return '';
 }
 
@@ -362,27 +362,26 @@ const puntaCol = computed(() => tira.value.find((c) => c.año === punta.value &&
 const notaTrayectoria = computed(() => {
   const activos = tira.value.filter((c) => c.obras.length).length;
   const pico = tira.value.reduce((m, c) => (c.obras.length > m.obras.length ? c : m), tira.value[0]);
-  let nota = 'Works per year. Released in ' + activos + ' of ' + tira.value.length + ' years';
-  if (pico && pico.obras.length > 1) nota += ', busiest in ' + pico.año;
-  return nota + '.';
+  if (pico && pico.obras.length > 1) return t('autor.notaTiraPico', { activos, total: tira.value.length, anio: pico.año });
+  return t('autor.notaTira', { activos, total: tira.value.length });
 });
 
 const notaObras = computed(() => {
   const a = autor.value;
   const total = a.works.length + a.extras.length + a.upcoming.length;
   if (a.games_count > total && total >= MAX_OBRAS) {
-    return 'The ' + MAX_OBRAS + ' most collected of ' + formato(a.games_count) + ', in release order.';
+    return t('autor.notaObrasTope', { tope: MAX_OBRAS, total: formato(a.games_count) });
   }
-  return 'In release order.';
+  return t('autor.notaObras');
 });
 
 function formato(n) {
-  return Number(n || 0).toLocaleString('en-US');
+  return numero(n);
 }
 
-function formatearFecha(fecha) {
-  const d = new Date(fecha + 'T00:00:00');
-  return isNaN(d) ? fecha : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+function formatearFecha(valor) {
+  const d = new Date(valor + 'T00:00:00');
+  return isNaN(d) ? valor : fecha(d, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 function sinMovimiento() {

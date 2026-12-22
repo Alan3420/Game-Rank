@@ -1,3 +1,5 @@
+import { numero } from '../i18n';
+
 // Entradas al llegar con el scroll: lo que aun no se ha visto espera, y cada
 // pieza entra cuando asoma. Si asoman varias a la vez, entran en fila.
 // Sin IntersectionObserver o con movimiento reducido no se oculta nada.
@@ -39,13 +41,17 @@ export function contarHasta(el, espera) {
   var nodo = el.firstChild;
   if (!nodo || nodo.nodeType !== 3 || el.childNodes.length !== 1) return;
   var texto = nodo.nodeValue.trim();
-  if (!/^\d+(\.\d+)?$/.test(texto)) return;
-  var final = Number(texto);
-  var decimales = (texto.split('.')[1] || '').length;
+  // la cifra llega escrita en el idioma de la pagina: 4.5 o 4,5
+  var coma = numero(1.5, { minimumFractionDigits: 1 }).charAt(1);
+  var partes = texto.split(coma);
+  if (partes.length > 2 || !/^\d+$/.test(partes[0]) || (partes[1] !== undefined && !/^\d+$/.test(partes[1]))) return;
+  var final = Number(partes.join('.'));
+  var decimales = (partes[1] || '').length;
+  var escribir = function (v) { return v.toFixed(decimales).replace('.', coma); };
   var dura = 900;
   // el hueco de la cifra final ya esta reservado: lo de al lado no se mueve
   el.style.minWidth = el.getBoundingClientRect().width + 'px';
-  var escrito = nodo.nodeValue = (0).toFixed(decimales);
+  var escrito = nodo.nodeValue = escribir(0);
   var inicio = performance.now() + (espera || 0);
 
   requestAnimationFrame(function paso(ahora) {
@@ -54,7 +60,7 @@ export function contarHasta(el, espera) {
       return;
     }
     var t = Math.min(1, Math.max(0, (ahora - inicio) / dura));
-    escrito = nodo.nodeValue = t === 1 ? texto : (final * (1 - Math.pow(1 - t, 3))).toFixed(decimales);
+    escrito = nodo.nodeValue = t === 1 ? texto : escribir(final * (1 - Math.pow(1 - t, 3)));
     if (t < 1) requestAnimationFrame(paso);
     else el.style.minWidth = '';
   });

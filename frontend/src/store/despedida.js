@@ -1,6 +1,7 @@
 import { reactive } from 'vue';
 import { estadoAutenticacion } from './autenticacion.js';
 import { notificaciones } from './notificaciones.js';
+import { t } from '../i18n/index.js';
 
 // Cerrar sesion apaga la galeria: la obra vuelve al rail, los marcos se
 // apagan del lejano al cercano y la luz se va por la puerta. La sesion se
@@ -27,7 +28,7 @@ export async function despedirse(router, destino) {
     // sin la sala que se apaga, el aviso de siempre
     estadoAutenticacion.cerrarSesion();
     await router.push(destino);
-    notificaciones.success("You've signed out.", { title: 'Goodbye' });
+    notificaciones.success(t('varios.carga.despedida'), { title: t('varios.carga.adios') });
     return;
   }
   despedida.activa = true;

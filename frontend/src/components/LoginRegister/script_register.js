@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import { registrarUsuario } from "../../services/user_service";
 import { notificaciones } from '../../store/notificaciones';
 import { mensajeDeError } from '../../utils/mensajeError.js';
@@ -73,19 +74,19 @@ export default {
     // Mensaje por campo; vacio si el campo esta bien
     erroresCampos() {
       var e = {};
-      e.name = this.name.trim().length < 1 ? 'Enter your first name.' : '';
-      e.last_name = this.last_name.trim().length < 1 ? 'Enter your last name.' : '';
-      e.nickname = this.nicknameValido ? '' : '3–30 characters: letters, numbers and underscores.';
+      e.name = this.name.trim().length < 1 ? t('acceso.error.nombre') : '';
+      e.last_name = this.last_name.trim().length < 1 ? t('acceso.error.apellido') : '';
+      e.nickname = this.nicknameValido ? '' : t('acceso.apodoError');
       if (this.email.length < 1) {
-        e.email = 'Enter your email.';
+        e.email = t('acceso.error.correo');
       } else if (!this.emailDominioValido) {
-        e.email = 'Use a Gmail, Outlook, Hotmail, Yahoo, iCloud or Live address.';
+        e.email = t('acceso.error.dominio');
       } else {
         e.email = '';
       }
-      e.password = this.password.length < 8 ? 'Use at least 8 characters.' : '';
-      e.confirm = this.password !== this.confirmPassword ? "Passwords don't match." : '';
-      e.terminos = this.aceptaTerminos ? '' : 'Accept the Terms and Conditions to continue.';
+      e.password = this.password.length < 8 ? t('acceso.error.clave') : '';
+      e.confirm = this.password !== this.confirmPassword ? t('acceso.error.noCoinciden') : '';
+      e.terminos = this.aceptaTerminos ? '' : t('acceso.error.terminos');
       return e;
     },
 
@@ -189,15 +190,15 @@ export default {
             setTimeout(resolve, 2000);
           });
 
-          this.errorMessage = mensajeDeError(error, 'That email or nickname is already in use.');
+          this.errorMessage = mensajeDeError(error, t('acceso.error.enUso'));
           notificaciones.error(this.errorMessage, {
-            title: "Registration failed"
+            title: t('acceso.error.registroTitulo')
           });
 
         } else {
-          this.errorMessage = "Your gallery wasn't opened. Check your details and connection, then try again.";
-          notificaciones.error("Account wasn't created. Check your details and try again in a few minutes.", {
-            title: "Registration error"
+          this.errorMessage = t('acceso.error.noAbierta');
+          notificaciones.error(t('acceso.error.noCreada'), {
+            title: t('acceso.error.registroErrorTitulo')
           });
         }
 

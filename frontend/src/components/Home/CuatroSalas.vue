@@ -1,14 +1,11 @@
 <template>
   <section ref="raiz" class="cs" aria-labelledby="cs-title">
     <div class="cs-head">
-      <h2 id="cs-title" class="cs-h2">Every game gets a room.</h2>
-      <p class="cs-lead">
-        Your gallery has four rooms, and a game moves between them as you play.
-        Pick where {{ juego.name }} would hang.
-      </p>
+      <h2 id="cs-title" class="cs-h2">{{ $t('inicio.salas.titulo') }}</h2>
+      <p class="cs-lead">{{ $t('inicio.salas.lema', { nombre: juego.name }) }}</p>
     </div>
 
-    <div class="cs-wall" role="group" aria-label="Pick a room" :style="{ '--vuelo': vuelo + 'ms' }">
+    <div class="cs-wall" role="group" :aria-label="$t('inicio.salas.elegir')" :style="{ '--vuelo': vuelo + 'ms' }">
       <button v-for="(clave, i) in SALAS" :key="clave" type="button" class="cs-room cw-frame"
         :class="['cw-frame--' + clave, { 'is-lit': sala === clave }]" :style="lugar(i)"
         :aria-pressed="sala === clave" @click="elegir(clave)">

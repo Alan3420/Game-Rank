@@ -25,12 +25,18 @@ export default {
 
       // Si la maqueta cambia de alto (fuentes, transicion de ruta) las
       // secciones se mueven sin que haya scroll: recalculamos igualmente
-      var articulo = self.$el.querySelector('.terminos-content');
-      if (articulo && window.ResizeObserver) {
-        self.observadorTamano = new ResizeObserver(self.programarCalculo);
-        self.observadorTamano.observe(articulo);
-      }
+      self.observarArticulo();
     });
+  },
+
+  // al cambiar de idioma el articulo es otro elemento: se vigila el nuevo
+  watch: {
+    '$idioma.actual'() {
+      this.$nextTick(function () {
+        this.observarArticulo();
+        this.programarCalculo();
+      });
+    }
   },
 
   beforeUnmount() {
@@ -42,6 +48,15 @@ export default {
   },
 
   methods: {
+    observarArticulo() {
+      if (this.observadorTamano) this.observadorTamano.disconnect();
+      var articulo = this.$el.querySelector('.terminos-content');
+      if (articulo && window.ResizeObserver) {
+        this.observadorTamano = new ResizeObserver(this.programarCalculo);
+        this.observadorTamano.observe(articulo);
+      }
+    },
+
     desplazarASeccion(id) {
       var el = document.getElementById(id);
       if (el) {

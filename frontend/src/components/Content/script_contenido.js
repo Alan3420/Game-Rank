@@ -10,6 +10,7 @@ import { STATUS_META } from "../../utils/statusMeta.js";
 import { claseMetacritic } from "../../utils/metacritic.js";
 import { formatearFechaCorta } from "../../utils/formatoFecha.js";
 import { guardarCatalogo, leerCatalogo } from "../../utils/recuerdoCatalogo.js";
+import { t } from "../../i18n";
 
 const POR_PAGINA = 20;
 
@@ -54,33 +55,16 @@ export default {
 
         titulo() {
             if (this.game_name) {
-                return 'Results for "' + this.game_name + '"';
+                return t('catalogo.resultados', { busqueda: this.game_name });
             }
-            return 'Catalog';
-        },
-
-        etiquetaOrden() {
-            var nombres = {
-                '': 'relevance',
-                '-rating': 'top rated',
-                '-metacritic': 'Metacritic, high to low',
-                'metacritic': 'Metacritic, low to high',
-                '-released': 'newest',
-                'released': 'oldest',
-                'name': 'name, A to Z',
-                '-name': 'name, Z to A',
-                '-added': 'popularity'
-            };
-            var etiqueta = nombres[this.filters.ordering];
-            return etiqueta || 'relevance';
+            return t('catalogo.titulo');
         },
 
         textoTotal() {
             if (!this.totalCount) {
-                return 'No games';
+                return t('catalogo.sinJuegos');
             }
-            var total = Number(this.totalCount).toLocaleString('en');
-            return total + (this.totalCount === 1 ? ' game' : ' games');
+            return t('catalogo.juegos', { n: this.totalCount });
         },
 
         tieneFiltrosActivos() {
@@ -381,20 +365,20 @@ export default {
                     this.favorites.delete(gameId);
                     // el backend borra tambien su estado al quitar el favorito
                     this.manejarActualizacionEstado({ gameId: gameId, status: null });
-                    notificaciones.success("Game removed from your gallery.", { title: "Removed" });
+                    notificaciones.success(t('catalogo.aviso.quitado'), { title: t('catalogo.aviso.quitadoTitulo') });
                 } else {
                     await agregarAFavoritos(gameId);
                     this.favorites.add(gameId);
-                    notificaciones.success("Game added to your gallery.", { title: "Added" });
+                    notificaciones.success(t('catalogo.aviso.anadido'), { title: t('catalogo.aviso.anadidoTitulo') });
                 }
             } catch (error) {
                 console.error("Error al cambiar favorito:", error);
 
-                var mensaje = "Game wasn't added to your gallery. Check your connection and try again.";
+                var mensaje = t('catalogo.aviso.noAnadido');
                 if (eraFavorito) {
-                    mensaje = "Game wasn't removed from your gallery. Check your connection and try again.";
+                    mensaje = t('catalogo.aviso.noQuitado');
                 }
-                notificaciones.error(mensaje, { title: "Gallery not updated" });
+                notificaciones.error(mensaje, { title: t('catalogo.aviso.errorTitulo') });
             }
         },
 

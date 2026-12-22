@@ -1,6 +1,8 @@
-// El backend responde en espanol y la interfaz va en ingles: nunca se
-// enseña su texto tal cual. Se traducen los casos conocidos y, si no
-// encaja ninguno, se usa el mensaje en ingles que pasa cada pantalla.
+// El texto del backend nunca se enseña tal cual: se reconocen los casos
+// conocidos y se dicen en el idioma de la interfaz; si no encaja ninguno,
+// se usa el mensaje que pasa cada pantalla.
+import { t } from '../i18n/index.js';
+
 export function mensajeDeError(error, porDefecto) {
     var texto = '';
     if (error && error.response && error.response.data && error.response.data.message) {
@@ -8,26 +10,26 @@ export function mensajeDeError(error, porDefecto) {
     }
 
     if (texto.indexOf('incorrectos') !== -1) {
-        return 'Incorrect email or password.';
+        return t('comun.error.credenciales');
     }
     if (texto.indexOf('contraseña actual es incorrecta') !== -1) {
-        return 'Your current password is incorrect.';
+        return t('comun.error.claveActual');
     }
     if (texto.indexOf('nickname') !== -1 && texto.indexOf('en uso') !== -1) {
-        return 'That nickname is already taken.';
+        return t('comun.error.apodoUsado');
     }
     if ((texto.indexOf('email') !== -1 || texto.indexOf('correo') !== -1) &&
         (texto.indexOf('en uso') !== -1 || texto.indexOf('registrado') !== -1)) {
-        return 'That email is already registered.';
+        return t('comun.error.correoUsado');
     }
     if (texto.indexOf('255') !== -1) {
-        return 'Reviews can be at most 255 characters.';
+        return t('comun.error.largo255');
     }
     if (texto.indexOf('demasiadas peticiones') !== -1) {
-        return 'Too many requests. Wait a moment and try again.';
+        return t('comun.error.demasiadas');
     }
     if (texto.indexOf('permisos') !== -1) {
-        return "You don't have permission to do that.";
+        return t('comun.error.permiso');
     }
     return porDefecto;
 }

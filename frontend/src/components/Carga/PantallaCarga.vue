@@ -40,15 +40,16 @@
 <script setup>
 import { ref, computed, watch, onBeforeUnmount, nextTick } from 'vue';
 import { pantallaCarga } from '../../store/pantallaCarga.js';
+import { t } from '../../i18n';
 
 import { RAIL, MARCOS, OBRA, trazarObra } from './geometria.js';
 
 const raiz = ref(null);
 
 const mensaje = computed(function () {
-  if (pantallaCarga.rechazada) return 'Incorrect email or password.';
-  if (pantallaCarga.completa) return 'Your gallery is ready.';
-  return 'Opening your gallery.';
+  if (pantallaCarga.rechazada) return t('varios.carga.rechazada');
+  if (pantallaCarga.completa) return t('varios.carga.lista');
+  return t('varios.carga.abriendo');
 });
 const obraColgada = ref('');
 

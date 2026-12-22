@@ -30,7 +30,7 @@
           class="pz__btn pz__btn--status"
           aria-haspopup="menu"
           :aria-expanded="menuAbierto"
-          :aria-label="'Change status of ' + game.name"
+          :aria-label="$t('catalogo.cambiarEstado', { nombre: game.name })"
           @click="alternarMenu"
         >
           <i aria-hidden="true" class="pi pi-bookmark"></i>
@@ -41,7 +41,7 @@
           type="button"
           class="pz__btn"
           :aria-pressed="favorite"
-          :aria-label="(favorite ? 'Remove ' + game.name + ' from' : 'Add ' + game.name + ' to') + ' your gallery'"
+          :aria-label="$t(favorite ? 'catalogo.quitar' : 'catalogo.anadir', { nombre: game.name })"
           @click="$emit('toggle-favorite', game.id)"
         >
           <i aria-hidden="true" :class="favorite ? 'pi pi-heart-fill' : 'pi pi-heart'"></i>

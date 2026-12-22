@@ -17,15 +17,15 @@
             </svg>
           </div>
 
-          <p class="rc__kicker">Account created</p>
-          <h2 id="rc-title" class="rc__title">Your gallery is open.</h2>
+          <p class="rc__kicker">{{ $t('acceso.creada') }}</p>
+          <h2 id="rc-title" class="rc__title">{{ $t('acceso.abierta') }}</h2>
           <p id="rc-lead" class="rc__lead">
-            <template v-if="registroCompletado.email">Signed up as <strong>{{ registroCompletado.email }}</strong>.</template>
-            Sign in to start hanging games.
+            <template v-if="registroCompletado.email">{{ $t('acceso.registradoComo') }} <strong>{{ registroCompletado.email }}</strong>.</template>
+            {{ $t('acceso.entraParaColgar') }}
           </p>
 
           <button ref="boton" type="button" class="rc__btn" @click="continuar">
-            Continue to sign in
+            {{ $t('acceso.seguir') }}
             <i aria-hidden="true" class="pi pi-arrow-right"></i>
           </button>
 

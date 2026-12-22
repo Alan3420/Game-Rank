@@ -10,7 +10,7 @@
           <div class="ext-modal__actions">
             <button ref="cancelarRef" type="button" class="ext-modal__btn ext-modal__btn--cancel"
               @click="confirmacion.responder(false)">
-              Cancel
+              {{ t('comun.confirmar.cancelar') }}
             </button>
             <button type="button" class="ext-modal__btn"
               :class="confirmacion.state.danger ? 'ext-modal__btn--danger' : 'ext-modal__btn--confirm'"
@@ -27,6 +27,7 @@
 <script setup>
 import { ref, watch, nextTick } from 'vue';
 import { confirmacion } from '../../store/confirmacion';
+import { t } from '../../i18n/index.js';
 
 // El foco arranca en "Cancel": en una accion destructiva la opcion segura
 // es la que se activa si el usuario pulsa Enter sin pensar.

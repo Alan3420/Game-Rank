@@ -1,6 +1,6 @@
 <template>
   <!-- La obra de la recepcion: un juego colgado a sangre con su cartela -->
-  <figure class="ao" :aria-label="obra ? 'Artwork from ' + obra.name : null">
+  <figure class="ao" :aria-label="obra ? $t('acceso.obraDe', { nombre: obra.name }) : null">
     <div class="ao__art">
       <GameImage v-if="obra" :src="obra.imge_url" variant="wide" alt="" eager width="1280" height="720" />
     </div>

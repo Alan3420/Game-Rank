@@ -1,3 +1,5 @@
+import { t, numero, fecha, datoRawg, idioma } from '../../i18n';
+
 // Que se compara de dos fichas y como se cuenta. Solo datos que ya trae la
 // ficha (/content/overview/{id}) mas la media de reseñas de Game Rank.
 
@@ -17,18 +19,20 @@ function positivo(valor) {
   return typeof valor === 'number' && valor > 0 ? valor : null;
 }
 
-const entero = (v) => Math.round(v).toLocaleString('en-US');
+const entero = (v) => numero(Math.round(v));
+const decimales = (n) => (v) => numero(v, { minimumFractionDigits: n, maximumFractionDigits: n });
 
 // sentido: 'mayor' resalta al que tiene mas; 'neutro' no juzga (que un juego
 // dure mas no lo hace mejor)
 const METRICAS = [
+// etiqueta y unidad son claves de comparar.metrica (o texto tal cual)
   { clave: 'metacritic', etiqueta: 'Metacritic', max: 100, sentido: 'mayor', valor: (j) => positivo(j.metacritic), formato: entero },
-  { clave: 'rawg', etiqueta: 'RAWG players', unidad: 'out of 5', max: 5, sentido: 'mayor', valor: (j) => positivo(j.rating), formato: (v) => v.toFixed(2) },
-  { clave: 'gamerank', etiqueta: 'Game Rank reviews', unidad: 'out of 5', max: 5, sentido: 'mayor', valor: (j, extra) => positivo(extra.media), formato: (v) => v.toFixed(1) },
-  { clave: 'exceptional', etiqueta: 'Call it exceptional', max: 100, sentido: 'mayor', valor: porcentajeExcepcional, formato: (v) => Math.round(v) + '%' },
-  { clave: 'finish', etiqueta: 'Finish it', unidad: 'rather than drop it', max: 100, sentido: 'mayor', valor: (j) => (j.players ? j.players.finish_rate : null), formato: (v) => v + '%' },
-  { clave: 'playtime', etiqueta: 'Average playtime', max: null, sentido: 'neutro', valor: (j) => positivo(j.playtime), formato: (v) => v + ' h' },
-  { clave: 'tracked', etiqueta: 'Tracked on RAWG', unidad: 'players', max: null, sentido: 'neutro', valor: (j) => positivo(jugadoresRawg(j)), formato: entero },
+  { clave: 'rawg', etiqueta: 'rawg', unidad: 'sobre5', max: 5, sentido: 'mayor', valor: (j) => positivo(j.rating), formato: decimales(2) },
+  { clave: 'gamerank', etiqueta: 'gamerank', unidad: 'sobre5', max: 5, sentido: 'mayor', valor: (j, extra) => positivo(extra.media), formato: decimales(1) },
+  { clave: 'exceptional', etiqueta: 'excepcional', max: 100, sentido: 'mayor', valor: porcentajeExcepcional, formato: (v) => t('comparar.metrica.pct', { n: entero(v) }) },
+  { clave: 'finish', etiqueta: 'terminan', unidad: 'terminanUnidad', max: 100, sentido: 'mayor', valor: (j) => (j.players ? j.players.finish_rate : null), formato: (v) => t('comparar.metrica.pct', { n: numero(v) }) },
+  { clave: 'playtime', etiqueta: 'horas', max: null, sentido: 'neutro', valor: (j) => positivo(j.playtime), formato: (v) => t('comparar.metrica.h', { n: numero(v) }) },
+  { clave: 'tracked', etiqueta: 'seguido', unidad: 'jugadores', max: null, sentido: 'neutro', valor: (j) => positivo(jugadoresRawg(j)), formato: entero },
 ];
 
 export function filasNumericas(a, b, extraA, extraB) {
@@ -42,8 +46,8 @@ export function filasNumericas(a, b, extraA, extraB) {
     if (m.sentido === 'mayor' && va != null && vb != null && va !== vb) gana = va > vb ? 'a' : 'b';
     filas.push({
       clave: m.clave,
-      etiqueta: m.etiqueta,
-      unidad: m.unidad || '',
+      etiqueta: m.etiqueta === 'Metacritic' ? m.etiqueta : t('comparar.metrica.' + m.etiqueta),
+      unidad: m.unidad ? t('comparar.metrica.' + m.unidad) : '',
       a: va,
       b: vb,
       textoA: va == null ? null : m.formato(va),
@@ -61,6 +65,15 @@ function nombres(lista) {
   return (lista || []).map((x) => x.name).filter(Boolean);
 }
 
+function generosDe(juego) {
+  return nombres(juego.genres).map((n) => datoRawg('generos', n));
+}
+
+// en una frase en espanol los generos van en minuscula: juegos de accion
+function enFrase(n) {
+  return idioma.actual === 'es' ? n.toLowerCase() : n;
+}
+
 function comunes(listaA, listaB) {
   const deB = new Set(listaB.map((n) => n.toLowerCase()));
   return listaA.filter((n) => deB.has(n.toLowerCase()));
@@ -70,10 +83,10 @@ function año(fecha) {
   return fecha ? Number(String(fecha).slice(0, 4)) : null;
 }
 
-function formatoFecha(fecha) {
-  if (!fecha) return null;
-  const d = new Date(fecha + 'T00:00:00');
-  return isNaN(d) ? fecha : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+function formatoFecha(valor) {
+  if (!valor) return null;
+  const d = new Date(valor + 'T00:00:00');
+  return isNaN(d) ? valor : fecha(d, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 // filas de texto: cada valor sabe si lo comparten los dos para resaltarlo
@@ -89,21 +102,21 @@ export function filasDeTexto(a, b) {
   const fa = formatoFecha(a.release_date);
   const fb = formatoFecha(b.release_date);
   if (fa || fb) {
-    filas.push({ clave: 'released', etiqueta: 'Released', a: fa ? [{ texto: fa }] : [], b: fb ? [{ texto: fb }] : [], compartidos: 0 });
+    filas.push({ clave: 'released', etiqueta: t('comparar.fila.salida'), a: fa ? [{ texto: fa }] : [], b: fb ? [{ texto: fb }] : [], compartidos: 0 });
   }
-  lista('studio', 'Studio', nombres(a.developers), nombres(b.developers));
-  lista('publisher', 'Publisher', nombres(a.publishers), nombres(b.publishers));
-  lista('genres', 'Genres', nombres(a.genres), nombres(b.genres));
-  lista('platforms', 'Platforms', nombres(a.platforms), nombres(b.platforms));
-  const ea = a.age_rating ? ['ESRB ' + a.age_rating] : [];
-  const eb = b.age_rating ? ['ESRB ' + b.age_rating] : [];
-  lista('age', 'Age rating', ea, eb);
+  lista('studio', t('comparar.fila.estudio'), nombres(a.developers), nombres(b.developers));
+  lista('publisher', t('comparar.fila.editora'), nombres(a.publishers), nombres(b.publishers));
+  lista('genres', t('comparar.fila.generos'), generosDe(a), generosDe(b));
+  lista('platforms', t('comparar.fila.plataformas'), nombres(a.platforms), nombres(b.platforms));
+  const ea = a.age_rating ? ['ESRB ' + datoRawg('esrb', a.age_rating)] : [];
+  const eb = b.age_rating ? ['ESRB ' + datoRawg('esrb', b.age_rating)] : [];
+  lista('age', t('comparar.fila.edad'), ea, eb);
   return filas;
 }
 
 function listaEnFrase(items) {
   if (items.length <= 1) return items.join('');
-  return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+  return items.slice(0, -1).join(', ') + t('comparar.y') + items[items.length - 1];
 }
 
 // la version corta: como mucho cuatro frases, de la diferencia mas
@@ -117,51 +130,53 @@ export function frasesResumen(a, b, extraA, extraB) {
   const mb = positivo(b.metacritic);
   if (ma && mb) {
     const d = ma - mb;
-    if (Math.abs(d) >= 3) frases.push(`Critics prefer ${d > 0 ? na : nb}, ${Math.max(ma, mb)} to ${Math.min(ma, mb)}.`);
-    else if (d === 0) frases.push(`Critics score them the same: ${ma}.`);
-    else frases.push(`Critics put them ${Math.abs(d)} point${Math.abs(d) === 1 ? '' : 's'} apart.`);
+    if (Math.abs(d) >= 3) frases.push(t('comparar.frase.criticaPrefiere', { nombre: d > 0 ? na : nb, max: Math.max(ma, mb), min: Math.min(ma, mb) }));
+    else if (d === 0) frases.push(t('comparar.frase.criticaIgual', { n: ma }));
+    else frases.push(t('comparar.frase.criticaDistancia', { n: Math.abs(d) }));
   } else {
     const ra = positivo(a.rating);
     const rb = positivo(b.rating);
     if (ra && rb && Math.abs(ra - rb) >= 0.2) {
-      frases.push(`RAWG players prefer ${ra > rb ? na : nb}, ${Math.max(ra, rb).toFixed(2)} to ${Math.min(ra, rb).toFixed(2)}.`);
+      frases.push(t('comparar.frase.rawgPrefiere', { nombre: ra > rb ? na : nb, max: decimales(2)(Math.max(ra, rb)), min: decimales(2)(Math.min(ra, rb)) }));
     }
   }
 
   const ga = positivo((extraA || {}).media);
   const gb = positivo((extraB || {}).media);
   if (ga && gb && Math.abs(ga - gb) >= 0.5) {
-    frases.push(`On Game Rank, reviewers lean towards ${ga > gb ? na : nb}.`);
+    frases.push(t('comparar.frase.gameRank', { nombre: ga > gb ? na : nb }));
   }
 
   const fa = a.players ? a.players.finish_rate : null;
   const fb = b.players ? b.players.finish_rate : null;
   if (fa != null && fb != null && Math.abs(fa - fb) >= 8) {
-    frases.push(`${fa > fb ? na : nb} is finished more often: ${Math.max(fa, fb)}% against ${Math.min(fa, fb)}%.`);
+    frases.push(t('comparar.frase.terminan', { nombre: fa > fb ? na : nb, max: numero(Math.max(fa, fb)), min: numero(Math.min(fa, fb)) }));
   }
 
   const ha = positivo(a.playtime);
   const hb = positivo(b.playtime);
   if (ha && hb && Math.max(ha, hb) / Math.min(ha, hb) >= 1.5) {
-    frases.push(`${ha > hb ? na : nb} is the longer game, about ${Math.max(ha, hb)} hours to ${Math.min(ha, hb)}.`);
+    frases.push(t('comparar.frase.largo', { nombre: ha > hb ? na : nb, max: numero(Math.max(ha, hb)), min: numero(Math.min(ha, hb)) }));
   }
 
   const estudios = comunes(nombres(a.developers), nombres(b.developers));
-  const generos = comunes(nombres(a.genres), nombres(b.genres));
+  const generos = comunes(generosDe(a), generosDe(b)).map(enFrase);
   const plataformas = comunes(nombres(a.platforms), nombres(b.platforms));
   if (estudios.length) {
-    frases.push(`Both come from ${listaEnFrase(estudios)}.`);
+    frases.push(t('comparar.frase.estudio', { lista: listaEnFrase(estudios) }));
   } else if (generos.length) {
-    const resto = plataformas.length ? ` on ${plataformas.length} shared platform${plataformas.length === 1 ? '' : 's'}` : '';
-    frases.push(`Both are ${listaEnFrase(generos.slice(0, 3))} games${resto}.`);
+    const lista = listaEnFrase(generos.slice(0, 3));
+    frases.push(plataformas.length
+      ? t('comparar.frase.generosPlataformas', { lista, n: plataformas.length })
+      : t('comparar.frase.generos', { lista }));
   } else if (nombres(a.genres).length && nombres(b.genres).length) {
-    frases.push('They share no genre.');
+    frases.push(t('comparar.frase.sinGenero'));
   }
 
   const ya = año(a.release_date);
   const yb = año(b.release_date);
   if (frases.length < 4 && ya && yb && Math.abs(ya - yb) >= 2) {
-    frases.push(`${ya < yb ? na : nb} came out ${Math.abs(ya - yb)} years earlier.`);
+    frases.push(t('comparar.frase.antes', { nombre: ya < yb ? na : nb, n: Math.abs(ya - yb) }));
   }
 
   return frases.slice(0, 4);

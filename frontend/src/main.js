@@ -8,6 +8,7 @@ import { prepararSalas } from './utils/cambioSala.js';
 import { cuelga } from "./utils/colgar.js";
 import { subrayado } from "./utils/subrayado.js";
 import { iniciarApertura } from "./apertura/apertura.js";
+import { pluginIdioma } from "./i18n/index.js";
 
 import 'primeicons/primeicons.css';
 import "./style.css";
@@ -24,6 +25,7 @@ const app = createApp(App);
 
 app.use(router);
 app.use(PrimeVue);
+app.use(pluginIdioma);
 app.directive("activable", activable);
 app.directive("obra", obra);
 app.directive("cuelga", cuelga);

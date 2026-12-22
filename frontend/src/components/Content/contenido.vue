@@ -3,10 +3,10 @@
     <header class="cat-head cat-shell">
       <h1 id="cat-title" class="cat-title">{{ titulo }}</h1>
       <p class="cat-sub" aria-live="polite">
-        {{ loading ? 'Loading games…' : textoTotal }}
+        {{ loading ? $t('catalogo.cargando') : textoTotal }}
         <template v-if="game_name && !loading">
           <span aria-hidden="true">·</span>
-          <button type="button" class="cat-link" @click="limpiarBusqueda">Clear search</button>
+          <button type="button" class="cat-link" @click="limpiarBusqueda">{{ $t('catalogo.limpiarBusqueda') }}</button>
         </template>
       </p>
     </header>
@@ -14,14 +14,14 @@
     <div class="cat-tools" data-barra-fija>
       <div class="cat-shell">
         <FilterPanel :filters="filters" @apply="aplicarFiltros" @clear="limpiarFiltros">
-          <div class="cat-switch" role="group" aria-label="View">
+          <div class="cat-switch" role="group" :aria-label="$t('catalogo.vista')">
             <button type="button" class="cat-switch__btn" :aria-pressed="vista === 'grid'" @click="cambiarVista('grid')">
               <i aria-hidden="true" class="pi pi-th-large"></i>
-              <span class="cat-switch__label">Grid</span>
+              <span class="cat-switch__label">{{ $t('catalogo.rejilla') }}</span>
             </button>
             <button type="button" class="cat-switch__btn" :aria-pressed="vista === 'checklist'" @click="cambiarVista('checklist')">
               <i aria-hidden="true" class="pi pi-list"></i>
-              <span class="cat-switch__label">List</span>
+              <span class="cat-switch__label">{{ $t('catalogo.lista') }}</span>
             </button>
           </div>
         </FilterPanel>
@@ -62,29 +62,29 @@
       <!-- Lista: el inventario de la sala -->
       <div v-else-if="games.length" class="cat-table-wrap" :class="{ 'is-espera': loading }">
         <table class="cat-table">
-          <caption class="sr-only">{{ textoTotal }}, page {{ currentPage }}</caption>
+          <caption class="sr-only">{{ $t('catalogo.leyenda', { total: textoTotal, pagina: $n(currentPage) }) }}</caption>
           <thead>
             <tr>
               <th scope="col" :aria-sort="ariaSort('name')">
                 <button type="button" class="cat-sort" @click="ordenarPor('name')">
-                  Game
+                  {{ $t('catalogo.col.juego') }}
                   <i aria-hidden="true" class="pi" :class="iconoOrden('name')"></i>
                 </button>
               </th>
               <th scope="col" :aria-sort="ariaSort('released')">
                 <button type="button" class="cat-sort" @click="ordenarPor('released')">
-                  Released
+                  {{ $t('catalogo.col.salida') }}
                   <i aria-hidden="true" class="pi" :class="iconoOrden('released')"></i>
                 </button>
               </th>
               <th scope="col" :aria-sort="ariaSort('metacritic')">
                 <button type="button" class="cat-sort" @click="ordenarPor('metacritic')">
-                  Metacritic
+                  {{ $t('catalogo.col.metacritic') }}
                   <i aria-hidden="true" class="pi" :class="iconoOrden('metacritic')"></i>
                 </button>
               </th>
-              <th scope="col">Your status</th>
-              <th scope="col"><span class="sr-only">Actions</span></th>
+              <th scope="col">{{ $t('catalogo.col.estado') }}</th>
+              <th scope="col"><span class="sr-only">{{ $t('catalogo.col.acciones') }}</span></th>
             </tr>
           </thead>
           <TransitionGroup ref="filas" tag="tbody" name="fila" :appear="aparece">
@@ -101,21 +101,21 @@
               <td class="cat-row__date">{{ formatearFecha(game.release_date) }}</td>
               <td class="cat-row__mc">
                 <span v-if="game.metacritic" class="cw-mc cat-mc" :class="claseMetacritic(game.metacritic)">{{ game.metacritic }}</span>
-                <span v-else class="cat-muted"><span aria-hidden="true">—</span><span class="sr-only">No score</span></span>
+                <span v-else class="cat-muted"><span aria-hidden="true">—</span><span class="sr-only">{{ $t('catalogo.sinNota') }}</span></span>
               </td>
               <td class="cat-row__owned">
                 <span v-if="statuses.get(game.id)" class="cat-status">
                   <StatusIcon :status="statuses.get(game.id)" />
                   {{ STATUS_META[statuses.get(game.id)].label }}
                 </span>
-                <span v-else-if="favorites.has(game.id)" class="cat-muted">In your gallery</span>
-                <span v-else class="cat-muted"><span aria-hidden="true">—</span><span class="sr-only">Not in your gallery</span></span>
+                <span v-else-if="favorites.has(game.id)" class="cat-muted">{{ $t('catalogo.enGaleria') }}</span>
+                <span v-else class="cat-muted"><span aria-hidden="true">—</span><span class="sr-only">{{ $t('catalogo.fueraGaleria') }}</span></span>
               </td>
               <td class="cat-row__actions">
                 <div class="cat-row__status">
                   <button v-if="puedeCambiarEstado(game)" type="button" class="cat-icon-btn"
                     aria-haspopup="menu" :aria-expanded="menuEstadoAbierto === game.id"
-                    :aria-label="'Change status of ' + game.name" @click="alternarMenuEstado(game.id)">
+                    :aria-label="$t('catalogo.cambiarEstado', { nombre: game.name })" @click="alternarMenuEstado(game.id)">
                     <i aria-hidden="true" class="pi pi-bookmark"></i>
                   </button>
                   <Transition name="gsd">
@@ -130,7 +130,7 @@
                   </Transition>
                 </div>
                 <button v-cuelga.latido="game.id" type="button" class="cat-icon-btn" :aria-pressed="favorites.has(game.id)"
-                  :aria-label="(favorites.has(game.id) ? 'Remove ' + game.name + ' from' : 'Add ' + game.name + ' to') + ' your gallery'"
+                  :aria-label="$t(favorites.has(game.id) ? 'catalogo.quitar' : 'catalogo.anadir', { nombre: game.name })"
                   @click="alternarFavorito(game.id)">
                   <i aria-hidden="true" :class="favorites.has(game.id) ? 'pi pi-heart-fill' : 'pi pi-heart'"></i>
                 </button>
@@ -144,12 +144,12 @@
       <div v-if="!sinObras && games.length === 0" class="cat-empty">
         <MarcoVacio class="cat-empty__marco" />
         <div class="cat-empty__copy">
-          <p class="cat-empty__title">Nothing on these walls.</p>
-          <p v-if="game_name" class="cat-empty__text">No games match "{{ game_name }}"{{ tieneFiltrosActivos ? ' with these filters' : '' }}. Check the spelling or try a shorter name.</p>
-          <p v-else class="cat-empty__text">No games match these filters. Remove one to widen the search.</p>
+          <p class="cat-empty__title">{{ $t('catalogo.vacio.titulo') }}</p>
+          <p v-if="game_name" class="cat-empty__text">{{ $t(tieneFiltrosActivos ? 'catalogo.vacio.busquedaFiltros' : 'catalogo.vacio.busqueda', { busqueda: game_name }) }}</p>
+          <p v-else class="cat-empty__text">{{ $t('catalogo.vacio.filtros') }}</p>
           <div class="cat-empty__actions">
-            <button v-if="tieneFiltrosActivos" type="button" class="cat-btn" @click="limpiarFiltros">Clear filters</button>
-            <button v-if="game_name" type="button" class="cat-btn" @click="limpiarBusqueda">Clear search</button>
+            <button v-if="tieneFiltrosActivos" type="button" class="cat-btn" @click="limpiarFiltros">{{ $t('catalogo.limpiarFiltros') }}</button>
+            <button v-if="game_name" type="button" class="cat-btn" @click="limpiarBusqueda">{{ $t('catalogo.limpiarBusqueda') }}</button>
           </div>
         </div>
       </div>

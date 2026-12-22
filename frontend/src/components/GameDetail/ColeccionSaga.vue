@@ -11,15 +11,15 @@
       </ol>
       <p class="gs__meta">
         <span v-if="siguiente && !invitado">
-          Next in order:
+          {{ $t('ficha.coleccion.siguiente') }}
           <router-link :to="'/game/' + siguiente.id" class="gs__meta-link">{{ siguiente.name }}</router-link><template v-if="siguiente.anio"> · {{ siguiente.anio }}</template>
         </span>
-        <span v-if="anunciadas">{{ anunciadas === 1 ? 'One more not out yet' : anunciadas + ' more not out yet' }}</span>
+        <span v-if="anunciadas">{{ $t('ficha.coleccion.porSalir', { n: anunciadas }) }}</span>
       </p>
     </div>
 
     <div class="gs__wall-wrap" :class="{ 'has-before': haciaAtras, 'has-after': haciaDelante }">
-      <div ref="muro" class="gs__wall" tabindex="0" role="region" aria-label="Games in the series, in release order"
+      <div ref="muro" class="gs__wall" tabindex="0" role="region" :aria-label="$t('ficha.coleccion.muro')"
         @scroll.passive="medirDesplazamiento">
         <ol class="gs__line">
           <li v-for="(entrada, i) in entradas" :key="entrada.id" class="gs__entry" :style="{ '--i': i }"
@@ -44,33 +44,33 @@
 
               <p class="gs__state">
                 <template v-if="entrada.actual">
-                  <span class="gs__here">You're here</span>
+                  <span class="gs__here">{{ $t('ficha.coleccion.aqui') }}</span>
                 </template>
-                <template v-else-if="entrada.pendienteDeSalir">Not out yet</template>
+                <template v-else-if="entrada.pendienteDeSalir">{{ $t('ficha.coleccion.noSalido') }}</template>
                 <template v-else-if="entrada.enGaleria">
                   <StatusIcon v-if="entrada.estado" :status="entrada.estado" class="gs__icon" :class="'gs__ink--' + entrada.estado" />
                   <i v-else aria-hidden="true" class="pi pi-heart-fill gs__icon gs__ink--sin"></i>
-                  {{ entrada.estado ? STATUS_META[entrada.estado].label : 'In your gallery' }}
+                  {{ entrada.estado ? STATUS_META[entrada.estado].label : $t('ficha.coleccion.enGaleria') }}
                 </template>
-                <template v-else-if="!invitado">Not in your gallery</template>
+                <template v-else-if="!invitado">{{ $t('ficha.coleccion.fuera') }}</template>
               </p>
 
               <!-- lo que falta se cuelga desde aqui; quitarlo se hace en su ficha -->
               <button v-if="!invitado && !entrada.actual && !entrada.pendienteDeSalir && !entrada.enGaleria" type="button" class="gs__hang"
-                :aria-label="'Add ' + entrada.name + ' to your gallery'"
+                :aria-label="$t('ficha.coleccion.anadirA', { nombre: entrada.name })"
                 :disabled="ocupado === entrada.id" @click="alternar(entrada)">
                 <i aria-hidden="true" :class="ocupado === entrada.id ? 'pi pi-spin pi-spinner' : 'pi pi-plus'"></i>
-                Add
+                {{ $t('ficha.coleccion.anadir') }}
               </button>
             </div>
           </li>
         </ol>
       </div>
 
-      <button v-show="haciaAtras" type="button" class="gs__nav gs__nav--prev" aria-label="Earlier games" @click="mover(-1)">
+      <button v-show="haciaAtras" type="button" class="gs__nav gs__nav--prev" :aria-label="$t('ficha.coleccion.antes')" @click="mover(-1)">
         <i aria-hidden="true" class="pi pi-arrow-left"></i>
       </button>
-      <button v-show="haciaDelante" type="button" class="gs__nav gs__nav--next" aria-label="Later games" @click="mover(1)">
+      <button v-show="haciaDelante" type="button" class="gs__nav gs__nav--next" :aria-label="$t('ficha.coleccion.despues')" @click="mover(1)">
         <i aria-hidden="true" class="pi pi-arrow-right"></i>
       </button>
     </div>
@@ -82,6 +82,7 @@ import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import GameImage from '../Image/GameImage.vue';
 import StatusIcon from '../CardWorld/StatusIcon.vue';
 import { STATUS_META } from '../../utils/statusMeta.js';
+import { t, numero } from '../../i18n';
 import { recienColgado } from '../../utils/colgar.js';
 import { encenderRail } from '../../utils/railSaga.js';
 
@@ -123,7 +124,7 @@ const entradas = computed(function () {
       pendienteDeSalir: pendiente,
       enGaleria: dentro,
       estado: dentro ? props.estados.get(j.id) : null,
-      cuando: j.tba ? 'Announced' : (j.release_date ? anioDe(j.release_date) : 'No date')
+      cuando: j.tba ? t('ficha.coleccion.anunciado') : (j.release_date ? anioDe(j.release_date) : t('ficha.coleccion.sinFecha'))
     };
   });
 
@@ -136,7 +137,7 @@ const entradas = computed(function () {
     pendienteDeSalir: !props.juego.release_date,
     enGaleria: props.enGaleria,
     estado: props.enGaleria ? props.estadoActual : null,
-    cuando: props.juego.release_date ? anioDe(props.juego.release_date) : 'No date'
+    cuando: props.juego.release_date ? anioDe(props.juego.release_date) : t('ficha.coleccion.sinFecha')
   };
 
   // el juego de la ficha entra en su sitio por fecha
@@ -160,10 +161,10 @@ const anunciadas = computed(function () {
 const frase = computed(function () {
   var total = publicadas.value.length;
   var tengo = publicadas.value.filter(function (e) { return e.enGaleria; }).length;
-  if (props.invitado) return total === 1 ? 'One game so far.' : total + ' games so far.';
-  if (tengo === 0) return total === 1 ? 'Not in your gallery yet.' : 'None of the ' + total + ' in your gallery yet.';
-  if (tengo === total) return 'The whole series is in your gallery.';
-  return tengo + ' of ' + total + ' in your gallery.';
+  if (props.invitado) return t('ficha.coleccion.invitado', { n: total });
+  if (tengo === 0) return t('ficha.coleccion.ninguno', { n: total });
+  if (tengo === total) return t('ficha.coleccion.todos');
+  return t('ficha.coleccion.algunos', { tengo: numero(tengo), total: numero(total) });
 });
 
 const completa = computed(function () {

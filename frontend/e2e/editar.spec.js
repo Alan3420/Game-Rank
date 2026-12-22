@@ -70,9 +70,10 @@ test('en el movil se baja hasta el formulario', async ({ page, isMobile }) => {
   await propia.getByRole('button', { name: 'Edit review' }).tap();
   await expect.poll(() => aLaVista(form)).toBe(true);
   expect(await page.evaluate(() => scrollY)).toBeLessThan(y);
-  // el formulario queda bajo la cabecera, no tapado por ella
-  const [cabecera, caja] = await Promise.all([page.locator('.sh-top').boundingBox(), form.boundingBox()]);
-  expect(caja.y).toBeGreaterThanOrEqual(cabecera.y + cabecera.height);
+  // al terminar el desplazamiento suave el formulario queda bajo la cabecera,
+  // no tapado por ella (a mitad de camino aun asoma por arriba)
+  const cabecera = await page.locator('.sh-top').boundingBox();
+  await expect.poll(async () => (await form.boundingBox()).y).toBeGreaterThanOrEqual(cabecera.y + cabecera.height);
 });
 
 test('con movimiento reducido salta sin linea de laton', async ({ page }) => {

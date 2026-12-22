@@ -5,6 +5,7 @@ import {
 import { notificaciones } from '../../store/notificaciones';
 import { confirmacion } from '../../store/confirmacion';
 import { formatearFechaCorta } from '../../utils/formatoFecha.js';
+import { t } from '../../i18n';
 import { useRouter, useRoute } from 'vue-router';
 import { watchEffect } from 'vue';
 import { estadoAutenticacion } from '../../store/autenticacion';
@@ -125,7 +126,7 @@ export default {
         this.comentarios = data.comments;
       } catch (error) {
         console.error('Error al cargar comentarios:', error);
-        notificaciones.error("Comments didn't load. Reload the page to try again.", { title: "Loading error" });
+        notificaciones.error(t('admin.aviso.comentariosNoCargan'), { title: t('admin.aviso.errorCarga') });
       } finally {
         this.loading = false;
       }
@@ -134,9 +135,9 @@ export default {
     async eliminarComentario(comentario) {
 
       var confirmar = await confirmacion.pedir({
-        title: 'Delete comment?',
-        message: 'The comment by ' + comentario.username + ' will be removed permanently.',
-        confirmLabel: 'Delete comment'
+        title: t('admin.aviso.borrarComentario'),
+        message: t('admin.aviso.borrarComentarioTexto', { nombre: comentario.username }),
+        confirmLabel: t('admin.aviso.borrarComentarioBoton')
       });
       if (!confirmar) {
         return;
@@ -156,11 +157,11 @@ export default {
         this.comentarios = nuevaLista;
         this.$nextTick(function () { enfocarTrasBorrar(this.$el, vecina); }.bind(this));
 
-        notificaciones.success("Comment deleted.", { title: "Comment deleted" });
+        notificaciones.success(t('admin.aviso.comentarioBorrado'), { title: t('admin.aviso.comentarioBorradoTitulo') });
 
       } catch (error) {
         console.error('Error al eliminar comentario:', error);
-        notificaciones.error("Comment wasn't deleted. Check your connection and try again.", { title: "Error" });
+        notificaciones.error(t('admin.aviso.comentarioNoBorrado'), { title: t('admin.aviso.error') });
       }
     },
 

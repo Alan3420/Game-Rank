@@ -2,37 +2,14 @@ import { obtenerTendencias } from '../../services/tendencias';
 import { listarEstadosDeJuego } from '../../services/user_game_status.js';
 import { prepararEntradas, contarHasta } from '../../utils/entradas.js';
 import { STATUS_META } from '../../utils/statusMeta.js';
+import { t, numero } from '../../i18n';
 
 // Orden de las salas; el slug es el ancla y lo que va en ?board=
 const SECCIONES = [
-  {
-    key: 'mas_coleccion',
-    slug: 'collected',
-    titulo: 'Most collected',
-    descripcion: 'The games hanging in the most galleries.',
-    nota: 'Players with the game in their gallery, any room. Equal values share a place.'
-  },
-  {
-    key: 'mejor_valorados',
-    slug: 'rated',
-    titulo: 'Top rated',
-    descripcion: 'The highest average score in player reviews.',
-    nota: 'Average review score out of 5, games with at least 3 reviews. Equal values share a place.'
-  },
-  {
-    key: 'mas_comentados',
-    slug: 'reviewed',
-    titulo: 'Most reviewed',
-    descripcion: 'The games players have written the most about.',
-    nota: 'Number of written reviews. Equal values share a place.'
-  },
-  {
-    key: 'mas_favoritos',
-    slug: 'favorited',
-    titulo: 'Most favorited',
-    descripcion: 'The games players come back to most often.',
-    nota: 'Number of players who marked the game as a favorite. Equal values share a place.'
-  }
+  { key: 'mas_coleccion', slug: 'collected' },
+  { key: 'mejor_valorados', slug: 'rated' },
+  { key: 'mas_comentados', slug: 'reviewed' },
+  { key: 'mas_favoritos', slug: 'favorited' }
 ];
 
 function valorNumerico(juego) {
@@ -72,6 +49,9 @@ export default {
           juegos.forEach(function (j) { maximo = Math.max(maximo, valorNumerico(j)); });
         }
         return Object.assign({}, seccion, {
+          titulo: t('tendencias.salas.' + seccion.key + '.titulo'),
+          descripcion: t('tendencias.salas.' + seccion.key + '.descripcion'),
+          nota: t('tendencias.salas.' + seccion.key + '.nota'),
           juegos: juegos,
           puestos: puestos,
           maximo: maximo,
@@ -99,7 +79,7 @@ export default {
         this.tendencias = resultados[0];
       } catch (error) {
         console.error('Error cargando tendencias:', error);
-        this.error = "Trends didn't load. Check your connection and try again.";
+        this.error = 'tendencias.error';
       } finally {
         this.loading = false;
       }
@@ -176,7 +156,7 @@ export default {
     },
 
     resenas(n) {
-      return n + (n === 1 ? ' review' : ' reviews');
+      return t('tendencias.resenasN', { n: n });
     },
 
     anioDe(juego) {
@@ -186,24 +166,24 @@ export default {
     // Distancia del primero sobre el segundo
     ventajaDe(clave, juegos, puestos) {
       if (juegos.length < 2) return '';
-      if (puestos[1] === 1) return 'Tied for first';
+      if (puestos[1] === 1) return t('tendencias.empate');
       var diferencia = valorNumerico(juegos[0]) - valorNumerico(juegos[1]);
-      if (clave === 'mejor_valorados') return 'Leads No. 2 by ' + diferencia.toFixed(1);
-      return 'Leads No. 2 by ' + Math.round(diferencia);
+      if (clave === 'mejor_valorados') return t('tendencias.ventaja', { n: numero(diferencia, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) });
+      return t('tendencias.ventaja', { n: numero(Math.round(diferencia)) });
     },
 
     valorDe(clave, juego) {
       if (juego.stat_value === null || juego.stat_value === undefined) return '—';
-      if (clave === 'mejor_valorados') return Number(juego.stat_value).toFixed(1);
-      return Math.round(Number(juego.stat_value));
+      if (clave === 'mejor_valorados') return numero(Number(juego.stat_value), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      return numero(Math.round(Number(juego.stat_value)));
     },
 
     unidadDe(clave, juego) {
       var n = Math.round(valorNumerico(juego));
-      if (clave === 'mejor_valorados') return 'out of 5';
-      if (clave === 'mas_coleccion') return n === 1 ? 'player' : 'players';
-      if (clave === 'mas_comentados') return n === 1 ? 'review' : 'reviews';
-      return n === 1 ? 'favorite' : 'favorites';
+      if (clave === 'mejor_valorados') return t('tendencias.sobre5');
+      if (clave === 'mas_coleccion') return t('tendencias.jugadores', { n: n });
+      if (clave === 'mas_comentados') return t('tendencias.resenas', { n: n });
+      return t('tendencias.favoritos', { n: n });
     },
 
     proporcion(sala, juego) {

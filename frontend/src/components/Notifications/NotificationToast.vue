@@ -5,7 +5,7 @@
     <div class="sr-only" role="status" aria-live="polite">{{ notificaciones.state.anuncio }}</div>
     <div class="sr-only" role="alert">{{ notificaciones.state.alerta }}</div>
 
-    <section class="toast-stack cw-scope" aria-label="Notifications"
+    <section class="toast-stack cw-scope" :aria-label="t('comun.aviso.region')"
       @mouseenter="notificaciones.pausar" @mouseleave="notificaciones.reanudar"
       @focusin="notificaciones.pausar" @focusout="alSalirFoco">
       <TransitionGroup name="toast">
@@ -16,7 +16,7 @@
             <p class="toast-message">{{ item.message }}</p>
           </div>
           <button type="button" class="toast-close" @click="notificaciones.remove(item.id)"
-            :aria-label="'Dismiss: ' + item.title">
+            :aria-label="t('comun.aviso.descartar', { titulo: item.title })">
             <i aria-hidden="true" class="pi pi-times"></i>
           </button>
         </div>
@@ -27,6 +27,7 @@
 
 <script setup>
 import { notificaciones } from '../../store/notificaciones';
+import { t } from '../../i18n/index.js';
 import { deslizarParaDescartar } from '../../utils/deslizarAviso.js';
 
 // con el dedo, un aviso se aparta hacia un lado; mientras se arrastra no corre

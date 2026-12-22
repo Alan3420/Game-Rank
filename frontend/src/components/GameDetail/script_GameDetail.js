@@ -13,6 +13,7 @@ import { mensajeDeError } from '../../utils/mensajeError.js';
 import { encenderEstrellas } from '../../utils/estrellas.js';
 import { avanceDe, esperarVuelo } from '../../utils/viajeObra.js';
 import { traerPieza } from './exposicion.js';
+import { t } from '../../i18n';
 
 
 export default {
@@ -156,7 +157,7 @@ export default {
                     resultado.push({
                         type: 'image',
                         url: s.image,
-                        alt: this.game.name + ', screenshot ' + (j + 1)
+                        alt: t('ficha.medios.capturaDe', { nombre: this.game.name, n: j + 1 })
                     });
                 }
             }
@@ -265,7 +266,7 @@ export default {
             } catch (error) {
                 console.error('Error al cargar el detalle del juego:', error);
                 this.game = null;
-                this.errorMessage = "Game details didn't load. Go back and open the game again, or reload the page.";
+                this.errorMessage = t('ficha.error.carga');
 
             } finally {
                 // si mientras tanto se ha abierto otro juego, sigue cargando
@@ -380,29 +381,29 @@ export default {
         async publicarComentario() {
 
             if (!this.newComment || !this.newComment.trim()) {
-                notificaciones.warning("Write a comment before publishing.", {
-                    title: "Comment required"
+                notificaciones.warning(t('ficha.aviso.escribe'), {
+                    title: t('ficha.aviso.escribeTitulo')
                 });
                 return;
             }
 
             if (this.newComment.length > 255) {
-                notificaciones.warning("Shorten your comment to 255 characters or fewer.", {
-                    title: "Comment too long"
+                notificaciones.warning(t('ficha.aviso.largo'), {
+                    title: t('ficha.aviso.largoTitulo')
                 });
                 return;
             }
 
             if (!this.formRating) {
-                notificaciones.warning("Select a rating before publishing.", {
-                    title: "Rating required"
+                notificaciones.warning(t('ficha.aviso.nota'), {
+                    title: t('ficha.aviso.notaTitulo')
                 });
                 return;
             }
 
             if (this.formRating < 0 || this.formRating > 5) {
-                notificaciones.warning("Choose a rating from 1 to 5 stars.", {
-                    title: "Invalid rating"
+                notificaciones.warning(t('ficha.aviso.notaInvalida'), {
+                    title: t('ficha.aviso.notaInvalidaTitulo')
                 });
                 return;
             }
@@ -421,15 +422,15 @@ export default {
                 setTimeout(() => { this.recienPublicada = false; }, 1600);
                 await this.cargarPromedioDeComunidad();
 
-                notificaciones.success("Your comment was published.", { title: "Comment posted" });
+                notificaciones.success(t('ficha.aviso.publicada'), { title: t('ficha.aviso.publicadaTitulo') });
 
             } catch (error) {
                 console.error('Error al agregar comentario:', error);
 
-                var mensajeError = mensajeDeError(error, "Review wasn't published. Check your connection and try again.");
+                var mensajeError = mensajeDeError(error, t('ficha.aviso.noPublicada'));
 
                 notificaciones.error(mensajeError, {
-                    title: "Error posting comment"
+                    title: t('ficha.aviso.noPublicadaTitulo')
                 });
             }
         },
@@ -483,29 +484,29 @@ export default {
         async actualizarMiComentario() {
 
             if (!this.newComment || !this.newComment.trim()) {
-                notificaciones.warning("Write a comment before publishing.", {
-                    title: "Comment required"
+                notificaciones.warning(t('ficha.aviso.escribe'), {
+                    title: t('ficha.aviso.escribeTitulo')
                 });
                 return;
             }
 
             if (this.newComment.length > 255) {
-                notificaciones.warning("Shorten your comment to 255 characters or fewer.", {
-                    title: "Comment too long"
+                notificaciones.warning(t('ficha.aviso.largo'), {
+                    title: t('ficha.aviso.largoTitulo')
                 });
                 return;
             }
 
             if (!this.formRating) {
-                notificaciones.warning("Select a rating before updating.", {
-                    title: "Rating required"
+                notificaciones.warning(t('ficha.aviso.notaEditar'), {
+                    title: t('ficha.aviso.notaTitulo')
                 });
                 return;
             }
 
             if (this.formRating < 0 || this.formRating > 5) {
-                notificaciones.warning("Choose a rating from 1 to 5 stars.", {
-                    title: "Invalid rating"
+                notificaciones.warning(t('ficha.aviso.notaInvalida'), {
+                    title: t('ficha.aviso.notaInvalidaTitulo')
                 });
                 return;
             }
@@ -522,15 +523,15 @@ export default {
                 if (!this.hasOwnComment) this.formRating = 0;
                 await this.cargarPromedioDeComunidad();
 
-                notificaciones.success("Comment updated successfully.", { title: "Changes saved" });
+                notificaciones.success(t('ficha.aviso.actualizada'), { title: t('ficha.aviso.actualizadaTitulo') });
 
             } catch (error) {
                 console.log("Error al actualizar el comentario");
 
-                var mensajeError = mensajeDeError(error, "Review wasn't updated. Check your connection and try again.");
+                var mensajeError = mensajeDeError(error, t('ficha.aviso.noActualizada'));
 
                 notificaciones.error(mensajeError, {
-                    title: "Error editing comment"
+                    title: t('ficha.aviso.noActualizadaTitulo')
                 });
             }
         },
@@ -540,9 +541,9 @@ export default {
         async eliminarMiComentario(id_comment) {
 
             var confirmado = await confirmacion.pedir({
-                title: 'Delete this review?',
-                message: 'The comment and its rating will be removed permanently.',
-                confirmLabel: 'Delete review'
+                title: t('ficha.aviso.borrarTitulo'),
+                message: t('ficha.aviso.borrarTexto'),
+                confirmLabel: t('ficha.aviso.borrarBoton')
             });
             if (!confirmado) {
                 return;
@@ -565,12 +566,12 @@ export default {
                 await this.cargarComentarios();
                 await this.cargarPromedioDeComunidad();
 
-                notificaciones.success("Your comment and rating were deleted.", { title: "Comment deleted" });
+                notificaciones.success(t('ficha.aviso.borrada'), { title: t('ficha.aviso.borradaTitulo') });
 
             } catch (error) {
                 console.error("Error al eliminar el comentario:", error);
-                notificaciones.error("Comment wasn't deleted. Check your connection and try again.", {
-                    title: "Error deleting"
+                notificaciones.error(t('ficha.aviso.noBorrada'), {
+                    title: t('ficha.aviso.noBorradaTitulo')
                 });
             }
         },
@@ -634,8 +635,8 @@ export default {
         async alternarFavorito() {
 
             if (!estadoAutenticacion.usuario) {
-                notificaciones.info("Sign in to add games to your gallery.", {
-                    title: "Sign in required"
+                notificaciones.info(t('ficha.aviso.entra'), {
+                    title: t('ficha.aviso.entraTitulo')
                 });
                 return;
             }
@@ -652,17 +653,17 @@ export default {
                     this.isFavorite = false;
                     this.gameStatus = null;
                     this.showStatusModal = false;
-                    notificaciones.success("Game removed from your gallery.", { title: "Removed" });
+                    notificaciones.success(t('catalogo.aviso.quitado'), { title: t('catalogo.aviso.quitadoTitulo') });
                 } else {
                     await agregarAFavoritos(this.game.id);
                     this.isFavorite = true;
-                    notificaciones.success("Game added to your gallery.", { title: "Added" });
+                    notificaciones.success(t('catalogo.aviso.anadido'), { title: t('catalogo.aviso.anadidoTitulo') });
                 }
 
             } catch (error) {
                 console.error('Error al cambiar favorito:', error);
-                notificaciones.error("Your gallery wasn't updated. Check your connection and try again.", {
-                    title: "Error"
+                notificaciones.error(t('ficha.aviso.galeriaError'), {
+                    title: t('ficha.aviso.galeriaErrorTitulo')
                 });
 
             } finally {
@@ -673,7 +674,7 @@ export default {
         formatearFecha(valor) {
 
             if (!valor) {
-                return 'Not available';
+                return t('ficha.noDisponible');
             }
 
             return formatearFechaCorta(valor);
@@ -745,7 +746,7 @@ export default {
 
         async alternarFavoritoSaga(gameId) {
             if (!estadoAutenticacion.usuario) {
-                notificaciones.info("Sign in to add games to your gallery.", { title: "Sign in required" });
+                notificaciones.info(t('ficha.aviso.entra'), { title: t('ficha.aviso.entraTitulo') });
                 return;
             }
 
@@ -754,18 +755,18 @@ export default {
                 if (eraFavorito) {
                     await quitarDeFavoritos(gameId);
                     this.sagaEstados.delete(gameId);
-                    notificaciones.success("Game removed from your gallery.", { title: "Removed" });
+                    notificaciones.success(t('catalogo.aviso.quitado'), { title: t('catalogo.aviso.quitadoTitulo') });
                 } else {
                     await agregarAFavoritos(gameId);
                     this.sagaEstados.set(gameId, null);
-                    notificaciones.success("Game added to your gallery.", { title: "Added" });
+                    notificaciones.success(t('catalogo.aviso.anadido'), { title: t('catalogo.aviso.anadidoTitulo') });
                 }
             } catch (error) {
-                var mensaje = "Game wasn't added to your gallery. Check your connection and try again.";
+                var mensaje = t('catalogo.aviso.noAnadido');
                 if (eraFavorito) {
-                    mensaje = "Game wasn't removed from your gallery. Check your connection and try again.";
+                    mensaje = t('catalogo.aviso.noQuitado');
                 }
-                notificaciones.error(mensaje, { title: "Gallery not updated" });
+                notificaciones.error(mensaje, { title: t('catalogo.aviso.errorTitulo') });
             }
         },
 

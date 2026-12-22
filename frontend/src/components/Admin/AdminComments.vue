@@ -4,14 +4,14 @@
 
       <header class="ad-head">
         <div class="ad-head__text">
-          <h1 class="ad-title">Comments <span class="cw-count">{{ comentarios.length }}</span></h1>
+          <h1 class="ad-title">{{ $t('admin.comentarios') }} <span class="cw-count">{{ comentarios.length }}</span></h1>
         </div>
-        <nav class="ad-nav" aria-label="Administration">
+        <nav class="ad-nav" :aria-label="$t('admin.nav')">
           <router-link to="/admin/users" class="ad-nav__link">
-            Users
+            {{ $t('admin.usuarios') }}
           </router-link>
           <router-link to="/admin/comments" class="ad-nav__link" aria-current="page">
-            Comments
+            {{ $t('admin.comentarios') }}
           </router-link>
         </nav>
       </header>
@@ -20,10 +20,10 @@
         <label class="ad-search">
           <i aria-hidden="true" class="pi pi-search"></i>
           <input v-model="filtro" type="search" name="filtro_comentarios" autocomplete="off"
-            aria-label="Search comments by user, game number or text" placeholder="Search by user, game number or text…" />
+            :aria-label="$t('admin.buscarComentarios')" :placeholder="$t('admin.buscarComentariosPh')" />
         </label>
         <p class="ad-tools__count" aria-live="polite">
-          <template v-if="!loading">{{ comentariosFiltrados.length }} of {{ comentarios.length }}</template>
+          <template v-if="!loading">{{ $t('admin.deTotal', { n: $n(comentariosFiltrados.length), total: $n(comentarios.length) }) }}</template>
         </p>
       </div>
 
@@ -37,11 +37,11 @@
         <table role="table" class="ad-table ad-table--comments">
           <thead role="rowgroup">
             <tr role="row">
-              <th scope="col" role="columnheader">User</th>
-              <th scope="col" role="columnheader">Game</th>
-              <th scope="col" role="columnheader">Comment</th>
-              <th scope="col" role="columnheader">Date</th>
-              <th scope="col" role="columnheader"><span class="sr-only">Actions</span></th>
+              <th scope="col" role="columnheader">{{ $t('admin.col.usuario') }}</th>
+              <th scope="col" role="columnheader">{{ $t('admin.col.juego') }}</th>
+              <th scope="col" role="columnheader">{{ $t('admin.col.comentario') }}</th>
+              <th scope="col" role="columnheader">{{ $t('admin.col.fecha') }}</th>
+              <th scope="col" role="columnheader"><span class="sr-only">{{ $t('admin.acciones') }}</span></th>
             </tr>
           </thead>
           <TransitionGroup tag="tbody" role="rowgroup" :css="false" @leave="salirFila">
@@ -59,13 +59,13 @@
               </td>
               <td role="cell" class="ad-cell-game">
                 <router-link :to="'/game/' + c.id_game_api" class="ad-game" target="_blank">
-                  Game {{ c.id_game_api }}
+                  {{ $t('admin.juegoN', { id: c.id_game_api }) }}
                   <i aria-hidden="true" class="pi pi-external-link"></i>
-                  <span class="sr-only">(opens in a new tab)</span>
+                  <span class="sr-only">{{ $t('admin.nuevaPestana') }}</span>
                 </router-link>
               </td>
               <td role="cell" class="ad-cell-text">
-                <span v-if="c.rating" class="ad-rating" :aria-label="'Rated ' + c.rating + ' of 5'">
+                <span v-if="c.rating" class="ad-rating" :aria-label="$t('admin.nota', { n: c.rating })">
                   <i aria-hidden="true" class="pi pi-star-fill"></i>{{ c.rating }}
                 </span>
                 <span class="ad-excerpt">{{ c.description }}</span>
@@ -73,7 +73,7 @@
               <td role="cell" class="ad-cell-date">{{ formatearFecha(c.date_of_comment) }}</td>
               <td role="cell" class="ad-cell-actions">
                 <button type="button" class="ad-icon-btn ad-icon-btn--danger" @click="eliminarComentario(c)"
-                  :aria-label="'Delete comment by ' + c.username">
+                  :aria-label="$t('admin.borrarComentarioDe', { nombre: c.username })">
                   <i aria-hidden="true" class="pi pi-trash"></i>
                 </button>
               </td>
@@ -83,7 +83,7 @@
       </div>
 
       <div v-else class="ad-empty">
-        <p>{{ filtro ? 'No comments match "' + filtro + '".' : 'No comments yet.' }}</p>
+        <p>{{ filtro ? $t('admin.sinCoincidenciasComentarios', { filtro }) : $t('admin.sinComentarios') }}</p>
       </div>
     </div>
   </div>

@@ -16,11 +16,11 @@
         <ul class="gp__legend" aria-hidden="true">
           <li v-for="parte in veredicto.breakdown" :key="parte.key">
             <span class="gp__dot" :class="'gp__seg--' + parte.key"></span>
-            <span class="gp__key">{{ NOMBRES_VEREDICTO[parte.key] }}</span>
-            <span class="gp__val">{{ redondear(parte.percent) }}%</span>
+            <span class="gp__key">{{ nombreVeredicto(parte.key) }}</span>
+            <span class="gp__val">{{ $t('ficha.sala.porcentaje', { pct: redondear(parte.percent) }) }}</span>
           </li>
         </ul>
-        <p class="gp__foot">{{ formatear(veredicto.count) }} ratings</p>
+        <p class="gp__foot">{{ $t('ficha.sala.valoraciones', { n: veredicto.count }) }}</p>
       </article>
 
       <!-- que hacen con el -->
@@ -38,28 +38,28 @@
             <span class="gp__val">{{ formatear(parte.count) }}</span>
           </li>
         </ul>
-        <p class="gp__foot">Players who keep it in their RAWG library</p>
+        <p class="gp__foot">{{ $t('ficha.sala.biblioteca') }}</p>
       </article>
 
       <!-- lo que dura -->
       <article v-if="horas" class="gp__panel" aria-labelledby="gp-time">
         <h3 id="gp-time" class="gp__claim">{{ fraseHoras }}</h3>
-        <div class="gp__ruler" role="img" :aria-label="'Average playtime: ' + horas + ' hours'">
+        <div class="gp__ruler" role="img" :aria-label="$t('ficha.sala.mediaHoras', { n: formatear(horas) })">
           <span class="gp__ruler-fill" :style="{ '--w': posicionHoras }"></span>
           <span class="gp__ruler-mark" :style="{ '--w': posicionHoras }"></span>
         </div>
         <ol class="gp__ticks" aria-hidden="true">
-          <li v-for="marca in MARCAS_HORAS" :key="marca.h" :style="{ '--w': marca.pos }">{{ marca.label }}</li>
+          <li v-for="marca in MARCAS_HORAS" :key="marca.h" :style="{ '--w': marca.pos }">{{ marca.h === TOPE_HORAS ? $t('ficha.sala.marcaTope') : $t('ficha.sala.marca', { n: marca.h }) }}</li>
         </ol>
         <p v-if="tardes" class="gp__note">{{ tardes }}</p>
-        <p class="gp__foot">Average time RAWG players log</p>
+        <p class="gp__foot">{{ $t('ficha.sala.registran') }}</p>
       </article>
     </div>
 
     <!-- requisitos de PC -->
     <details v-if="requisitos" class="gp__req" data-reveal @toggle="alCambiarRequisitos">
       <summary class="gp__req-sum">
-        <span>PC requirements</span>
+        <span>{{ $t('ficha.sala.requisitos') }}</span>
         <i aria-hidden="true" class="pi pi-chevron-down gp__req-chev"></i>
       </summary>
       <div class="gp__req-body">
@@ -67,7 +67,7 @@
           <h4 class="gp__req-title">{{ columna.titulo }}</h4>
           <dl class="gp__req-list">
             <div v-for="(linea, i) in columna.lineas" :key="i" :class="{ 'is-plain': !linea.label }">
-              <dt v-if="linea.label">{{ linea.label }}</dt>
+              <dt v-if="linea.label">{{ datoRawg('requisitos', linea.label) }}</dt>
               <dd>{{ linea.value }}</dd>
             </div>
           </dl>
@@ -80,6 +80,7 @@
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
 import StatusIcon from '../CardWorld/StatusIcon.vue';
+import { t, numero, datoRawg } from '../../i18n';
 
 const props = defineProps({
   game: { type: Object, required: true }
@@ -94,17 +95,14 @@ function alCambiarRequisitos() {
   esperaAltura = setTimeout(function () { emit('cambia-altura'); }, 560);
 }
 
-const NOMBRES_VEREDICTO = {
-  exceptional: 'Exceptional',
-  recommended: 'Recommended',
-  meh: 'Meh',
-  skip: 'Skip'
-};
+function nombreVeredicto(clave) {
+  return t('ficha.sala.veredicto.' + clave);
+}
 
 // la regla de horas: lineal hasta 100 h, lo que pase va al final
 const TOPE_HORAS = 100;
 const MARCAS_HORAS = [0, 25, 50, 75, 100].map(function (h) {
-  return { h: h, pos: h / TOPE_HORAS * 100, label: h === TOPE_HORAS ? '100+ h' : h + ' h' };
+  return { h: h, pos: h / TOPE_HORAS * 100 };
 });
 
 const sala = ref(null);
@@ -124,7 +122,7 @@ const paneles = computed(function () {
 });
 
 function formatear(n) {
-  return Number(n || 0).toLocaleString('en');
+  return numero(n);
 }
 
 function redondear(p) {
@@ -139,14 +137,14 @@ const principal = computed(function () {
 const fraseVeredicto = computed(function () {
   var p = principal.value;
   if (!p) return '';
-  var nombre = p.key === 'skip' ? 'Skip it' : NOMBRES_VEREDICTO[p.key];
-  return nombre + ', say ' + redondear(p.percent) + '% of players.';
+  var nombre = p.key === 'skip' ? t('ficha.sala.saltalo') : nombreVeredicto(p.key);
+  return t('ficha.sala.fraseVeredicto', { nombre: nombre, pct: redondear(p.percent) });
 });
 
 const descripcionVeredicto = computed(function () {
   if (!veredicto.value) return '';
   return veredicto.value.breakdown.map(function (p) {
-    return NOMBRES_VEREDICTO[p.key] + ' ' + redondear(p.percent) + '%';
+    return nombreVeredicto(p.key) + ' ' + t('ficha.sala.porcentaje', { pct: redondear(p.percent) });
   }).join(', ');
 });
 
@@ -154,10 +152,10 @@ const partesJugadores = computed(function () {
   var j = jugadores.value;
   if (!j) return [];
   var partes = [
-    { key: 'completed', estado: 'completado', label: 'Finished', count: j.beaten },
-    { key: 'playing', estado: 'jugando', label: 'Playing', count: j.playing },
-    { key: 'pending', estado: 'pendiente', label: 'Waiting', count: j.pending },
-    { key: 'dropped', estado: null, label: 'Dropped', count: j.dropped }
+    { key: 'completed', estado: 'completado', label: t('ficha.sala.terminado'), count: j.beaten },
+    { key: 'playing', estado: 'jugando', label: t('ficha.sala.jugando'), count: j.playing },
+    { key: 'pending', estado: 'pendiente', label: t('ficha.sala.esperando'), count: j.pending },
+    { key: 'dropped', estado: null, label: t('ficha.sala.dejado'), count: j.dropped }
   ];
   var total = partes.reduce(function (s, p) { return s + p.count; }, 0) || 1;
   return partes.map(function (p) {
@@ -169,9 +167,9 @@ const fraseJugadores = computed(function () {
   var j = jugadores.value;
   if (!j) return '';
   if (j.finish_rate !== null && j.finish_rate !== undefined) {
-    return j.finish_rate + '% finish it rather than drop it.';
+    return t('ficha.sala.terminan', { pct: j.finish_rate });
   }
-  return formatear(j.playing) + ' players are on it right now.';
+  return t('ficha.sala.ahora', { n: j.playing });
 });
 
 const descripcionJugadores = computed(function () {
@@ -183,14 +181,14 @@ const descripcionJugadores = computed(function () {
 const fraseHoras = computed(function () {
   var h = horas.value;
   if (!h) return '';
-  return h === 1 ? 'About an hour to play.' : 'About ' + h + ' hours to play.';
+  return t('ficha.sala.horas', { n: h });
 });
 
 // la misma cifra a escala de una persona: tardes de dos horas
 const tardes = computed(function () {
   var h = horas.value;
   if (!h || h < 4) return '';
-  return 'Around ' + Math.round(h / 2) + ' evenings at two hours a night.';
+  return t('ficha.sala.tardes', { n: Math.round(h / 2) });
 });
 
 const posicionHoras = computed(function () {
@@ -201,8 +199,8 @@ const columnasRequisitos = computed(function () {
   var r = requisitos.value;
   if (!r) return [];
   var columnas = [];
-  if (r.minimum && r.minimum.length) columnas.push({ titulo: 'Minimum', lineas: r.minimum });
-  if (r.recommended && r.recommended.length) columnas.push({ titulo: 'Recommended', lineas: r.recommended });
+  if (r.minimum && r.minimum.length) columnas.push({ titulo: t('ficha.sala.minimos'), lineas: r.minimum });
+  if (r.recommended && r.recommended.length) columnas.push({ titulo: t('ficha.sala.recomendados'), lineas: r.recommended });
   return columnas;
 });
 

@@ -1,23 +1,20 @@
-// Las claves estan en espanol porque asi se guardan en BD, pero los label
-// van en ingles porque toda la UI esta en ingles. El icono de cada estado
-// lo dibuja components/CardWorld/StatusIcon.vue
+// Las claves estan en espanol porque asi se guardan en BD. label y desc se
+// leen en el idioma de la interfaz en cada uso (son getters). El icono de cada
+// estado lo dibuja components/CardWorld/StatusIcon.vue
+import { t } from '../i18n/index.js';
+
+function estado(clave) {
+    return {
+        get label() { return t('comun.estado.' + clave + '.nombre'); },
+        get desc() { return t('comun.estado.' + clave + '.desc'); }
+    };
+}
+
 export const STATUS_META = {
-    pendiente: {
-        label: 'Pending',
-        desc: 'Play later'
-    },
-    jugando: {
-        label: 'Playing',
-        desc: 'Currently playing'
-    },
-    pausado: {
-        label: 'Paused',
-        desc: 'On hold for now'
-    },
-    completado: {
-        label: 'Completed',
-        desc: 'Finished'
-    }
+    pendiente: estado('pendiente'),
+    jugando: estado('jugando'),
+    pausado: estado('pausado'),
+    completado: estado('completado')
 };
 
 export const STATUS_LIST = ['pendiente', 'jugando', 'pausado', 'completado'];

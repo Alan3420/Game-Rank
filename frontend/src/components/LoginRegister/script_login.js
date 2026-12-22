@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import { autenticarUsuario } from "../../services/user_service";
 import { estadoAutenticacion } from '../../store/autenticacion';
 import { notificaciones } from '../../store/notificaciones';
@@ -34,8 +35,8 @@ export default {
         return { email: '', password: '' };
       }
       return {
-        email: this.email.length < 1 ? 'Enter your email.' : '',
-        password: this.password.length < 8 ? 'Your password has at least 8 characters.' : ''
+        email: this.email.length < 1 ? t('acceso.error.correo') : '',
+        password: this.password.length < 8 ? t('acceso.error.claveEntrar') : ''
       };
     },
 
@@ -103,13 +104,13 @@ export default {
           // la sala rechaza la entrada y devuelve el foco a la contraseña; el
           // aviso en linea (role="alert") ya lo anuncia, sin repetirlo en un toast
           await rechazarCarga('passwd');
-          this.errorMessage = mensajeDeError(error, 'Incorrect email or password.');
+          this.errorMessage = mensajeDeError(error, t('comun.error.credenciales'));
 
         } else {
           cerrarCarga('passwd');
-          this.errorMessage = "We couldn't reach Game Rank. Check your connection and try again.";
-          notificaciones.error("Server unreachable. Check your connection and try again in a few minutes.", {
-            title: "Connection error"
+          this.errorMessage = t('acceso.error.sinConexion');
+          notificaciones.error(t('acceso.error.servidor'), {
+            title: t('acceso.error.conexionTitulo')
           });
         }
 

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { estadoAutenticacion } from "../store/autenticacion";
+import { t } from "../i18n/index.js";
 
 // la home va en el bundle inicial; el resto de vistas se cargan bajo demanda
 import Home from "../components/Home/home.vue";
@@ -11,100 +12,100 @@ const routes = [
     {
         path: "/",
         component: Home,
-        meta: { title: "Game Rank - Home", publica: true }
+        meta: { title: "inicio", publica: true }
     },
     {
         path: "/login",
         component: () => import("../components/LoginRegister/login_user.vue"),
-        meta: { title: "Game Rank - Login", publica: true }
+        meta: { title: "entrar", publica: true }
     },
     {
         path: "/register",
         component: () => import("../components/LoginRegister/register_user.vue"),
-        meta: { title: "Game Rank - Register", publica: true }
+        meta: { title: "registro", publica: true }
     },
     {
         path: "/terminos",
         component: () => import("../components/Legal/TerminosCondiciones.vue"),
-        meta: { title: "Game Rank - Terms and conditions", publica: true }
+        meta: { title: "terminos", publica: true }
     },
     {
         path: "/privacidad",
         component: () => import("../components/Legal/PoliticaPrivacidad.vue"),
-        meta: { title: "Game Rank - Privacy policy", publica: true }
+        meta: { title: "privacidad", publica: true }
     },
     {
         path: "/content/overview",
         component: () => import("../components/Content/contenido.vue"),
-        meta: { title: "Game Rank - Catalog" }
+        meta: { title: "catalogo" }
     },
     {
         path: "/game/:id",
         component: () => import("../components/GameDetail/GameDetail.vue"),
-        meta: { title: "Game Rank - Game", publica: true, conVuelta: true }
+        meta: { title: "juego", publica: true, conVuelta: true }
     },
     // la galeria de un jugador vista por los demas
     {
         path: "/u/:nickname(\\w{3,30})",
         component: () => import("../components/Jugador/Jugador.vue"),
-        meta: { title: "Game Rank - Gallery", publica: true, conVuelta: true }
+        meta: { title: "galeria", publica: true, conVuelta: true }
     },
     // retrospectivas de autor: estudio, editora y creador comparten vista
     {
         path: "/studio/:id(\\d+)",
         component: () => import("../components/Autor/Retrospectiva.vue"),
-        meta: { title: "Game Rank - Studio", autor: "developer" }
+        meta: { title: "estudio", autor: "developer" }
     },
     {
         path: "/publisher/:id(\\d+)",
         component: () => import("../components/Autor/Retrospectiva.vue"),
-        meta: { title: "Game Rank - Publisher", autor: "publisher" }
+        meta: { title: "editora", autor: "publisher" }
     },
     {
         path: "/creator/:id(\\d+)",
         component: () => import("../components/Autor/Retrospectiva.vue"),
-        meta: { title: "Game Rank - Creator", autor: "creator" }
+        meta: { title: "creador", autor: "creator" }
     },
     {
         path: "/compare",
         component: () => import("../components/Comparador/Comparador.vue"),
-        meta: { title: "Game Rank - Compare" }
+        meta: { title: "comparar" }
     },
     {
         path: "/guess",
         component: () => import("../components/Adivina/Adivina.vue"),
-        meta: { title: "Game Rank - Name the work" }
+        meta: { title: "reto" }
     },
     {
         path: "/user/profile",
         component: () => import("../components/User/perfil_user.vue"),
-        meta: { title: "Game Rank - Your gallery" }
+        meta: { title: "tuGaleria" }
     },
     {
         path: "/profile",
         component: () => import("../components/User/perfil_user.vue"),
-        meta: { title: "Game Rank - Your gallery" }
+        meta: { title: "tuGaleria" }
     },
     {
         path: "/admin/users",
         component: () => import("../components/Admin/AdminUsers.vue"),
-        meta: { title: "Game Rank - Manage users", requiresAdmin: true }
+        meta: { title: "usuarios", requiresAdmin: true }
     },
     {
         path: "/admin/comments",
         component: () => import("../components/Admin/AdminComments.vue"),
-        meta: { title: "Game Rank - Moderate comments", requiresAdmin: true }
+        meta: { title: "moderar", requiresAdmin: true }
     },
     {
         path: "/tendencias",
         component: () => import("../components/Tendencias/Tendencias.vue"),
-        meta: { title: "Game Rank - Trends" }
+        meta: { title: "tendencias" }
     },
     {
         path: "/:pathMatch(.*)*",
         name: "not-found",
         component: () => import("../components/NotFound/NotFound.vue"),
-        meta: { title: "Game Rank - Page not found" }
+        meta: { title: "noEncontrada" }
     }
 ];
 
@@ -123,13 +124,25 @@ const router = createRouter({
 });
 
 
+// meta.title es la clave de titulos.*; las paginas con nombre propio (un
+// juego, un autor, una galeria) lo cambian despues por su cuenta
+function ponerTitulo(ruta) {
+    document.title = ruta.meta && ruta.meta.title ? t('titulos.base', { pagina: t('titulos.' + ruta.meta.title) }) : 'Game Rank';
+}
+
+// al cambiar de idioma se rehace el de la ruta, salvo si la pagina puso el suyo
+var tituloAnterior = '';
+window.addEventListener('gr-idioma', function () {
+    var ruta = router.currentRoute.value;
+    if (document.title !== tituloAnterior) return;
+    ponerTitulo(ruta);
+    tituloAnterior = document.title;
+});
+router.afterEach(function () { tituloAnterior = document.title; });
+
 router.beforeEach(function (to) {
 
-    if (to.meta && to.meta.title) {
-        document.title = to.meta.title;
-    } else {
-        document.title = 'GameRank';
-    }
+    ponerTitulo(to);
 
     var token = localStorage.getItem("token");
 

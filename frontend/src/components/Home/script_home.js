@@ -1,3 +1,4 @@
+import { t, locale, numero, fecha } from '../../i18n/index.js';
 import { recogerTrailers, trailerLigero } from '../../services/trailers.js';
 import { agregarAFavoritos, quitarDeFavoritos } from '../../services/favorites_area.js';
 import { peticionesHome, claveHome, POR_PAGINA_PROXIMOS, TRAILERS_PARED } from './peticionesHome.js';
@@ -16,10 +17,10 @@ const CARTAS_DESCUBRIR = 10;
 const EN_PARED = 6;
 
 // "For you" solo aparece, y va primera, cuando hay recomendaciones
-const PESTANA_PARA_TI = { key: 'paraTi', label: 'For you' };
+const PESTANA_PARA_TI = { key: 'paraTi', get label() { return t('inicio.paraTi'); } };
 const PESTANAS_DESCUBRIR = [
-  { key: 'popular', label: 'Popular', ordering: '-added' },
-  { key: 'aclamados', label: 'Acclaimed', ordering: '-metacritic' }
+  { key: 'popular', get label() { return t('inicio.populares'); }, ordering: '-added' },
+  { key: 'aclamados', get label() { return t('inicio.aclamados'); }, ordering: '-metacritic' }
 ];
 
 // orden en que se ensenan las salas del jugador en la Home
@@ -102,7 +103,7 @@ export default {
     // Juego de la prueba del invitado: el del trailer principal
     juegoDemo() {
       if (this.principal) return this.principal;
-      return { id: null, name: 'Your next game', metacritic: null, imge_url: null, release_date: null };
+      return { id: null, name: t('inicio.tuProximo'), metacritic: null, imge_url: null, release_date: null };
     },
 
     estadoPorJuego() {
@@ -192,15 +193,15 @@ export default {
     },
 
     mesCorto(valor) {
-      return new Date(valor + 'T00:00:00').toLocaleString('en', { month: 'short' });
+      return new Date(valor + 'T00:00:00').toLocaleString(locale(), { month: 'short' });
     },
 
-    // "Oct 6", con el año solo si no es el actual
+    // "Oct 6" / "6 oct", con el año solo si no es el actual; el orden lo pone el idioma
     fechaLanzamiento(valor) {
-      if (!valor) return 'TBA';
-      var texto = this.mesCorto(valor) + ' ' + Number(valor.split('-')[2]);
-      if (Number(this.anioDe(valor)) !== this.anioActual) texto += ', ' + this.anioDe(valor);
-      return texto;
+      if (!valor) return t('inicio.sinFecha');
+      var opciones = { month: 'short', day: 'numeric' };
+      if (Number(this.anioDe(valor)) !== this.anioActual) opciones.year = 'numeric';
+      return fecha(valor + 'T00:00:00', opciones) || t('inicio.sinFecha');
     },
 
     cuentaAtras(valor) {
@@ -209,9 +210,9 @@ export default {
       hoy.setHours(0, 0, 0, 0);
       var dias = Math.round((new Date(valor + 'T00:00:00') - hoy) / 86400000);
       if (dias < 0) return '';
-      if (dias === 0) return 'Today';
-      if (dias === 1) return 'Tomorrow';
-      return 'In ' + dias + ' days';
+      if (dias === 0) return t('inicio.hoy');
+      if (dias === 1) return t('inicio.manana');
+      return t('inicio.enDias', { n: dias });
     },
 
     // ── la sala de proyeccion ──
@@ -416,17 +417,17 @@ export default {
         if (quitar) {
           await quitarDeFavoritos(id);
           this.favoritos = this.favoritos.filter(function (j) { return j.id !== id; });
-          notificaciones.success(juego.name + ' is off your walls.', { title: 'Removed' });
+          notificaciones.success(t('inicio.quitado', { nombre: juego.name }), { title: t('inicio.quitadoTitulo') });
         } else {
           await agregarAFavoritos(id);
           this.favoritos = this.favoritos.concat([Object.assign({}, juego, { status: null })]);
-          notificaciones.success(juego.name + ' hangs in your gallery. Give it a room from its page.', { title: 'Added' });
+          notificaciones.success(t('inicio.anadido', { nombre: juego.name }), { title: t('inicio.anadidoTitulo') });
         }
       } catch (error) {
         notificaciones.error(quitar
-          ? 'The game is still in your gallery. Check your connection and try again.'
-          : "The game wasn't added to your gallery. Check your connection and try again.",
-          { title: 'Gallery not updated' });
+          ? t('inicio.noQuitado')
+          : t('inicio.noAnadido'),
+          { title: t('inicio.noActualizada') });
       } finally {
         this.ocupadoId = null;
       }
@@ -492,15 +493,10 @@ export default {
     etiquetaTendencia(juego) {
       var valor = juego.stat_value;
       if (valor === null || valor === undefined) return '';
-      if (this.tendenciaClave === 'mejor_valorados') return Number(valor).toFixed(1) + ' out of 5';
+      if (this.tendenciaClave === 'mejor_valorados') return t('inicio.sobre5Valor', { valor: numero(valor, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) });
       var total = Math.round(Number(valor));
-      var nombres = {
-        mas_coleccion: ['player', 'players'],
-        mas_favoritos: ['gallery', 'galleries'],
-        mas_comentados: ['review', 'reviews']
-      };
-      var par = nombres[this.tendenciaClave] || ['', ''];
-      return total + ' ' + (total === 1 ? par[0] : par[1]);
+      var claves = { mas_coleccion: 'jugadores', mas_favoritos: 'galerias', mas_comentados: 'resenas' };
+      return claves[this.tendenciaClave] ? t('inicio.' + claves[this.tendenciaClave], { n: total }) : String(total);
     },
 
     async cargarProximos(pagina) {

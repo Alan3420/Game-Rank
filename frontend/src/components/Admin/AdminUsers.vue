@@ -4,14 +4,14 @@
 
       <header class="ad-head">
         <div class="ad-head__text">
-          <h1 class="ad-title">Users <span class="cw-count">{{ usuarios.length }}</span></h1>
+          <h1 class="ad-title">{{ $t('admin.usuarios') }} <span class="cw-count">{{ usuarios.length }}</span></h1>
         </div>
-        <nav class="ad-nav" aria-label="Administration">
+        <nav class="ad-nav" :aria-label="$t('admin.nav')">
           <router-link to="/admin/users" class="ad-nav__link" aria-current="page">
-            Users
+            {{ $t('admin.usuarios') }}
           </router-link>
           <router-link to="/admin/comments" class="ad-nav__link">
-            Comments
+            {{ $t('admin.comentarios') }}
           </router-link>
         </nav>
       </header>
@@ -20,10 +20,10 @@
         <label class="ad-search">
           <i aria-hidden="true" class="pi pi-search"></i>
           <input v-model="filtro" type="search" name="filtro_usuarios" autocomplete="off"
-            aria-label="Search users by name, nickname or email" placeholder="Search by name, nickname or email…" />
+            :aria-label="$t('admin.buscarUsuarios')" :placeholder="$t('admin.buscarUsuariosPh')" />
         </label>
         <p class="ad-tools__count" aria-live="polite">
-          <template v-if="!loading">{{ usuariosFiltrados.length }} of {{ usuarios.length }}</template>
+          <template v-if="!loading">{{ $t('admin.deTotal', { n: $n(usuariosFiltrados.length), total: $n(usuarios.length) }) }}</template>
         </p>
       </div>
 
@@ -37,11 +37,11 @@
         <table role="table" class="ad-table ad-table--users">
           <thead role="rowgroup">
             <tr role="row">
-              <th scope="col" role="columnheader">User</th>
-              <th scope="col" role="columnheader">Email</th>
-              <th scope="col" role="columnheader">Role</th>
-              <th scope="col" role="columnheader">Joined</th>
-              <th scope="col" role="columnheader"><span class="sr-only">Actions</span></th>
+              <th scope="col" role="columnheader">{{ $t('admin.col.usuario') }}</th>
+              <th scope="col" role="columnheader">{{ $t('admin.col.correo') }}</th>
+              <th scope="col" role="columnheader">{{ $t('admin.col.rol') }}</th>
+              <th scope="col" role="columnheader">{{ $t('admin.col.alta') }}</th>
+              <th scope="col" role="columnheader"><span class="sr-only">{{ $t('admin.acciones') }}</span></th>
             </tr>
           </thead>
           <TransitionGroup tag="tbody" role="rowgroup" :css="false" @leave="salirFila">
@@ -61,21 +61,21 @@
               <td role="cell" class="ad-cell-role">
                 <span class="ad-role" :class="{ 'ad-role--admin': usuario.role === 'admin' }">
                   <i aria-hidden="true" :class="usuario.role === 'admin' ? 'pi pi-crown' : 'pi pi-user'"></i>
-                  {{ usuario.role === 'admin' ? 'Administrator' : 'Player' }}
+                  {{ usuario.role === 'admin' ? $t('admin.admin') : $t('admin.jugador') }}
                 </span>
               </td>
               <td role="cell" class="ad-cell-date">{{ formatearFecha(usuario.date_of_registration) }}</td>
               <td role="cell" class="ad-cell-actions">
                 <button v-if="usuario.role !== 'admin'" type="button" class="ad-btn" @click="promoverAdmin(usuario)"
-                  :aria-label="'Make ' + usuario.name + ' an administrator'">
-                  Make admin
+                  :aria-label="$t('admin.hacerAdminDe', { nombre: usuario.name })">
+                  {{ $t('admin.hacerAdmin') }}
                 </button>
                 <button v-else type="button" class="ad-btn" @click="degradarAdmin(usuario)"
-                  :aria-label="'Remove administrator role from ' + usuario.name">
-                  Remove admin
+                  :aria-label="$t('admin.quitarAdminDe', { nombre: usuario.name })">
+                  {{ $t('admin.quitarAdmin') }}
                 </button>
                 <button type="button" class="ad-icon-btn ad-icon-btn--danger" @click="eliminarUsuario(usuario)"
-                  :aria-label="'Delete ' + usuario.name + ' ' + usuario.last_name">
+                  :aria-label="$t('admin.borrarUsuarioDe', { nombre: usuario.name + ' ' + usuario.last_name })">
                   <i aria-hidden="true" class="pi pi-trash"></i>
                 </button>
               </td>
@@ -85,7 +85,7 @@
       </div>
 
       <div v-else class="ad-empty">
-        <p>{{ filtro ? 'No users match "' + filtro + '".' : 'No users yet.' }}</p>
+        <p>{{ filtro ? $t('admin.sinCoincidenciasUsuarios', { filtro }) : $t('admin.sinUsuarios') }}</p>
       </div>
     </div>
   </div>

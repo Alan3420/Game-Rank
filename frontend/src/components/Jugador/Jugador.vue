@@ -3,7 +3,7 @@
 
     <!-- cargando -->
     <div v-if="cargando" class="ju-shell ju-skel" aria-busy="true">
-      <span class="sr-only" role="status">Loading</span>
+      <span class="sr-only" role="status">{{ $t('jugador.cargando') }}</span>
       <Skeleton width="min(520px, 85%)" height="clamp(3rem, 7vw, 5.5rem)" radius="2px" />
       <Skeleton width="min(620px, 100%)" height="1.4rem" radius="2px" />
       <Skeleton class="ju-skel__art" radius="2px" />
@@ -12,17 +12,17 @@
     <!-- no existe, esta oculta o ha fallado -->
     <div v-else-if="error" class="ju-shell ju-missing" role="alert">
       <template v-if="error === 'not-found'">
-        <h1 class="ju-missing__title">This gallery isn't on view.</h1>
-        <p class="ju-muted">Nobody goes by @{{ route.params.nickname }}, or they keep their gallery to themselves.</p>
+        <h1 class="ju-missing__title">{{ $t('jugador.noVisible') }}</h1>
+        <p class="ju-muted">{{ $t('jugador.nadie', { apodo: route.params.nickname }) }}</p>
       </template>
       <template v-else>
-        <h1 class="ju-missing__title">This gallery didn't open.</h1>
-        <p class="ju-muted">Check your connection and try again in a moment.</p>
+        <h1 class="ju-missing__title">{{ $t('jugador.noAbre') }}</h1>
+        <p class="ju-muted">{{ $t('jugador.revisa') }}</p>
       </template>
       <div class="ju-actions">
-        <button v-if="error !== 'not-found'" type="button" class="ju-btn ju-btn--solid" @click="cargar">Try again</button>
+        <button v-if="error !== 'not-found'" type="button" class="ju-btn ju-btn--solid" @click="cargar">{{ $t('jugador.reintentar') }}</button>
         <router-link :to="esInvitado ? '/' : '/content/overview'" class="ju-btn ju-btn--line">
-          {{ esInvitado ? 'Go to the home page' : 'Browse the catalog' }}
+          {{ esInvitado ? $t('jugador.irInicio') : $t('jugador.verCatalogo') }}
         </router-link>
       </div>
     </div>
@@ -31,34 +31,34 @@
       <!-- solo la ve su dueño -->
       <p v-if="galeria.is_owner" class="ju-owner">
         <i aria-hidden="true" class="pi" :class="galeria.public ? 'pi-eye' : 'pi-eye-slash'"></i>
-        <span v-if="galeria.public">This is how others see your gallery.</span>
-        <span v-else>Your gallery is hidden. Only you can open this page.</span>
-        <router-link to="/profile">Back to your profile</router-link>
+        <span v-if="galeria.public">{{ $t('jugador.asiTeVen') }}</span>
+        <span v-else>{{ $t('jugador.oculta') }}</span>
+        <router-link to="/profile">{{ $t('jugador.volverPerfil') }}</router-link>
       </p>
 
       <header class="ju-head">
         <div class="ju-head__id">
           <h1 class="ju-name">@{{ galeria.nickname }}</h1>
-          <p v-if="galeria.since" class="ju-muted">On Game Rank since {{ galeria.since }}</p>
+          <p v-if="galeria.since" class="ju-muted">{{ $t('jugador.desde', { anio: galeria.since }) }}</p>
         </div>
         <button v-if="galeria.public" type="button" class="ju-btn ju-btn--line" @click="compartir">
-          <EtiquetaCopiado :hecho="copiado" texto="Share gallery" texto-hecho="Link copied" icono="pi-share-alt" />
+          <EtiquetaCopiado :hecho="copiado" :texto="$t('jugador.compartir')" :texto-hecho="$t('jugador.copiado')" icono="pi-share-alt" />
         </button>
       </header>
 
       <p v-if="galeria.games.length || galeria.reviews.length" class="ju-text">
         <template v-if="galeria.games.length">
-          <strong>{{ galeria.games.length }}</strong> {{ galeria.games.length === 1 ? 'game hangs' : 'games hang' }} here<template v-if="resumen">: {{ resumen }}</template>.
+          <strong>{{ $n(galeria.games.length) }}</strong> {{ $t('jugador.cuelgan', { n: galeria.games.length }) }}<template v-if="resumen">: {{ resumen }}</template>.
         </template>
         <template v-if="galeria.reviews.length">
-          <strong>{{ galeria.reviews.length }}</strong> {{ galeria.reviews.length === 1 ? 'review' : 'reviews' }}, <strong>{{ media }}</strong> out of 5 on average.
+          <strong>{{ $n(galeria.reviews.length) }}</strong> {{ $t('jugador.resenasN', { n: galeria.reviews.length }) }}, <strong>{{ media }}</strong> {{ $t('jugador.media') }}.
         </template>
       </p>
-      <p v-else class="ju-text">The walls are still bare. Nothing has been hung here yet.</p>
+      <p v-else class="ju-text">{{ $t('jugador.vacia') }}</p>
 
       <!-- la pieza central: lo que mejor ha puntuado, con lo que dijo de ello -->
       <section v-if="destacadas.length" class="ju-top" aria-labelledby="ju-top-title">
-        <h2 id="ju-top-title" class="ju-h2">Rated highest</h2>
+        <h2 id="ju-top-title" class="ju-h2">{{ $t('jugador.mejores') }}</h2>
         <ul class="ju-top__wall">
           <li v-for="(r, i) in destacadas" :key="r.id_comment" class="ju-work">
             <router-link v-obra="r.game" :to="'/game/' + r.id_game_api" class="ju-work__frame" tabindex="-1" aria-hidden="true">
@@ -92,7 +92,7 @@
 
       <section v-if="otrasResenas.length" class="ju-room" aria-labelledby="ju-rev-title">
         <header class="ju-room__head">
-          <h2 id="ju-rev-title" class="ju-h2">{{ destacadas.length ? 'More reviews' : 'Reviews' }} <span class="ju-n">{{ otrasResenas.length }}</span></h2>
+          <h2 id="ju-rev-title" class="ju-h2">{{ destacadas.length ? $t('jugador.masResenas') : $t('jugador.resenas') }} <span class="ju-n">{{ otrasResenas.length }}</span></h2>
         </header>
         <div>
           <ul class="ju-reviews">
@@ -106,17 +106,17 @@
             </li>
           </ul>
           <button v-if="hayMasResenas" type="button" class="ju-text-btn" :aria-expanded="verTodas" @click="verTodas = !verTodas">
-            {{ verTodas ? 'Show fewer' : 'Show all ' + otrasResenas.length + ' reviews' }}
+            {{ verTodas ? $t('jugador.menos') : $t('jugador.todas', { n: $n(otrasResenas.length) }) }}
           </button>
         </div>
       </section>
 
       <aside v-if="esInvitado" class="ju-invite">
-        <p class="ju-invite__text">Hang the games you play in a gallery like this one.</p>
-        <router-link to="/register" class="ju-btn ju-btn--solid">Open your gallery</router-link>
+        <p class="ju-invite__text">{{ $t('jugador.invita') }}</p>
+        <router-link to="/register" class="ju-btn ju-btn--solid">{{ $t('jugador.abrir') }}</router-link>
       </aside>
 
-      <p class="ju-credit">Game data and images from RAWG</p>
+      <p class="ju-credit">{{ $t('jugador.credito') }}</p>
     </div>
   </div>
 </template>
@@ -140,6 +140,7 @@ import { estadoAutenticacion } from '../../store/autenticacion.js';
 import { formatearFechaCorta } from '../../utils/formatoFecha.js';
 import { STATUS_META } from '../../utils/statusMeta.js';
 import { prepararEntradas } from '../../utils/entradas.js';
+import { t, numero } from '../../i18n';
 
 // La galeria de un jugador vista por los demas (/u/<nickname>)
 
@@ -159,7 +160,7 @@ let entradas = null;
 const esInvitado = computed(() => !estadoAutenticacion.cargando && !estadoAutenticacion.usuario);
 
 function Estrellas({ nota }) {
-  return h('span', { class: 'ju-stars', role: 'img', 'aria-label': 'Rated ' + nota + ' out of 5' },
+  return h('span', { class: 'ju-stars', role: 'img', 'aria-label': t('jugador.nota', { n: nota }) },
     [1, 2, 3, 4, 5].map((n) => h('i', { class: ['pi', n <= nota ? 'pi-star-fill' : 'pi-star'] })));
 }
 Estrellas.props = ['nota'];
@@ -169,18 +170,18 @@ const salas = computed(() => {
   const lista = SALAS.map((estado) => ({
     clave: estado, estado, titulo: STATUS_META[estado].label, juegos: juegos.filter((j) => j.status === estado),
   }));
-  lista.push({ clave: 'otros', estado: null, titulo: 'Also on the wall', juegos: juegos.filter((j) => !SALAS.includes(j.status)) });
+  lista.push({ clave: 'otros', estado: null, titulo: t('jugador.tambien'), juegos: juegos.filter((j) => !SALAS.includes(j.status)) });
   return lista.filter((sala) => sala.juegos.length);
 });
 
 const resumen = computed(() => salas.value
   .filter((sala) => sala.estado)
-  .map((sala) => sala.juegos.length + ' ' + sala.titulo.toLowerCase())
+  .map((sala) => t('perfil.resumen.' + sala.estado, { n: sala.juegos.length }))
   .join(', '));
 
 const media = computed(() => {
   const notas = galeria.value.reviews.map((r) => r.rating);
-  return (Math.round(notas.reduce((a, b) => a + b, 0) / notas.length * 10) / 10).toString();
+  return numero(Math.round(notas.reduce((a, b) => a + b, 0) / notas.length * 10) / 10, { maximumFractionDigits: 1 });
 });
 
 // hasta tres obras con 4 o 5 estrellas y portada; a igual nota, la reseña
@@ -227,7 +228,7 @@ async function compartir() {
   const url = window.location.origin + '/u/' + galeria.value.nickname;
   // el menu de compartir del movil; en escritorio se copia el enlace
   if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ title: '@' + galeria.value.nickname + ' on Game Rank', url }); } catch (e) { /* cancelado */ }
+    try { await navigator.share({ title: t('jugador.compartirTitulo', { apodo: galeria.value.nickname }), url }); } catch (e) { /* cancelado */ }
     return;
   }
   try {

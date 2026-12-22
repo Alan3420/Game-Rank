@@ -3,13 +3,13 @@
     <div class="tr-shell">
 
       <header class="tr-head">
-        <h1 class="tr-title">Trends</h1>
+        <h1 class="tr-title">{{ $t('tendencias.titulo') }}</h1>
         <p class="tr-lead-text">
-          What Game Rank players are hanging, rating and writing about.
+          {{ $t('tendencias.entrada') }}
         </p>
       </header>
 
-      <nav v-subrayado class="tr-index" aria-label="Rankings">
+      <nav v-subrayado class="tr-index" :aria-label="$t('tendencias.indice')">
         <a v-for="sala in salas" :key="sala.key" :href="'#tr-' + sala.slug" class="tr-index__link"
           :aria-current="actual === sala.key ? 'true' : null" @click.prevent="irA(sala)">
           {{ sala.titulo }}
@@ -17,8 +17,8 @@
       </nav>
 
       <div v-if="error" class="tr-error" role="alert">
-        <p>{{ error }}</p>
-        <button type="button" class="tr-btn" @click="cargar">Try again</button>
+        <p>{{ $t(error) }}</p>
+        <button type="button" class="tr-btn" @click="cargar">{{ $t('tendencias.reintentar') }}</button>
       </div>
 
       <div v-else class="tr-rooms" :aria-busy="loading ? 'true' : 'false'">
@@ -42,7 +42,7 @@
           </div>
 
           <p v-else-if="!sala.juegos.length" class="tr-empty">
-            Not enough activity for this ranking yet. It fills up as players hang and review games.
+            {{ $t('tendencias.vacia') }}
           </p>
 
           <template v-else>
@@ -54,7 +54,7 @@
               </span>
               <span class="tr-first__text">
                 <span class="tr-first__rank" aria-hidden="true">1</span>
-                <span class="sr-only">Place 1: </span>
+                <span class="sr-only">{{ $t('tendencias.puesto1') }}</span>
                 <span class="tr-first__name">{{ sala.juegos[0].name }}</span>
                 <span class="tr-first__stat">
                   <strong class="tr-cifra">{{ valorDe(sala.key, sala.juegos[0]) }}</strong>
@@ -73,7 +73,7 @@
             <ol class="tr-list">
               <li v-for="(juego, i) in sala.juegos.slice(1)" :key="juego.id">
                 <router-link v-obra="juego" :to="'/game/' + juego.id" class="tr-row">
-                  <span class="tr-row__rank"><span class="sr-only">Place </span>{{ sala.puestos[i + 1] }}</span>
+                  <span class="tr-row__rank"><span class="sr-only">{{ $t('tendencias.puesto') }}</span>{{ sala.puestos[i + 1] }}</span>
                   <span class="tr-row__thumb">
                     <GameImage :src="juego.imge_url" variant="thumb" alt="" width="96" height="64" />
                   </span>
@@ -83,7 +83,7 @@
                       <span v-if="estadoDe(juego.id)" class="tr-owned cw-frame" :class="'cw-frame--' + estadoDe(juego.id)">
                         {{ STATUS_META[estadoDe(juego.id)].label }}
                       </span>
-                      <span v-else>{{ anioDe(juego) || 'TBA' }}</span>
+                      <span v-else>{{ anioDe(juego) || $t('tendencias.sinFecha') }}</span>
                     </span>
                   </span>
                   <span class="tr-row__stat">

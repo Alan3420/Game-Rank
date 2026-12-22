@@ -3,16 +3,16 @@
 
     <!-- Cabecera -->
     <header class="terminos-hero">
-      <h1>Terms and Conditions</h1>
-      <p>Last updated December 20, 2026 · 11 sections · Read with our
-        <router-link to="/privacidad" class="terminos-inline-link">Privacy Policy</router-link></p>
+      <h1>{{ $t('legal.terminos.titulo') }}</h1>
+      <p>{{ $t('legal.terminos.fecha') }}
+        <router-link to="/privacidad" class="terminos-inline-link">{{ $t('legal.terminos.enlace') }}</router-link></p>
     </header>
 
     <div class="terminos-layout">
 
       <!-- TOC lateral -->
       <aside class="terminos-toc">
-        <h2 id="toc-title" class="toc-title">Contents</h2>
+        <h2 id="toc-title" class="toc-title">{{ $t('legal.contenido') }}</h2>
         <nav aria-labelledby="toc-title">
           <a
             v-for="seccion in secciones"
@@ -30,7 +30,230 @@
       </aside>
 
       <!-- Contenido -->
-      <article class="terminos-content">
+      <article v-if="$idioma.actual === 'es'" class="terminos-content">
+
+        <section id="aceptacion" class="terminos-section">
+          <div class="section-num">01</div>
+          <h2>Aceptación de los términos</h2>
+          <p>
+            Al acceder a Game Rank o usarlo (en adelante, «la Plataforma»), aceptas quedar vinculado por estos
+            Términos y condiciones y por nuestra
+            <router-link to="/privacidad" class="terminos-inline-link">Política de privacidad</router-link>. Si no estás de acuerdo con
+            alguna de estas disposiciones, no uses la Plataforma.
+          </p>
+          <p>
+            Estos términos se aplican a todos los visitantes, a los usuarios registrados y a cualquier persona que acceda
+            a los servicios que ofrece Game Rank o los use.
+          </p>
+        </section>
+
+        <section id="descripcion" class="terminos-section">
+          <div class="section-num">02</div>
+          <h2>Descripción del servicio</h2>
+          <p>
+            Game Rank es una plataforma dedicada a catalogar, puntuar y descubrir videojuegos.
+            Entre los servicios que ofrecemos están:
+          </p>
+          <ul class="terminos-list">
+            <li>Exploración de un amplio catálogo de videojuegos con información detallada.</li>
+            <li>Sistema de puntuaciones y reseñas hecho por la comunidad.</li>
+            <li>Gestión de colecciones personales y listas de favoritos.</li>
+            <li>Seguimiento del estado de cada juego (pendiente, jugando, en pausa y completado).</li>
+            <li>Información sobre los próximos lanzamientos del sector.</li>
+            <li>Recomendaciones personales a partir de los juegos de tu colección.</li>
+            <li>Comparación frente a frente de dos juegos, páginas de estudios, editoras y creadores, y un calendario «Tal día como hoy» de lanzamientos.</li>
+            <li>Un reto diario para adivinar un juego a partir de una imagen parcial.</li>
+          </ul>
+          <p>
+            La información de los videojuegos se obtiene a través de la API de RAWG (rawg.io), un
+            servicio externo sobre el que Game Rank no tiene control editorial. Nos reservamos el derecho de ampliar,
+            modificar o retirar cualquiera de estos servicios en cualquier momento.
+          </p>
+        </section>
+
+        <section id="cuenta" class="terminos-section">
+          <div class="section-num">03</div>
+          <h2>Registro y cuenta de usuario</h2>
+          <p>
+            Para acceder a todas las funciones de Game Rank hay que crear una cuenta. Al hacerlo,
+            te comprometes a:
+          </p>
+          <ul class="terminos-list">
+            <li>Dar información veraz, completa y actualizada durante el registro.</li>
+            <li>Mantener la confidencialidad de tus credenciales de acceso (correo electrónico y contraseña).</li>
+            <li>Avisarnos de inmediato de cualquier uso no autorizado de tu cuenta.</li>
+            <li>Responder en exclusiva de todas las actividades realizadas con tu cuenta.</li>
+            <li>No transferir, ceder ni compartir el acceso a tu cuenta con terceros.</li>
+          </ul>
+          <p>
+            Game Rank se reserva el derecho de suspender o eliminar las cuentas que incumplan estos términos,
+            sin previo aviso y sin obligación de reembolso alguno.
+          </p>
+        </section>
+
+        <section id="uso-aceptable" class="terminos-section">
+          <div class="section-num">04</div>
+          <h2>Uso aceptable</h2>
+          <p>
+            Al usar Game Rank, te comprometes a no llevar a cabo ninguna de estas conductas:
+          </p>
+          <ul class="terminos-list">
+            <li>Publicar contenido falso, engañoso, difamatorio, obsceno, ofensivo o que vulnere derechos de terceros.</li>
+            <li>Acosar, amenazar o intimidar a otros usuarios de la Plataforma.</li>
+            <li>Intentar acceder sin autorización a sistemas, cuentas o datos de la Plataforma.</li>
+            <li>Usar bots, scrapers u otras herramientas automáticas para extraer contenido de Game Rank.</li>
+            <li>Interferir en la integridad o el rendimiento de la Plataforma, o alterarlos.</li>
+            <li>Publicar spam, publicidad no solicitada o contenido repetitivo de forma masiva.</li>
+            <li>Suplantar a otra persona o entidad.</li>
+            <li>Realizar cualquier actividad que infrinja la legislación aplicable.</li>
+          </ul>
+        </section>
+
+        <section id="contenido-usuario" class="terminos-section">
+          <div class="section-num">05</div>
+          <h2>Contenido de los usuarios</h2>
+          <p>
+            Game Rank permite a los usuarios publicar reseñas, puntuaciones y otros contenidos (en conjunto,
+            «Contenido de usuario»). Al publicar ese contenido, declaras y garantizas que:
+          </p>
+          <ul class="terminos-list">
+            <li>Eres titular del contenido o tienes los derechos necesarios para publicarlo.</li>
+            <li>El contenido no vulnera derechos de propiedad intelectual, la intimidad ni ningún otro derecho de terceros.</li>
+            <li>El contenido es auténtico, refleja tu opinión personal y no ha sido inventado ni incentivado de forma artificial.</li>
+          </ul>
+          <p>
+            Al publicar contenido en Game Rank, nos concedes una licencia no exclusiva, gratuita, mundial
+            y sublicenciable para usar, reproducir, modificar, distribuir y mostrar ese contenido en el
+            contexto de la Plataforma. Nos reservamos el derecho de retirar cualquier contenido que
+            consideremos inapropiado o que incumpla estos términos, sin necesidad de justificarlo antes.
+          </p>
+        </section>
+
+        <section id="propiedad" class="terminos-section">
+          <div class="section-num">06</div>
+          <h2>Propiedad intelectual y atribución del contenido</h2>
+          <p>
+            Todo el contenido sobre videojuegos que se muestra en Game Rank, incluidos títulos, descripciones,
+            portadas, fechas de lanzamiento, géneros, plataformas y otros metadatos, lo
+            proporciona íntegramente <strong>RAWG Video Games Database</strong>
+            (<a href="https://rawg.io" target="_blank" rel="noopener noreferrer" class="terminos-inline-link">rawg.io</a>),
+            un servicio externo de terceros.
+          </p>
+          <p>
+            Game Rank actúa solo como plataforma para mostrar y organizar esa información.
+            No generamos ni verificamos el contenido sobre videojuegos, ni respondemos de su exactitud, integridad o
+            actualidad. Todos los derechos sobre esos datos pertenecen a RAWG y a los
+            respectivos titulares de la propiedad intelectual (desarrolladoras y editoras de videojuegos).
+          </p>
+          <p>
+            Los elementos propios de Game Rank (diseño de la interfaz, código fuente, logotipo y textos editoriales
+            escritos por el equipo) están protegidos por la legislación de propiedad intelectual aplicable
+            y no pueden reproducirse ni distribuirse sin autorización expresa.
+          </p>
+          <div class="terminos-attribution-note">
+            <i aria-hidden="true" class="pi pi-database"></i>
+            <div>
+              <strong>Datos de videojuegos proporcionados por RAWG</strong>
+              <span>Game Rank usa la API de RAWG para obtener información sobre videojuegos. RAWG es la titular
+              de esa base de datos y su uso está sujeto a las condiciones de servicio de RAWG.</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="privacidad" class="terminos-section">
+          <div class="section-num">07</div>
+          <h2>Privacidad y datos personales</h2>
+          <p>
+            Game Rank trata solo los datos personales necesarios para prestar el servicio: el nombre, los
+            apellidos, el apodo y el correo electrónico que nos das al registrarte, y las reseñas,
+            puntuaciones y la colección que creas. Qué recogemos, para qué, quién más interviene y cuánto tiempo lo
+            conservamos se explica en detalle en la
+            <router-link to="/privacidad" class="terminos-inline-link">Política de privacidad</router-link>,
+            que forma parte de estos Términos.
+          </p>
+          <p>
+            En resumen, nos comprometemos a:
+          </p>
+          <ul class="terminos-list">
+            <li>No vender, alquilar ni ceder tus datos personales a terceros con fines comerciales.</li>
+            <li>Aplicar medidas de seguridad técnicas y organizativas adecuadas para proteger tu información.</li>
+            <li>Guardar solo los datos necesarios para prestar el servicio.</li>
+            <li>Respetar tus derechos de acceso, rectificación y supresión de tus datos mediante el borrado de cuenta disponible en tu perfil.</li>
+          </ul>
+          <p>
+            Las contraseñas se guardan como un hash de un solo sentido, así que nadie, ni siquiera nosotros, puede leerlas. Game Rank no
+            guarda datos de pago, porque la Plataforma es totalmente gratuita.
+          </p>
+        </section>
+
+        <section id="responsabilidad" class="terminos-section">
+          <div class="section-num">08</div>
+          <h2>Limitación de responsabilidad</h2>
+          <p>
+            Game Rank se ofrece «tal cual» y «según disponibilidad». No garantizamos que la Plataforma
+            esté libre de errores o interrupciones, ni que los datos mostrados sean siempre exactos o estén actualizados.
+          </p>
+          <p>
+            En la máxima medida permitida por la legislación aplicable, Game Rank no responderá de:
+          </p>
+          <ul class="terminos-list">
+            <li>Pérdidas indirectas, incidentales o derivadas del uso de la Plataforma o de la imposibilidad de usarla.</li>
+            <li>Inexactitudes en la información sobre videojuegos obtenida a través de servicios de terceros.</li>
+            <li>El contenido publicado por otros usuarios de la Plataforma.</li>
+            <li>Interrupciones temporales del servicio por mantenimiento, actualizaciones o causas de fuerza mayor.</li>
+          </ul>
+        </section>
+
+        <section id="modificaciones" class="terminos-section">
+          <div class="section-num">09</div>
+          <h2>Cambios en el servicio y en los términos</h2>
+          <p>
+            Game Rank se reserva el derecho de modificar estos Términos y condiciones en cualquier momento.
+            Los cambios surten efecto desde que se publican en esta página, y la fecha de la
+            parte superior muestra siempre la última revisión, así que consúltala de vez en cuando.
+          </p>
+          <p>
+            Seguir usando Game Rank después de publicarse los cambios implica aceptar los
+            nuevos términos. Si no estás de acuerdo con ellos, debes dejar de usar la Plataforma
+            y puedes borrar tu cuenta desde tu perfil.
+          </p>
+        </section>
+
+        <section id="terminacion" class="terminos-section">
+          <div class="section-num">10</div>
+          <h2>Baja de la cuenta</h2>
+          <p>
+            Puedes borrar tu cuenta en cualquier momento desde tu perfil de usuario. Borrar
+            la cuenta supone eliminar para siempre todos los datos asociados, incluidas
+            las reseñas, puntuaciones, colecciones y favoritos. Esta acción no se puede deshacer.
+          </p>
+          <p>
+            Game Rank puede suspender o cancelar tu cuenta sin previo aviso si considera que has incumplido
+            estos Términos y condiciones o si tu comportamiento perjudica a la comunidad
+            o al buen funcionamiento de la Plataforma.
+          </p>
+        </section>
+
+        <section id="contacto" class="terminos-section">
+          <div class="section-num">11</div>
+          <h2>Contacto</h2>
+          <p>
+            Si tienes preguntas, dudas o sugerencias sobre estos Términos y condiciones,
+            puedes contactar con nosotros a través del repositorio del proyecto en GitHub:
+          </p>
+          <a href="https://github.com/Alan3420" target="_blank" rel="noopener noreferrer" class="terminos-contact-link">
+            <i aria-hidden="true" class="pi pi-github"></i>
+            github.com/Alan3420
+          </a>
+        </section>
+
+        <p class="terminos-footer-note">
+          Estos términos se redactaron por primera vez el 15 de mayo de 2026 y se revisaron por última vez el 20 de diciembre de 2026.
+          Se aplican a todos los usuarios de Game Rank desde esa fecha.
+        </p>
+
+      </article>
+      <article v-else class="terminos-content">
 
         <section id="aceptacion" class="terminos-section">
           <div class="section-num">01</div>
@@ -268,20 +491,27 @@ export default {
 
   data() {
     return {
-      secciones: [
-        { id: 'aceptacion',      num: '01', titulo: 'Acceptance' },
-        { id: 'descripcion',     num: '02', titulo: 'Description of Service' },
-        { id: 'cuenta',          num: '03', titulo: 'Registration & Account' },
-        { id: 'uso-aceptable',   num: '04', titulo: 'Acceptable Use' },
-        { id: 'contenido-usuario', num: '05', titulo: 'User Content' },
-        { id: 'propiedad',       num: '06', titulo: 'Intellectual Property' },
-        { id: 'privacidad',      num: '07', titulo: 'Privacy & Data' },
-        { id: 'responsabilidad', num: '08', titulo: 'Limitation of Liability' },
-        { id: 'modificaciones',  num: '09', titulo: 'Modifications' },
-        { id: 'terminacion',     num: '10', titulo: 'Account Termination' },
-        { id: 'contacto',        num: '11', titulo: 'Contact' }
+      seccionesBase: [
+        { id: 'aceptacion', num: '01', clave: 'aceptacion' },
+        { id: 'descripcion', num: '02', clave: 'descripcion' },
+        { id: 'cuenta', num: '03', clave: 'cuenta' },
+        { id: 'uso-aceptable', num: '04', clave: 'usoAceptable' },
+        { id: 'contenido-usuario', num: '05', clave: 'contenidoUsuario' },
+        { id: 'propiedad', num: '06', clave: 'propiedad' },
+        { id: 'privacidad', num: '07', clave: 'privacidad' },
+        { id: 'responsabilidad', num: '08', clave: 'responsabilidad' },
+        { id: 'modificaciones', num: '09', clave: 'modificaciones' },
+        { id: 'terminacion', num: '10', clave: 'terminacion' },
+        { id: 'contacto', num: '11', clave: 'contacto' }
       ]
     };
+  },
+
+  computed: {
+    // el titulo de cada seccion del indice cambia con el idioma
+    secciones() {
+      return this.seccionesBase.map((s) => Object.assign({ titulo: this.$t('legal.terminos.secciones.' + s.clave) }, s));
+    }
   }
 };
 </script>

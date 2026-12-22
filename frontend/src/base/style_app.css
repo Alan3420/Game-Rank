@@ -345,7 +345,14 @@
 }
 
 /* en movil la cabecera solo lleva el simbolo; el enlace ya se llama
-   "Game Rank home" para los lectores de pantalla */
+   "Game Rank home" para los lectores de pantalla. Con sesion pasa ya en
+   tableta, para que el buscador no se quede sin sitio */
+@media (max-width: 920px) {
+  .sh-top .sh-mark:has(+ .sh-nav) > span {
+    display: none;
+  }
+}
+
 @media (max-width: 520px) {
   .sh-top .sh-mark > span {
     display: none;
@@ -419,11 +426,14 @@
 /* boton del buscador y tema en el menu: solo existen en movil */
 .sh-search-toggle,
 .sh-menu__item--theme,
+.sh-menu__item--idioma,
 .sh-menu__item--puzzle {
   display: none;
 }
 
-@media (max-width: 560px) {
+/* el reto pasa al menu de la cuenta antes de que el buscador se quede
+   sin sitio: en espanol los enlaces ocupan unos 40px mas */
+@media (max-width: 1000px) {
   .sh-nav__link--puzzle {
     display: none;
   }
@@ -476,11 +486,13 @@
     display: grid;
   }
 
-  .sh-theme:not(.sh-theme--guest) {
+  .sh-theme:not(.sh-theme--guest),
+  .sh-idioma:not(.sh-idioma--guest) {
     display: none;
   }
 
-  .sh-menu__item--theme {
+  .sh-menu__item--theme,
+  .sh-menu__item--idioma {
     display: flex;
   }
 
@@ -533,7 +545,9 @@
   }
 }
 
-@media (max-width: 380px) {
+/* hasta 430px: en espanol los tres enlaces son mas largos y sin esto
+   la fila se parte en dos */
+@media (max-width: 430px) {
   .sh-mark {
     font-size: 1.125rem;
   }
@@ -544,14 +558,14 @@
   }
 
   .sh-nav__link {
-    padding-left: 4px;
-    padding-right: 4px;
+    padding-left: 3px;
+    padding-right: 3px;
     font-size: 0.8125rem;
   }
 
   .sh-nav__link::after {
-    left: 4px;
-    right: 4px;
+    left: 3px;
+    right: 3px;
   }
 
   .sh-tools {
@@ -563,6 +577,18 @@
   .sh-top__row {
     padding-left: 12px;
     padding-right: 12px;
+    column-gap: 4px;
+  }
+
+  .sh-nav__link {
+    padding-left: 2px;
+    padding-right: 2px;
+    font-size: 0.75rem;
+  }
+
+  .sh-nav__link::after {
+    left: 2px;
+    right: 2px;
   }
 
   .sh-icon-btn,

@@ -4,7 +4,7 @@
   <Teleport to="body">
     <Transition name="despedida">
       <div v-if="despedida.activa" ref="raiz" class="dp cw-scope" tabindex="-1">
-        <p class="dp__sr" role="status">You've signed out.</p>
+        <p class="dp__sr" role="status">{{ $t('varios.carga.despedida') }}</p>
         <div class="dp__sala" aria-hidden="true">
           <svg class="dp__mark" viewBox="0 -18.48 234.32 194.48" focusable="false">
             <defs>

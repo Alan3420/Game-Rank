@@ -6,8 +6,8 @@
           :style="{ transformOrigin: (reto.focus.x * 100) + '% ' + (reto.focus.y * 100) + '%' }" />
       </span>
       <span class="br-text">
-        <span class="br-kicker">Daily puzzle · No. {{ reto.number }}</span>
-        <span id="br-title" class="br-title">Name the work</span>
+        <span class="br-kicker">{{ t('inicio.reto.numero', { n: reto.number }) }}</span>
+        <span id="br-title" class="br-title">{{ t('inicio.reto.titulo') }}</span>
         <span class="br-line">{{ linea }}</span>
       </span>
       <span class="br-cta">
@@ -19,6 +19,7 @@
 </template>
 
 <script setup>
+import { t } from '../../i18n/index.js';
 import { computed, ref, onMounted } from 'vue';
 import { imagenRawg } from '../../utils/rawgImagen.js';
 import { obtenerReto } from '../../services/talDia.js';
@@ -36,20 +37,20 @@ const stats = computed(() => (reto.value ? estadisticasDesdeServidor(reto.value.
 
 const linea = computed(() => {
   const p = partida.value;
-  if (!p || (!p.intentos.length && p.estado === 'jugando')) return 'Six guesses, one detail. A new work every day.';
-  if (p.estado === 'jugando') return 'Guess ' + (p.intentos.length + 1) + ' of ' + reto.value.attempts + ' is waiting.';
+  if (!p || (!p.intentos.length && p.estado === 'jugando')) return t('inicio.reto.lema');
+  if (p.estado === 'jugando') return t('inicio.reto.espera', { intento: p.intentos.length + 1, total: reto.value.attempts });
   if (p.estado === 'ganada') {
-    const racha = stats.value && stats.value.racha > 1 ? ' · Streak ' + stats.value.racha : '';
-    return 'Named in ' + p.intentos.length + racha + '. The next one arrives at midnight.';
+    const racha = stats.value && stats.value.racha > 1 ? t('inicio.reto.racha', { n: stats.value.racha }) : '';
+    return t('inicio.reto.acertado', { n: p.intentos.length, racha });
   }
-  return 'This one got away. The next one arrives at midnight.';
+  return t('inicio.reto.escapado');
 });
 
 const accion = computed(() => {
   const p = partida.value;
-  if (!p || (!p.intentos.length && p.estado === 'jugando')) return 'Play';
-  if (p.estado === 'jugando') return 'Continue';
-  return 'Your result';
+  if (!p || (!p.intentos.length && p.estado === 'jugando')) return t('inicio.reto.jugar');
+  if (p.estado === 'jugando') return t('inicio.reto.seguir');
+  return t('inicio.reto.resultado');
 });
 
 onMounted(async () => {

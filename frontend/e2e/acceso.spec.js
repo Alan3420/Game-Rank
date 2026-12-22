@@ -87,7 +87,8 @@ test('iniciar sesion guarda el token y vuelve a la pagina pedida', async ({ page
   await page.locator('#passwd').fill('analytical1');
   await page.locator('#passwd').press('Enter');
 
-  await expect(page).toHaveURL(/\/compare$/, { timeout: 20_000 });
+  // por la ruta, no por el final de la URL: /login?redirect=/compare tambien acaba en /compare
+  await expect(page).toHaveURL((url) => url.pathname === '/compare', { timeout: 20_000 });
   expect(await page.evaluate(() => localStorage.getItem('token'))).toBe(TOKEN);
   const login = llamadas.find((l) => l.ruta === '/user/login');
   expect(login.cuerpo).toEqual({ email: 'ada@gmail.com', password: 'analytical1' });

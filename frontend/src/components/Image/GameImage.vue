@@ -1,7 +1,7 @@
 <template>
   <img
     :src="imagenActual"
-    :alt="alt"
+    :alt="alt === null ? $t('varios.imagen') : alt"
     :class="imageClass"
     :width="width"
     :height="height"
@@ -40,7 +40,7 @@ export default {
     },
     alt: {
       type: String,
-      default: 'Game Image'
+      default: null
     },
     imageClass: {
       type: String,

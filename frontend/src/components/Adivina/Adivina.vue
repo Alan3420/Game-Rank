@@ -14,7 +14,7 @@
     <div class="nw-shell">
 
       <div v-if="cargando" class="nw-layout" aria-busy="true">
-        <span class="sr-only" role="status">Loading today's puzzle</span>
+        <span class="sr-only" role="status">{{ $t('adivina.cargando') }}</span>
         <Skeleton class="nw-skel-canvas" radius="2px" />
         <div class="nw-skel-panel">
           <Skeleton width="40%" height="0.9rem" radius="2px" />
@@ -24,9 +24,9 @@
       </div>
 
       <div v-else-if="error" class="nw-error" role="alert">
-        <h1 class="nw-title">Name the work</h1>
-        <p class="nw-muted">Today's puzzle could not be prepared. Try again in a moment.</p>
-        <button type="button" class="nw-btn" @click="cargar">Try again</button>
+        <h1 class="nw-title">{{ $t('adivina.titulo') }}</h1>
+        <p class="nw-muted">{{ $t('adivina.errorTexto') }}</p>
+        <button type="button" class="nw-btn" @click="cargar">{{ $t('adivina.reintentar') }}</button>
       </div>
 
       <div v-else-if="reto" class="nw-layout">
@@ -51,38 +51,38 @@
                 <span class="nw-plaque__year">{{ (partida.respuesta.release_date || '').slice(0, 4) }}</span>
               </template>
               <template v-else>
-                <span class="nw-plaque__name nw-plaque__name--hidden">Untitled</span>
-                <span class="nw-plaque__year">{{ zoom > 1 ? 'Detail, ' + zoom.toFixed(1) + '×' : 'Full view' }}</span>
+                <span class="nw-plaque__name nw-plaque__name--hidden">{{ $t('adivina.sinTitulo') }}</span>
+                <span class="nw-plaque__year">{{ zoom > 1 ? $t('adivina.detalle', { n: $n(zoom, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }) : $t('adivina.completa') }}</span>
               </template>
             </figcaption>
           </figure>
 
           <figure v-if="segundaVisible" class="nw-second">
             <img :src="imagenRawg(reto.screenshots[1], 'wide')" alt="" decoding="async" />
-            <figcaption class="nw-muted">Another view</figcaption>
+            <figcaption class="nw-muted">{{ $t('adivina.otraVista') }}</figcaption>
           </figure>
         </div>
 
           <!-- intentos -->
           <section v-if="partida.intentos.length" class="nw-block nw-block--guesses" aria-labelledby="nw-guesses-title">
-            <h2 id="nw-guesses-title" class="nw-h3">Your guesses</h2>
+            <h2 id="nw-guesses-title" class="nw-h3">{{ $t('adivina.tusIntentos') }}</h2>
             <ol class="nw-guesses">
               <li v-for="(intento, i) in partida.intentos" :key="i" class="nw-guess" :class="{ 'is-right': intento.correcto }">
                 <span class="nw-guess__n">{{ i + 1 }}</span>
                 <span class="nw-guess__body">
-                  <span class="nw-guess__name">{{ intento.pase ? 'Passed' : intento.nombre }}</span>
+                  <span class="nw-guess__name">{{ intento.pase ? $t('adivina.pasado') : intento.nombre }}</span>
                   <span v-if="intento.pista" class="nw-guess__hints">
                     <span v-if="intento.pista.target_year" class="nw-chip" :class="{ 'is-match': intento.pista.target_year === 'same' }">
                       {{ textoAño(intento.pista) }}
                     </span>
                     <span class="nw-chip" :class="{ 'is-match': intento.pista.shared_genres.length }">
-                      {{ intento.pista.shared_genres.length ? 'Shares ' + intento.pista.shared_genres.join(', ') : 'No genre in common' }}
+                      {{ intento.pista.shared_genres.length ? $t('adivina.comparte', { lista: generosDe(intento.pista) }) : $t('adivina.sinGenero') }}
                     </span>
                     <span class="nw-chip" :class="{ 'is-match': intento.pista.same_studio }">
-                      {{ intento.pista.same_studio ? 'Same studio' : 'Different studio' }}
+                      {{ intento.pista.same_studio ? $t('adivina.mismoEstudio') : $t('adivina.otroEstudio') }}
                     </span>
                   </span>
-                  <span v-else-if="intento.correcto" class="nw-guess__hints"><span class="nw-chip is-match">Correct</span></span>
+                  <span v-else-if="intento.correcto" class="nw-guess__hints"><span class="nw-chip is-match">{{ $t('adivina.correcto') }}</span></span>
                 </span>
               </li>
             </ol>
@@ -91,25 +91,25 @@
 
         <!-- el panel -->
         <div class="nw-panel">
-          <p class="nw-kicker">Daily puzzle · No. {{ reto.number }}</p>
-          <h1 class="nw-title">Name the work</h1>
-          <p class="nw-lead">A detail from a well-known game. Each wrong guess steps back from the canvas and unlocks a clue.</p>
+          <p class="nw-kicker">{{ $t('adivina.kicker', { n: reto.number }) }}</p>
+          <h1 class="nw-title">{{ $t('adivina.titulo') }}</h1>
+          <p class="nw-lead">{{ $t('adivina.entrada') }}</p>
 
-          <ol class="nw-pips" :aria-label="'Guess ' + Math.min(usados + 1, reto.attempts) + ' of ' + reto.attempts">
+          <ol class="nw-pips" :aria-label="$t('adivina.intentoDe', { n: Math.min(usados + 1, reto.attempts), total: reto.attempts })">
             <li v-for="n in reto.attempts" :key="n" class="nw-pip" :class="claseDePip(n - 1)"></li>
           </ol>
 
           <!-- jugando -->
           <template v-if="!terminada && !sinIntentos">
-            <BuscadorJuego :enfocar="enfocarCampo" :excluir="idsProbados" etiqueta="Your guess" placeholder="Type a game's name" @elegir="adivinar" />
+            <BuscadorJuego :enfocar="enfocarCampo" :excluir="idsProbados" :etiqueta="$t('adivina.tuIntento')" :placeholder="$t('adivina.escribe')" @elegir="adivinar" />
             <div class="nw-actions">
-              <button type="button" class="nw-text-btn" :disabled="enviando" @click="pasar">Pass and see a clue</button>
-              <button type="button" class="nw-text-btn nw-text-btn--quiet" :disabled="enviando" @click="abandonar(true)">Give up</button>
+              <button type="button" class="nw-text-btn" :disabled="enviando" @click="pasar">{{ $t('adivina.pasar') }}</button>
+              <button type="button" class="nw-text-btn nw-text-btn--quiet" :disabled="enviando" @click="abandonar(true)">{{ $t('adivina.rendirse') }}</button>
             </div>
           </template>
           <!-- se gastaron los intentos pero la respuesta no llego (sin red) -->
           <div v-else-if="!terminada" class="nw-actions">
-            <button type="button" class="nw-btn" :disabled="enviando" @click="abandonar(false)">Reveal the answer</button>
+            <button type="button" class="nw-btn" :disabled="enviando" @click="abandonar(false)">{{ $t('adivina.revelar') }}</button>
           </div>
           <p v-if="aviso && !terminada" class="nw-notice" role="alert">
             <i aria-hidden="true" class="pi pi-info-circle"></i>{{ aviso }}
@@ -117,22 +117,22 @@
 
           <!-- terminada -->
           <div v-if="terminada" ref="resultado" class="nw-result" role="status" tabindex="-1">
-            <p class="nw-result__line">{{ partida.estado === 'ganada' ? fraseVictoria : 'It was ' + (partida.respuesta ? partida.respuesta.name : 'this one') + '.' }}</p>
-            <router-link v-if="partida.respuesta" :to="'/game/' + partida.respuesta.id" class="nw-text-btn">Open its page</router-link>
+            <p class="nw-result__line">{{ partida.estado === 'ganada' ? fraseVictoria : $t('adivina.era', { nombre: partida.respuesta ? partida.respuesta.name : $t('adivina.esteJuego') }) }}</p>
+            <router-link v-if="partida.respuesta" :to="'/game/' + partida.respuesta.id" class="nw-text-btn">{{ $t('adivina.abrirFicha') }}</router-link>
           </div>
 
           <p class="sr-only" aria-live="polite">{{ anuncio }}</p>
 
           <!-- pistas -->
           <section class="nw-block nw-block--clues" aria-labelledby="nw-clues-title">
-            <h2 id="nw-clues-title" class="nw-h3">Clues</h2>
+            <h2 id="nw-clues-title" class="nw-h3">{{ $t('adivina.pistas') }}</h2>
             <dl class="nw-clues">
               <div v-for="(pista, i) in pistas" :key="pista.clave" class="nw-clue" :class="{ 'is-open': pistaAbierta(i) }">
                 <dt>{{ pista.etiqueta }}</dt>
                 <dd v-if="pistaAbierta(i)">{{ pista.valor }}</dd>
                 <dd v-else class="nw-clue__locked">
                   <i aria-hidden="true" class="pi pi-lock"></i>
-                  After {{ i + 1 }} {{ i === 0 ? 'guess' : 'guesses' }}
+                  {{ $t('adivina.trasIntentos', { n: i + 1 }) }}
                 </dd>
               </div>
             </dl>
@@ -141,22 +141,22 @@
 
           <!-- estadisticas al terminar -->
           <section v-if="terminada" class="nw-block nw-block--stats" aria-labelledby="nw-stats-title">
-            <h2 id="nw-stats-title" class="nw-h3">Your record</h2>
+            <h2 id="nw-stats-title" class="nw-h3">{{ $t('adivina.historial') }}</h2>
             <dl class="nw-stats">
-              <div><dt>Played</dt><dd>{{ stats.jugadas }}</dd></div>
-              <div><dt>Won</dt><dd>{{ stats.jugadas ? Math.round(stats.ganadas * 100 / stats.jugadas) : 0 }}%</dd></div>
-              <div><dt>Streak</dt><dd>{{ stats.racha }}</dd></div>
-              <div><dt>Best streak</dt><dd>{{ stats.mejorRacha }}</dd></div>
+              <div><dt>{{ $t('adivina.jugadas') }}</dt><dd>{{ $n(stats.jugadas) }}</dd></div>
+              <div><dt>{{ $t('adivina.ganadas') }}</dt><dd>{{ $t('adivina.pct', { n: stats.jugadas ? Math.round(stats.ganadas * 100 / stats.jugadas) : 0 }) }}</dd></div>
+              <div><dt>{{ $t('adivina.racha') }}</dt><dd>{{ $n(stats.racha) }}</dd></div>
+              <div><dt>{{ $t('adivina.mejorRacha') }}</dt><dd>{{ $n(stats.mejorRacha) }}</dd></div>
             </dl>
-            <ol class="nw-dist" aria-label="Wins by number of guesses">
+            <ol class="nw-dist" :aria-label="$t('adivina.reparto')">
               <li v-for="(cuenta, i) in stats.reparto" :key="i" :class="{ 'is-today': partida.estado === 'ganada' && usados === i + 1 }">
                 <span class="nw-dist__n">{{ i + 1 }}</span>
                 <span class="nw-dist__bar" :style="{ '--w': cuenta / maxReparto }"><span>{{ cuenta }}</span></span>
               </li>
             </ol>
-            <p v-if="hoyEnGameRank" class="nw-next">Today on Game Rank: <strong class="nw-tabular">{{ hoyEnGameRank }}</strong></p>
-            <p class="nw-next">Next work in <strong class="nw-tabular">{{ cuentaAtras }}</strong></p>
-            <button type="button" class="nw-btn nw-btn--quiet" @click="copiar"><EtiquetaCopiado :hecho="copiado" texto="Copy result" texto-hecho="Copied" /></button>
+            <p v-if="hoyEnGameRank" class="nw-next">{{ $t('adivina.hoy') }} <strong class="nw-tabular">{{ hoyEnGameRank }}</strong></p>
+            <p class="nw-next">{{ $t('adivina.siguiente') }} <strong class="nw-tabular">{{ cuentaAtras }}</strong></p>
+            <button type="button" class="nw-btn nw-btn--quiet" @click="copiar"><EtiquetaCopiado :hecho="copiado" :texto="$t('adivina.copiar')" :texto-hecho="$t('adivina.copiado')" /></button>
           </section>
         </div>
 
@@ -164,12 +164,12 @@
         <dialog ref="modal" class="nw-modal" :class="{ 'is-closing': cerrando, 'nw-modal--loss': partida.estado === 'perdida' }"
           aria-labelledby="nw-modal-title" @cancel.prevent="cerrarModal" @click="clicEnFondo">
           <div class="nw-modal__inner">
-            <button type="button" class="nw-modal__close" aria-label="Close summary" @click="cerrarModal">
+            <button type="button" class="nw-modal__close" :aria-label="$t('adivina.cerrar')" @click="cerrarModal">
               <i aria-hidden="true" class="pi pi-times"></i>
             </button>
 
-            <p class="nw-modal__kicker">Daily puzzle · No. {{ reto.number }} · {{ etiquetaFinal }}</p>
-            <h2 id="nw-modal-title" class="nw-modal__title">{{ partida.estado === 'ganada' ? fraseVictoria : 'Not this time.' }}</h2>
+            <p class="nw-modal__kicker">{{ $t('adivina.kicker', { n: reto.number }) }} · {{ etiquetaFinal }}</p>
+            <h2 id="nw-modal-title" class="nw-modal__title">{{ partida.estado === 'ganada' ? fraseVictoria : $t('adivina.noEstaVez') }}</h2>
 
             <figure v-if="partida.respuesta && partida.estado === 'ganada'" class="nw-modal__work">
               <img v-if="partida.respuesta.imge_url" :src="imagenRawg(partida.respuesta.imge_url, 'crop')" alt="" decoding="async" />
@@ -179,7 +179,7 @@
               </figcaption>
             </figure>
 
-            <ol v-if="partida.intentos.length" class="nw-trail" aria-label="Your guesses">
+            <ol v-if="partida.intentos.length" class="nw-trail" :aria-label="$t('adivina.tusIntentos')">
               <li v-for="(intento, i) in partida.intentos" :key="i" :style="{ '--i': i }"
                 :class="intento.correcto ? 'is-right' : intento.pase ? 'is-pass' : 'is-wrong'">
                 <span class="nw-trail__mark" aria-hidden="true">
@@ -187,12 +187,12 @@
                 </span>
                 <span class="nw-trail__body">
                   <span class="nw-trail__name">
-                    <span class="sr-only">{{ intento.correcto ? 'Correct: ' : intento.pase ? '' : 'Wrong: ' }}</span>{{ intento.pase ? 'Passed' : intento.nombre }}
+                    <span class="sr-only">{{ intento.correcto ? $t('adivina.aciertoSr') : intento.pase ? '' : $t('adivina.falloSr') }}</span>{{ intento.pase ? $t('adivina.pasado') : intento.nombre }}
                   </span>
                   <span v-if="intento.pista" class="nw-trail__hint">
-                    {{ textoAño(intento.pista) }} · {{ intento.pista.shared_genres.length ? 'shares ' + intento.pista.shared_genres.join(', ') : 'no genre in common' }} · {{ intento.pista.same_studio ? 'same studio' : 'different studio' }}
+                    {{ textoAño(intento.pista) }} · {{ intento.pista.shared_genres.length ? $t('adivina.comparteMin', { lista: generosDe(intento.pista) }) : $t('adivina.sinGeneroMin') }} · {{ intento.pista.same_studio ? $t('adivina.mismoEstudioMin') : $t('adivina.otroEstudioMin') }}
                   </span>
-                  <span v-else-if="intento.correcto" class="nw-trail__hint">Guess {{ i + 1 }} of {{ reto.attempts }}</span>
+                  <span v-else-if="intento.correcto" class="nw-trail__hint">{{ $t('adivina.intentoDe', { n: i + 1, total: reto.attempts }) }}</span>
                 </span>
               </li>
             </ol>
@@ -202,7 +202,7 @@
               :style="{ '--n': partida.intentos.length }">
               <img v-if="partida.respuesta.imge_url" :src="imagenRawg(partida.respuesta.imge_url, 'crop')" alt="" decoding="async" />
               <figcaption>
-                <span class="nw-modal__label">The answer</span>
+                <span class="nw-modal__label">{{ $t('adivina.respuesta') }}</span>
                 <span class="nw-modal__name">{{ partida.respuesta.name }}</span>
                 <span class="nw-modal__year">{{ (partida.respuesta.release_date || '').slice(0, 4) }}</span>
               </figcaption>
@@ -210,14 +210,14 @@
 
             <div class="nw-modal__foot" :style="{ '--n': partida.intentos.length + (partida.estado === 'perdida' ? 3 : 0) }">
               <p class="nw-modal__streak">
-                {{ partida.estado === 'perdida' ? 'Streak reset' : 'Streak' }}
+                {{ partida.estado === 'perdida' ? $t('adivina.rachaPerdida') : $t('adivina.racha') }}
                 <strong v-if="partida.estado === 'ganada'" class="nw-tabular">{{ stats.racha }}</strong>
                 <span aria-hidden="true">·</span>
-                Best <strong class="nw-tabular">{{ stats.mejorRacha }}</strong>
+                {{ $t('adivina.mejor') }} <strong class="nw-tabular">{{ stats.mejorRacha }}</strong>
               </p>
               <div class="nw-modal__actions">
-                <button type="button" class="nw-btn nw-btn--quiet" @click="copiar"><EtiquetaCopiado :hecho="copiado" texto="Copy result" texto-hecho="Copied" /></button>
-                <router-link v-if="partida.respuesta" :to="'/game/' + partida.respuesta.id" class="nw-btn">Open its page</router-link>
+                <button type="button" class="nw-btn nw-btn--quiet" @click="copiar"><EtiquetaCopiado :hecho="copiado" :texto="$t('adivina.copiar')" :texto-hecho="$t('adivina.copiado')" /></button>
+                <router-link v-if="partida.respuesta" :to="'/game/' + partida.respuesta.id" class="nw-btn">{{ $t('adivina.abrirFicha') }}</router-link>
               </div>
             </div>
           </div>
@@ -237,6 +237,7 @@ import { obtenerReto, enviarIntento, enviarPase, rendirse } from '../../services
 import { fechaISO } from '../Home/peticionesHome.js';
 import { partidaVacia, estadisticasVacias, partidaDesdeServidor, estadisticasDesdeServidor, olvidarPartidasLocales } from './partida.js';
 import { lanzarConfeti } from './confeti.js';
+import { t, datoRawg } from '../../i18n';
 
 // "Name the work": reto diario de adivinar un juego por un detalle
 
@@ -263,8 +264,8 @@ const aviso = ref('');
 const idsProbados = computed(() => partida.value.intentos.filter((i) => i.id).map((i) => i.id));
 const sinIntentos = computed(() => reto.value && usados.value >= reto.value.attempts);
 const etiquetaFinal = computed(() => {
-  if (partida.value.estado === 'ganada') return 'Solved';
-  return partida.value.rendida ? 'Given up' : 'Unsolved';
+  if (partida.value.estado === 'ganada') return t('adivina.final.ganada');
+  return partida.value.rendida ? t('adivina.final.rendida') : t('adivina.final.perdida');
 });
 
 const terminada = computed(() => partida.value.estado !== 'jugando');
@@ -277,13 +278,17 @@ const segundaVisible = computed(() => reto.value && reto.value.screenshots[1] &&
 const pistas = computed(() => {
   const c = reto.value ? reto.value.clues : {};
   return [
-    { clave: 'year', etiqueta: 'Released', valor: c.year || 'Unknown' },
-    { clave: 'genres', etiqueta: 'Genres', valor: (c.genres || []).join(', ') || 'Unknown' },
-    { clave: 'platforms', etiqueta: 'Platforms', valor: c.platforms ? 'On ' + c.platforms + (c.platforms === 1 ? ' platform' : ' platforms') : 'Unknown' },
-    { clave: 'studio', etiqueta: 'Studio', valor: (c.developers || []).join(', ') || 'Unknown' },
-    { clave: 'view', etiqueta: 'Another view', valor: 'Shown beside the canvas' },
+    { clave: 'year', etiqueta: t('adivina.pista.salida'), valor: c.year || t('adivina.pista.desconocido') },
+    { clave: 'genres', etiqueta: t('adivina.pista.generos'), valor: (c.genres || []).map((g) => datoRawg('generos', g)).join(', ') || t('adivina.pista.desconocido') },
+    { clave: 'platforms', etiqueta: t('adivina.pista.plataformas'), valor: c.platforms ? t('adivina.pista.enPlataformas', { n: c.platforms }) : t('adivina.pista.desconocido') },
+    { clave: 'studio', etiqueta: t('adivina.pista.estudio'), valor: (c.developers || []).join(', ') || t('adivina.pista.desconocido') },
+    { clave: 'view', etiqueta: t('adivina.pista.otraVista'), valor: t('adivina.pista.junto') },
   ];
 });
+
+function generosDe(pista) {
+  return pista.shared_genres.map((g) => datoRawg('generos', g)).join(', ');
+}
 
 function pistaAbierta(i) {
   return terminada.value || fallos.value > i;
@@ -298,8 +303,8 @@ function claseDePip(i) {
 
 const fraseVictoria = computed(() => {
   const n = usados.value;
-  if (n === 1) return 'Named at first sight.';
-  return 'Named in ' + n + '.';
+  if (n === 1) return t('adivina.victoria1');
+  return t('adivina.victoria', { n });
 });
 
 // cifras de todos los jugadores de hoy, sin nombres; con uno solo seria
@@ -307,7 +312,7 @@ const fraseVictoria = computed(() => {
 const hoyEnGameRank = computed(() => {
   const hoy = stats.value.hoy;
   if (!hoy || hoy.players < 2) return '';
-  return hoy.players + ' players, ' + Math.round(hoy.solved * 100 / hoy.players) + '% named it';
+  return t('adivina.hoyCifras', { n: hoy.players, pct: Math.round(hoy.solved * 100 / hoy.players) });
 });
 
 const maxReparto = computed(() => Math.max(1, ...stats.value.reparto));
@@ -323,9 +328,9 @@ const cuentaAtras = computed(() => {
 });
 
 function textoAño(pista) {
-  if (pista.target_year === 'same') return 'Same year, ' + pista.year;
-  if (pista.target_year === 'earlier') return 'Older than ' + pista.year;
-  return 'Newer than ' + pista.year;
+  if (pista.target_year === 'same') return t('adivina.mismoAnio', { anio: pista.year });
+  if (pista.target_year === 'earlier') return t('adivina.anterior', { anio: pista.year });
+  return t('adivina.posterior', { anio: pista.year });
 }
 
 // el servidor devuelve la partida y las estadisticas al dia con cada jugada
@@ -337,7 +342,7 @@ function aplicar(r) {
 function alTerminar() {
   const ganada = partida.value.estado === 'ganada';
   const respuesta = partida.value.respuesta;
-  anuncio.value = ganada ? 'Correct. ' + fraseVictoria.value : 'Out of guesses. It was ' + (respuesta ? respuesta.name : '') + '.';
+  anuncio.value = ganada ? t('adivina.anuncioGana', { frase: fraseVictoria.value }) : t('adivina.anuncioPierde', { nombre: respuesta ? respuesta.name : '' });
   if (ganada) celebrar();
   else lamentar();
 }
@@ -361,7 +366,7 @@ async function jugar(peticion, textoFallo) {
   } catch (e) {
     enviando.value = false;
     if (e.response && e.response.status === 409) {
-      aviso.value = 'That move was not counted: your game changed elsewhere. It is up to date now.';
+      aviso.value = t('adivina.noContada');
       await sincronizar();
     } else {
       aviso.value = textoFallo;
@@ -438,29 +443,32 @@ function clicEnFondo(evento) {
 async function adivinar(juego) {
   if (terminada.value || enviando.value || sinIntentos.value) return;
   if (partida.value.intentos.some((i) => i.id === juego.id)) {
-    aviso.value = 'You already tried ' + juego.name + '. Pick another game.';
+    aviso.value = t('adivina.yaProbado', { nombre: juego.name });
     return;
   }
-  const r = await jugar(() => enviarIntento(fecha, juego.id), 'That guess could not be checked. Try again.');
-  if (r && !terminada.value) anuncio.value = 'Not ' + juego.name + '. A new clue is open.';
+  const r = await jugar(() => enviarIntento(fecha, juego.id), t('adivina.falloIntento'));
+  if (r && !terminada.value) anuncio.value = t('adivina.noEs', { nombre: juego.name });
 }
 
 async function pasar() {
   if (terminada.value || enviando.value || sinIntentos.value) return;
-  const r = await jugar(() => enviarPase(fecha), 'The pass could not be saved. Try again.');
-  if (r && !terminada.value) anuncio.value = 'Passed. A new clue is open.';
+  const r = await jugar(() => enviarPase(fecha), t('adivina.falloPase'));
+  if (r && !terminada.value) anuncio.value = t('adivina.pasadoAnuncio');
 }
 
 // porRendicion: el jugador pulso "Give up"; si no, solo pide ver la respuesta
 async function abandonar(porRendicion) {
   if (terminada.value || enviando.value) return;
-  await jugar(() => rendirse(fecha, porRendicion === true), 'The answer could not be revealed. Check your connection and try again.');
+  await jugar(() => rendirse(fecha, porRendicion === true), t('adivina.falloRevelar'));
 }
 
 async function copiar() {
   const marcas = partida.value.intentos.map((i) => (i.correcto ? 'X' : i.pase ? '-' : 'o')).join('');
-  const texto = 'Game Rank · Name the work No. ' + reto.value.number + ' · '
-    + (partida.value.estado === 'ganada' ? usados.value + '/' + reto.value.attempts : 'X/' + reto.value.attempts) + ' ' + marcas;
+  const texto = t('adivina.textoCopiado', {
+    n: reto.value.number,
+    marcador: (partida.value.estado === 'ganada' ? usados.value : 'X') + '/' + reto.value.attempts,
+    marcas,
+  });
   try {
     await navigator.clipboard.writeText(texto);
     copiado.value = true;

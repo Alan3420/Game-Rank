@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import { t } from '../i18n/index.js';
 
 // Dialogo de confirmacion global. Sustituye al confirm() nativo para que
 // las acciones destructivas pidan confirmacion con el estilo de la app.
@@ -8,7 +9,7 @@ const estado = reactive({
     open: false,
     title: '',
     message: '',
-    confirmLabel: 'Confirm',
+    confirmLabel: '',
     danger: true
 });
 
@@ -21,9 +22,9 @@ function pedir(opciones) {
         resolverPendiente(false);
     }
 
-    estado.title = opciones.title || 'Are you sure?';
+    estado.title = opciones.title || t('comun.confirmar.seguro');
     estado.message = opciones.message || '';
-    estado.confirmLabel = opciones.confirmLabel || 'Confirm';
+    estado.confirmLabel = opciones.confirmLabel || t('comun.confirmar.confirmar');
     estado.danger = opciones.danger !== false;
     estado.open = true;
 

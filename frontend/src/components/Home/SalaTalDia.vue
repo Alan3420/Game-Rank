@@ -2,15 +2,15 @@
   <section class="td" aria-labelledby="td-title">
     <header class="td-head">
       <div class="td-head__text">
-        <h2 id="td-title" class="td-h2">On this day</h2>
-        <p class="td-muted">Released on {{ nombreDelDia }} in other years.</p>
+        <h2 id="td-title" class="td-h2">{{ t('inicio.talDia.titulo') }}</h2>
+        <p class="td-muted">{{ t('inicio.talDia.lema', { dia: nombreDelDia }) }}</p>
       </div>
       <div class="td-nav">
-        <button v-if="!esHoy" type="button" class="td-today" @click="irAHoy">Back to today</button>
-        <button type="button" class="td-nav__btn" :aria-label="'Previous day, ' + nombreDe(desplazar(-1))" @click="mover(-1)">
+        <button v-if="!esHoy" type="button" class="td-today" @click="irAHoy">{{ t('inicio.talDia.volverHoy') }}</button>
+        <button type="button" class="td-nav__btn" :aria-label="t('inicio.talDia.anterior', { dia: nombreDe(desplazar(-1)) })" @click="mover(-1)">
           <i aria-hidden="true" class="pi pi-arrow-left"></i>
         </button>
-        <button type="button" class="td-nav__btn" :aria-label="'Next day, ' + nombreDe(desplazar(1))" @click="mover(1)">
+        <button type="button" class="td-nav__btn" :aria-label="t('inicio.talDia.siguiente', { dia: nombreDe(desplazar(1)) })" @click="mover(1)">
           <i aria-hidden="true" class="pi pi-arrow-right"></i>
         </button>
       </div>
@@ -38,11 +38,11 @@
         </div>
 
         <div v-else-if="error" class="td-error">
-          <p class="td-muted">The calendar could not be read for this day.</p>
-          <button type="button" class="td-today" @click="cargar(true)">Try again</button>
+          <p class="td-muted">{{ t('inicio.talDia.sinLeer') }}</p>
+          <button type="button" class="td-today" @click="cargar(true)">{{ t('inicio.talDia.reintentar') }}</button>
         </div>
 
-        <p v-else-if="!destacado" class="td-muted td-none">RAWG lists no well-known games released on this date.</p>
+        <p v-else-if="!destacado" class="td-muted td-none">{{ t('inicio.talDia.ninguno') }}</p>
 
         <router-link v-else v-obra="destacado" :to="'/game/' + destacado.id" class="td-feature" :key="'f' + claveDia">
           <span class="td-feature__art">
@@ -55,7 +55,7 @@
               <span v-if="destacado.metacritic" class="cw-mc" :class="claseMetacritic(destacado.metacritic)"><span class="sr-only">Metacritic </span>{{ destacado.metacritic }}</span>
               <span>{{ destacado.year }}</span>
             </span>
-            <span v-if="datos && datos.total > 1" class="td-feature__count">One of {{ formato(datos.total) }} games released on {{ nombreDelDia }}.</span>
+            <span v-if="datos && datos.total > 1" class="td-feature__count">{{ t('inicio.talDia.unoDe', { total: formato(datos.total), dia: nombreDelDia }) }}</span>
           </span>
         </router-link>
       </div>
@@ -85,13 +85,23 @@ import GameImage from '../Image/GameImage.vue';
 import { claseMetacritic } from '../../utils/metacritic.js';
 import { obtenerTalDia } from '../../services/talDia.js';
 import { fechaISO } from './peticionesHome.js';
+import { t, idioma, locale, numero } from '../../i18n/index.js';
 
 // Sala "On this day" de la Home: lo que salio en este mismo dia de otros
 // años, con una hoja de calendario que se arranca al cambiar de dia
 
-const NUMEROS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
-  'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
-const DECENAS = { 30: 'Thirty', 40: 'Forty', 50: 'Fifty' };
+// los años en palabras: en ingles abren la frase ("Twenty years ago"), en
+// espanol van dentro ("Hoy hace veinte años")
+const NUMEROS = {
+  en: ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'],
+  es: ['', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez',
+    'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte'],
+};
+const DECENAS = {
+  en: { 30: 'Thirty', 40: 'Forty', 50: 'Fifty' },
+  es: { 30: 'treinta', 40: 'cuarenta', 50: 'cincuenta' },
+};
 
 const hoy = new Date();
 hoy.setHours(12, 0, 0, 0);
@@ -107,12 +117,12 @@ let turno = 0;
 
 const claveDia = computed(() => fechaISO(fecha.value));
 const esHoy = computed(() => claveDia.value === fechaISO(hoy));
-const mesCorto = computed(() => fecha.value.toLocaleDateString('en-US', { month: 'short' }));
-const diaSemana = computed(() => (esHoy.value ? 'Today' : fecha.value.toLocaleDateString('en-US', { weekday: 'long' })));
+const mesCorto = computed(() => fecha.value.toLocaleDateString(locale(), { month: 'short' }));
+const diaSemana = computed(() => (esHoy.value ? t('inicio.talDia.hoy') : fecha.value.toLocaleDateString(locale(), { weekday: 'long' })));
 const nombreDelDia = computed(() => nombreDe(fecha.value));
 
 function nombreDe(d) {
-  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  return d.toLocaleDateString(locale(), { month: 'long', day: 'numeric' });
 }
 
 function desplazar(dias) {
@@ -136,26 +146,25 @@ const destacado = computed(() => {
 const resto = computed(() => visibles.value.filter((e) => !destacado.value || e.id !== destacado.value.id));
 
 function enPalabras(n) {
-  if (n <= 20) return NUMEROS[n];
-  if (DECENAS[n]) return DECENAS[n];
+  if (n <= 20) return NUMEROS[idioma.actual][n];
+  if (DECENAS[idioma.actual][n]) return DECENAS[idioma.actual][n];
   return String(n);
 }
 
 function hace(e) {
   const n = e.years_ago;
-  const cuando = esHoy.value ? 'today' : 'on this day';
-  if (n <= 0) return 'Out ' + (esHoy.value ? 'today' : 'this year');
-  return enPalabras(n) + (n === 1 ? ' year ago ' : ' years ago ') + cuando;
+  if (n <= 0) return esHoy.value ? t('inicio.talDia.saleHoy') : t('inicio.talDia.salioAnio');
+  return t(esHoy.value ? 'inicio.talDia.haceHoy' : 'inicio.talDia.haceDia', { n, palabra: enPalabras(n) });
 }
 
 function haceCorto(e) {
   const n = e.years_ago;
-  if (n <= 0) return 'This year';
-  return n + (n === 1 ? ' year ago' : ' years ago');
+  if (n <= 0) return t('inicio.talDia.esteAnio');
+  return t('inicio.talDia.haceCorto', { n });
 }
 
 function formato(n) {
-  return Number(n || 0).toLocaleString('en-US');
+  return numero(n);
 }
 
 async function cargar(forzar) {
@@ -178,7 +187,7 @@ async function cargar(forzar) {
   } finally {
     if (mio === turno) {
       cargando.value = false;
-      anuncio.value = error.value ? '' : 'Showing games released on ' + nombreDelDia.value + '.';
+      anuncio.value = error.value ? '' : t('inicio.talDia.mostrando', { dia: nombreDelDia.value });
     }
   }
 }

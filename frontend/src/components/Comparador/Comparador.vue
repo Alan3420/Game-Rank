@@ -3,15 +3,15 @@
     <div class="cp-shell">
 
       <header class="cp-head">
-        <h1 class="cp-title">Side by side</h1>
-        <p class="cp-lead">Two games hung next to each other, and what sets them apart.</p>
+        <h1 class="cp-title">{{ $t('comparar.titulo') }}</h1>
+        <p class="cp-lead">{{ $t('comparar.entrada') }}</p>
       </header>
 
       <!-- la pareja: dos marcos y el & entre ellos -->
       <div class="cp-pair" :class="{ 'is-swapping': cruzando }">
         <template v-for="lado in LADOS" :key="lado">
           <section class="cp-side" :class="'cp-side--' + lado"
-            :aria-label="lado === 'a' ? 'First game' : 'Second game'">
+            :aria-label="lado === 'a' ? $t('comparar.primero') : $t('comparar.segundo')">
 
             <!-- cargando -->
             <div v-if="lados[lado].estado === 'cargando'" class="cp-side__skel" aria-busy="true">
@@ -22,10 +22,10 @@
 
             <!-- error -->
             <div v-else-if="lados[lado].estado === 'error'" class="cp-side__error" role="alert">
-              <div class="cp-frame cp-frame--empty"><span class="cp-frame__hint">This game could not be loaded.</span></div>
+              <div class="cp-frame cp-frame--empty"><span class="cp-frame__hint">{{ $t('comparar.noCarga') }}</span></div>
               <div class="cp-side__actions">
-                <button type="button" class="cp-btn" @click="reintentar(lado)">Try again</button>
-                <button type="button" class="cp-btn cp-btn--quiet" @click="quitar(lado)">Choose another</button>
+                <button type="button" class="cp-btn" @click="reintentar(lado)">{{ $t('comparar.reintentar') }}</button>
+                <button type="button" class="cp-btn cp-btn--quiet" @click="quitar(lado)">{{ $t('comparar.otro') }}</button>
               </div>
             </div>
 
@@ -41,25 +41,25 @@
               <p v-if="estadoDe(lados[lado].juego.id) !== undefined" class="cp-side__owned">
                 <StatusIcon v-if="estadoDe(lados[lado].juego.id)" :status="estadoDe(lados[lado].juego.id)" />
                 <i v-else aria-hidden="true" class="pi pi-bookmark-fill"></i>
-                {{ estadoDe(lados[lado].juego.id) ? STATUS_META[estadoDe(lados[lado].juego.id)].label : 'In your gallery' }}
+                {{ estadoDe(lados[lado].juego.id) ? STATUS_META[estadoDe(lados[lado].juego.id)].label : $t('comparar.enGaleria') }}
               </p>
               <button type="button" class="cp-change" @click="cambiar(lado)">
-                Change<span class="sr-only"> {{ lados[lado].juego.name }}</span>
+                {{ $t('comparar.cambiar') }}<span class="sr-only"> {{ lados[lado].juego.name }}</span>
               </button>
             </template>
 
             <!-- hueco por llenar -->
             <template v-else>
               <div class="cp-frame cp-frame--empty" aria-hidden="true">
-                <span class="cp-frame__hint">{{ otro(lado) ? 'Hang a game beside it' : 'Choose a game' }}</span>
+                <span class="cp-frame__hint">{{ otro(lado) ? $t('comparar.alLado') : $t('comparar.elige') }}</span>
               </div>
               <BuscadorJuego :excluir="otroId(lado)" :enfocar="cambiando[lado] || (lado === 'b' && Boolean(otro(lado)))"
-                :etiqueta="lado === 'a' ? 'Search for the first game' : 'Search for the second game'"
+                :etiqueta="lado === 'a' ? $t('comparar.buscarPrimero') : $t('comparar.buscarSegundo')"
                 @elegir="poner(lado, $event)" @cancelar="cancelar(lado)" />
-              <button v-if="cambiando[lado]" type="button" class="cp-change" @click="cancelar(lado)">Cancel</button>
+              <button v-if="cambiando[lado]" type="button" class="cp-change" @click="cancelar(lado)">{{ $t('comparar.cancelar') }}</button>
 
               <div v-if="sugerencias.length && otro(lado)" class="cp-try">
-                <p class="cp-try__title">Try it against</p>
+                <p class="cp-try__title">{{ $t('comparar.prueba') }}</p>
                 <ul class="cp-try__list">
                   <li v-for="juego in sugerencias" :key="juego.id">
                     <button type="button" class="cp-try__btn" @click="poner(lado, juego)">
@@ -74,7 +74,7 @@
 
           <div v-if="lado === 'a'" class="cp-axis">
             <span class="cp-axis__amp" aria-hidden="true">&amp;</span>
-            <button type="button" class="cp-swap" :disabled="!ambos" aria-label="Swap the two games" @click="intercambiar">
+            <button type="button" class="cp-swap" :disabled="!ambos" :aria-label="$t('comparar.intercambiar')" @click="intercambiar">
               <i aria-hidden="true" class="pi pi-arrow-right-arrow-left"></i>
             </button>
           </div>
@@ -84,7 +84,7 @@
       <template v-if="ambos">
         <!-- la version corta -->
         <section v-if="frases.length" class="cp-room" aria-labelledby="cp-short-title">
-          <h2 id="cp-short-title" class="cp-h2">The short version</h2>
+          <h2 id="cp-short-title" class="cp-h2">{{ $t('comparar.corta') }}</h2>
           <ol class="cp-lines">
             <li v-for="(frase, i) in frases" :key="frase" :style="{ '--i': i }">
               <span class="cp-lines__n" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
@@ -96,8 +96,8 @@
         <!-- en cifras -->
         <section v-if="numericas.length" class="cp-room" aria-labelledby="cp-numbers-title">
           <header class="cp-room__head">
-            <h2 id="cp-numbers-title" class="cp-h2">In numbers</h2>
-            <p class="cp-muted">Brass marks the higher figure. Playtime and player counts carry no verdict.</p>
+            <h2 id="cp-numbers-title" class="cp-h2">{{ $t('comparar.cifras') }}</h2>
+            <p class="cp-muted">{{ $t('comparar.cifrasNota') }}</p>
           </header>
 
           <div ref="ledger" class="cp-ledger" :class="{ 'is-visible': ledgerVisible }">
@@ -113,7 +113,7 @@
                   <span v-if="fila.unidad" class="cp-row__unit">{{ fila.unidad }}</span>
                 </dt>
                 <dd class="cp-row__val cp-row__val--a" :class="{ 'is-win': fila.gana === 'a' }">
-                  <span class="sr-only">{{ lados.a.juego.name }}: </span>{{ fila.textoA || 'No data' }}
+                  <span class="sr-only">{{ lados.a.juego.name }}: </span>{{ fila.textoA || $t('comparar.sinDato') }}
                 </dd>
                 <dd class="cp-row__bar cp-row__bar--a" aria-hidden="true">
                   <i :class="{ 'is-win': fila.gana === 'a' }" :style="{ '--w': fila.anchoA }"></i>
@@ -122,7 +122,7 @@
                   <i :class="{ 'is-win': fila.gana === 'b' }" :style="{ '--w': fila.anchoB }"></i>
                 </dd>
                 <dd class="cp-row__val cp-row__val--b" :class="{ 'is-win': fila.gana === 'b' }">
-                  <span class="sr-only">{{ lados.b.juego.name }}: </span>{{ fila.textoB || 'No data' }}
+                  <span class="sr-only">{{ lados.b.juego.name }}: </span>{{ fila.textoB || $t('comparar.sinDato') }}
                 </dd>
               </div>
             </dl>
@@ -132,8 +132,8 @@
         <!-- en detalle -->
         <section class="cp-room" aria-labelledby="cp-detail-title">
           <header class="cp-room__head">
-            <h2 id="cp-detail-title" class="cp-h2">In detail</h2>
-            <p class="cp-muted">Brass marks what they share.</p>
+            <h2 id="cp-detail-title" class="cp-h2">{{ $t('comparar.detalle') }}</h2>
+            <p class="cp-muted">{{ $t('comparar.detalleNota') }}</p>
           </header>
 
           <table class="cp-table">
@@ -150,10 +150,10 @@
                 <td v-for="lado in LADOS" :key="lado">
                   <ul v-if="fila[lado].length" class="cp-tags" :class="{ 'cp-tags--plain': fila.clave === 'released' }">
                     <li v-for="item in fila[lado]" :key="item.texto" :class="{ 'is-shared': item.compartido }">
-                      {{ item.texto }}<span v-if="item.compartido" class="sr-only"> (both)</span>
+                      {{ item.texto }}<span v-if="item.compartido" class="sr-only">{{ $t('comparar.ambos') }}</span>
                     </li>
                   </ul>
-                  <span v-else class="cp-muted">Unknown</span>
+                  <span v-else class="cp-muted">{{ $t('comparar.desconocido') }}</span>
                 </td>
               </tr>
             </tbody>
@@ -162,7 +162,7 @@
       </template>
 
       <p v-else-if="!lados.a.juego && !lados.b.juego" class="cp-empty-note">
-        Pick any two games. A game's page also has a Compare button that hangs it here for you.
+        {{ $t('comparar.vacio') }}
       </p>
     </div>
   </div>
@@ -182,6 +182,7 @@ import { obtenerParecidos } from '../../services/recomendaciones.js';
 import { obtenerListaDeFavoritos } from '../../services/favorites_area.js';
 import { estadoAutenticacion } from '../../store/autenticacion.js';
 import { filasNumericas, filasDeTexto, frasesResumen } from './comparar.js';
+import { t } from '../../i18n';
 
 // Comparador de dos juegos: la pareja vive en la URL (?a=ID&b=ID) para
 // poder compartirla y volver a ella; las fichas se guardan por id, asi
@@ -352,7 +353,7 @@ watch(ambos, async (hay) => {
 });
 
 watch(() => [lados.value.a.juego, lados.value.b.juego], ([ja, jb]) => {
-  document.title = ja && jb ? `Game Rank - ${ja.name} & ${jb.name}` : 'Game Rank - Compare';
+  document.title = ja && jb ? `Game Rank - ${ja.name} & ${jb.name}` : t('titulos.base', { pagina: t('titulos.comparar') });
 });
 
 onMounted(cargarGaleria);

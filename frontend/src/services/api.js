@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { t } from '../i18n/index.js';
 import { estadoAutenticacion } from '../store/autenticacion';
 import { tareaApertura } from '../apertura/apertura.js';
 
@@ -67,8 +68,8 @@ api.interceptors.response.use(
                 // de login lo lea al cargar y avise al usuario
                 var avisoFlash = {
                     type: 'error',
-                    title: 'Session expired',
-                    message: 'Your session has expired. Please sign in again.'
+                    title: t('comun.error.sesionTitulo'),
+                    message: t('comun.error.sesion')
                 };
                 localStorage.setItem('flashNotificacion', JSON.stringify(avisoFlash));
 

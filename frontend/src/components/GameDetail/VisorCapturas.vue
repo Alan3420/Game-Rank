@@ -2,7 +2,7 @@
   <!-- La captura se descuelga del pasillo y llena la pantalla con la sala a
        oscuras. El paso de una a otra es scroll nativo; arrastrarla arriba o
        abajo la devuelve a su sitio. -->
-  <dialog ref="visor" class="vc cw-scope" :class="{ 'is-puesta': puesta && !arrastrada, 'is-cerca': cerca }" aria-label="Screenshots"
+  <dialog ref="visor" class="vc cw-scope" :class="{ 'is-puesta': puesta && !arrastrada, 'is-cerca': cerca }" :aria-label="$t('ficha.visor.titulo')"
     @cancel.prevent="cerrar" @keydown="teclado" @wheel="frenar" @click="pulsar">
     <div ref="sala" class="vc__sala" aria-hidden="true"></div>
 
@@ -14,13 +14,13 @@
       </li>
     </ul>
 
-    <p class="sr-only" aria-live="polite">{{ abierto ? `Screenshot ${indice + 1} of ${obras.length}` : '' }}</p>
+    <p class="sr-only" aria-live="polite">{{ abierto ? $t('ficha.medios.capturaN', { n: indice + 1, total: obras.length }) : '' }}</p>
 
-    <button ref="botonCerrar" type="button" class="vc__btn vc__cerrar" aria-label="Close" @click.stop="cerrar">
+    <button ref="botonCerrar" type="button" class="vc__btn vc__cerrar" :aria-label="$t('ficha.visor.cerrar')" @click.stop="cerrar">
       <i aria-hidden="true" class="pi pi-times"></i>
     </button>
     <div v-if="obras.length > 1" class="vc__pie" @click.stop>
-      <button type="button" class="vc__btn" aria-label="Previous screenshot" :disabled="indice === 0" @click="ir(-1)">
+      <button type="button" class="vc__btn" :aria-label="$t('ficha.visor.anterior')" :disabled="indice === 0" @click="ir(-1)">
         <i aria-hidden="true" class="pi pi-arrow-left"></i>
       </button>
       <p class="vc__cuenta" aria-hidden="true">
@@ -28,7 +28,7 @@
         <span class="vc__filete"><i :style="{ transform: `scaleX(${(indice + 1) / obras.length})` }"></i></span>
         <span>{{ dos(obras.length) }}</span>
       </p>
-      <button type="button" class="vc__btn" aria-label="Next screenshot" :disabled="indice === obras.length - 1" @click="ir(1)">
+      <button type="button" class="vc__btn" :aria-label="$t('ficha.visor.siguiente')" :disabled="indice === obras.length - 1" @click="ir(1)">
         <i aria-hidden="true" class="pi pi-arrow-right"></i>
       </button>
     </div>
