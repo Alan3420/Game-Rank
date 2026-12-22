@@ -14,13 +14,16 @@ _modulos_a_mockear = [
     'app.models.Favorite',
     'app.models.AddFavorite',
     'app.models.PuzzlePlay',
+    'app.models.Translation',
     'app.repositories',
     'app.repositories.comment_repo',
     'app.repositories.favorite_repo',
     'app.repositories.user_repo',
     'app.repositories.puzzle_repo',
+    'app.repositories.translation_repo',
     'app.client',
     'app.client.clientRAWG',
+    'app.client.clientTraductor',
     'app.services.adapter',
 ]
 

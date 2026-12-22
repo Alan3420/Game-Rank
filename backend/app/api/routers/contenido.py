@@ -37,13 +37,18 @@ def registrar_fallo(mensaje):
     registro.error("%s\n%s", mensaje, traza)
 
 
+def idioma_pedido(request):
+    # el unico idioma al que se traduce; lo demas se sirve como llega
+    return "es" if texto_de_query(request, "lang") == "es" else "en"
+
+
 # la ficha y sus salas se ven sin cuenta: es a donde llevan los enlaces
 # compartidos. El catalogo y las busquedas siguen pidiendo sesion
 @router.get("/overview/{game_id}")
 @limiter.limit("60 per minute")
 def detalle_de_juego(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
-        return responder(obtener_detalle_del_videojuego(id_juego=game_id), 200)
+        return responder(obtener_detalle_del_videojuego(id_juego=game_id, idioma=idioma_pedido(request)), 200)
     except Exception:
         registrar_fallo(f"Fallo al obtener el juego {game_id}")
         return responder({"message": "Error al obtener los detalles del juego"}, 500)
@@ -111,7 +116,7 @@ def saga_del_juego(request: Request, game_id: int, id_usuario: str | None = Depe
 @limiter.limit("60 per minute")
 def logros_del_juego(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
-        return responder(obtener_logros_del_juego(id_juego=game_id), 200)
+        return responder(obtener_logros_del_juego(id_juego=game_id, idioma=idioma_pedido(request)), 200)
     except Exception:
         return responder({"message": "Error al obtener logros"}, 500)
 
@@ -123,7 +128,7 @@ def retrospectiva_de_autor(request: Request, tipo: str, autor_id: int, id_usuari
     if tipo not in TIPOS_DE_AUTOR:
         return responder({"message": "Tipo de autor no valido"}, 404)
     try:
-        resultado = obtener_retrospectiva(tipo=tipo, id_autor=autor_id)
+        resultado = obtener_retrospectiva(tipo=tipo, id_autor=autor_id, idioma=idioma_pedido(request))
     except Exception:
         return responder({"message": "Error al obtener el autor"}, 500)
     if resultado is None:

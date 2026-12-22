@@ -1,8 +1,14 @@
 import api from './api';
 
-export async function obtenerDetalleDeJuego(idJuego) {
+// RAWG solo escribe en ingles: en espanol el backend traduce. Sin idioma
+// (comparador) no se pide traduccion, que gasta cuota
+function enIdioma(idioma) {
+    return idioma === 'es' ? { params: { lang: 'es' } } : undefined;
+}
+
+export async function obtenerDetalleDeJuego(idJuego, idioma) {
     try {
-        const respuesta = await api.get(`/content/overview/${idJuego}`);
+        const respuesta = await api.get(`/content/overview/${idJuego}`, enIdioma(idioma));
         return respuesta.data;
     } catch (error) {
         console.error('Error fetching game detail:', error);
@@ -30,9 +36,9 @@ export async function obtenerSagaDelJuego(idJuego) {
     }
 }
 
-export async function obtenerLogrosJuego(idJuego) {
+export async function obtenerLogrosJuego(idJuego, idioma) {
     try {
-        const respuesta = await api.get(`/content/overview/${idJuego}/logros`);
+        const respuesta = await api.get(`/content/overview/${idJuego}/logros`, enIdioma(idioma));
         return respuesta.data;
     } catch (error) {
         console.error('Error al obtener logros del juego:', error);
@@ -42,7 +48,7 @@ export async function obtenerLogrosJuego(idJuego) {
 
 // tipo: developer, publisher o creator. Lanza el error para que la vista
 // distinga "no existe" (404) de un fallo
-export async function obtenerRetrospectiva(tipo, idAutor) {
-    const respuesta = await api.get(`/content/autor/${tipo}/${idAutor}`);
+export async function obtenerRetrospectiva(tipo, idAutor, idioma) {
+    const respuesta = await api.get(`/content/autor/${tipo}/${idAutor}`, enIdioma(idioma));
     return respuesta.data;
 }

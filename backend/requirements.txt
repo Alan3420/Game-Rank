@@ -44,3 +44,4 @@ Pillow==13.0.0
 # Tests
 pytest==9.0.3
 httpx==0.28.1
+google-auth==2.63.7

@@ -73,13 +73,15 @@
         <div v-if="autor.about.length || destacadas.length" class="rt-intro">
           <div v-if="autor.about.length" class="rt-about">
             <h2 class="rt-h3">{{ $t('autor.acerca') }}</h2>
-            <div id="rt-about-text" class="rt-prose" :class="{ 'is-clamped': textoLargo && !textoAbierto }">
+            <div id="rt-about-text" class="rt-prose" :class="{ 'is-clamped': textoLargo && !textoAbierto }"
+              :lang="autor.about_translated ? 'es-x-mtfrom-en' : null">
               <p v-for="(parrafo, i) in parrafosVisibles" :key="i">{{ parrafo }}</p>
             </div>
             <button v-if="textoLargo" type="button" class="rt-text-btn" aria-controls="rt-about-text"
               :aria-expanded="textoAbierto" @click="textoAbierto = !textoAbierto">
               {{ textoAbierto ? $t('autor.leerMenos') : $t('autor.leerMas') }}
             </button>
+            <TraducidoPorGoogle v-if="autor.about_translated" />
           </div>
 
           <div v-if="destacadas.length" class="rt-best" :class="{ 'rt-best--pair': destacadas.length > 1 }">
@@ -218,13 +220,15 @@ import { useRoute } from 'vue-router';
 import Skeleton from '../Skeleton/Skeleton.vue';
 import GameImage from '../Image/GameImage.vue';
 import StatusIcon from '../CardWorld/StatusIcon.vue';
+import TraducidoPorGoogle from '../Idioma/TraducidoPorGoogle.vue';
 import { STATUS_META } from '../../utils/statusMeta.js';
 import { claseMetacritic } from '../../utils/metacritic.js';
 import { imagenRawg } from '../../utils/rawgImagen.js';
 import { obtenerRetrospectiva } from '../../services/gameDetail.js';
 import { obtenerListaDeFavoritos } from '../../services/favorites_area.js';
 import { estadoAutenticacion } from '../../store/autenticacion.js';
-import { t, numero, fecha, datoRawg } from '../../i18n';
+import { t, numero, fecha, datoRawg, idioma } from '../../i18n';
+import { descifrarCambio } from '../../i18n/transicion.js';
 
 // Retrospectiva de un estudio, una editora o un creador: su obra colgada
 // en orden de salida, con lo que el visitante ya tiene en su galeria
@@ -450,10 +454,12 @@ async function cargar() {
   visibles.value = new Set();
   punta.value = null;
 
+  const pedido = idioma.actual;
   try {
-    const datos = await obtenerRetrospectiva(tipo.value, id);
+    const datos = await obtenerRetrospectiva(tipo.value, id, pedido);
     if (mio !== peticion) return;
     autor.value = datos;
+    if (pedido !== idioma.actual) actualizarBiografia();
     document.title = 'Game Rank - ' + datos.name;
     cargarGaleria(datos.works);
   } catch (e) {
@@ -465,6 +471,27 @@ async function cargar() {
   await nextTick();
   observar();
 }
+
+// la biografia llega traducida del servidor: al cambiar de idioma se pide
+// otra vez y se descifra al llegar
+async function actualizarBiografia() {
+  if (!autor.value) return;
+  const mio = peticion;
+  const pedido = idioma.actual;
+  let datos;
+  try {
+    datos = await obtenerRetrospectiva(tipo.value, route.params.id, pedido);
+  } catch (e) {
+    return;
+  }
+  if (mio !== peticion || pedido !== idioma.actual || !autor.value) return;
+  descifrarCambio(() => {
+    autor.value.about = datos.about;
+    autor.value.about_translated = datos.about_translated;
+  });
+}
+
+watch(() => idioma.actual, actualizarBiografia);
 
 watch(() => [route.meta.autor, route.params.id], (nuevo, viejo) => {
   if (!nuevo[1] || (viejo && nuevo[0] === viejo[0] && nuevo[1] === viejo[1])) return;

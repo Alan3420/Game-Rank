@@ -21,6 +21,7 @@ import app.models.Comment  # noqa: F401
 import app.models.Favorite  # noqa: F401
 import app.models.AddFavorite  # noqa: F401
 import app.models.PuzzlePlay  # noqa: F401
+import app.models.Translation  # noqa: F401
 
 # /docs y /redoc se pueden apagar en produccion con MOSTRAR_DOCS=false
 _docs = os.getenv("MOSTRAR_DOCS", "true").lower() != "false"

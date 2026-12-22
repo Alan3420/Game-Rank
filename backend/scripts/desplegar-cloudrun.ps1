@@ -52,7 +52,7 @@ $temporal = Join-Path $env:TEMP ("cloudrun-env-" + [guid]::NewGuid().ToString() 
 
 try {
     Write-Host "Activando las APIs necesarias (solo tarda la primera vez)..."
-    gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+    gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com translate.googleapis.com
     if ($LASTEXITCODE -ne 0) { throw "No se pudieron activar las APIs" }
 
     Write-Host "Desplegando $Servicio en $Region..."

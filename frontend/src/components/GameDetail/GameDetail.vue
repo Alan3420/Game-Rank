@@ -146,12 +146,14 @@
                 <div class="gx-about" data-reveal>
                     <h2 class="gx-h2">{{ $t('ficha.sobre') }}</h2>
                     <div id="gd-about-text" class="gx-prose" :class="{ 'is-clamped': descripcionLarga && !descripcionAbierta }"
+                        :lang="game.translated ? 'es-x-mtfrom-en' : null"
                         v-html="descripcionSanitizada || '<p>' + $t('ficha.sinDescripcion') + '</p>'"></div>
                     <button v-if="descripcionLarga" type="button" class="gx-text-btn"
                         aria-controls="gd-about-text" :aria-expanded="descripcionAbierta"
                         @click="descripcionAbierta = !descripcionAbierta">
                         {{ descripcionAbierta ? $t('ficha.leerMenos') : $t('ficha.leerMas') }}
                     </button>
+                    <TraducidoPorGoogle v-if="game.translated" />
 
                     <div v-if="game.team?.length" class="gx-credits">
                         <h3 class="gx-h3">{{ $t('ficha.creditos') }}</h3>
@@ -159,7 +161,7 @@
                             <li v-for="member in game.team" :key="member.id">
                                 <router-link v-if="member.id" :to="'/creator/' + member.id" class="gx-credits__name gx-maker">{{ member.name }}</router-link>
                                 <span v-else class="gx-credits__name">{{ member.name }}</span>
-                                <span class="gx-muted">{{ member.roles.join(', ') || $t('ficha.equipo') }}</span>
+                                <span class="gx-muted">{{ oficios(member.roles) }}</span>
                             </li>
                         </ul>
                     </div>
@@ -226,6 +228,7 @@
                         <span><i aria-hidden="true" class="pi pi-circle-fill gx-rarity gx-rarity--common"></i>{{ $t('ficha.logros.comun') }}</span>
                     </p>
                 </header>
+                <TraducidoPorGoogle v-if="logrosTraducidos" class="gx-ach__aviso" />
                 <ul class="gx-ach" data-reveal-group>
                     <li v-for="logro in logros" :key="logro.id" class="gx-ach__item" :class="'gx-ach__item--' + logroRareza(logro.percent)">
                         <span class="gx-ach__img">
@@ -233,8 +236,8 @@
                             <i aria-hidden="true" v-else class="pi pi-trophy"></i>
                         </span>
                         <span class="gx-ach__text">
-                            <span class="gx-ach__name">{{ logro.name }}</span>
-                            <span v-if="logro.description" class="gx-ach__desc">{{ logro.description }}</span>
+                            <span class="gx-ach__name" :lang="logro.translated ? 'es-x-mtfrom-en' : null">{{ logro.name }}</span>
+                            <span v-if="logro.description" class="gx-ach__desc" :lang="logro.translated ? 'es-x-mtfrom-en' : null">{{ logro.description }}</span>
                             <span class="gx-ach__pct">
                                 <i aria-hidden="true" class="pi gx-rarity" :class="{ 'pi-star-fill gx-rarity--rare': logroRareza(logro.percent) === 'rareza-raro', 'pi-stop gx-rarity--uncommon': logroRareza(logro.percent) === 'rareza-infrecuente', 'pi-circle-fill gx-rarity--common': logroRareza(logro.percent) === 'rareza-comun' }"></i>
                                 <template v-if="logro.percent !== null">{{ $t('ficha.logros.jugadores', { pct: $n(logro.percent, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }) }}</template>
@@ -476,11 +479,12 @@ import StatusIcon from '../CardWorld/StatusIcon.vue';
 import SalaJugadores from './SalaJugadores.vue';
 import ColeccionSaga from './ColeccionSaga.vue';
 import VisorCapturas from './VisorCapturas.vue';
+import TraducidoPorGoogle from '../Idioma/TraducidoPorGoogle.vue';
 import { t, datoRawg } from '../../i18n';
 
 export default {
     name: 'GameDetail',
-    components: { AvisoCarga, Skeleton, GameImage, ArteObra, GameStatusDropdown, StatusIcon, SalaJugadores, ColeccionSaga, VisorCapturas },
+    components: { AvisoCarga, Skeleton, GameImage, ArteObra, GameStatusDropdown, StatusIcon, SalaJugadores, ColeccionSaga, VisorCapturas, TraducidoPorGoogle },
     mixins: [jsDetalles],
 
     data() {
@@ -611,6 +615,12 @@ export default {
 
     methods: {
         datoRawg,
+
+        // RAWG solo tiene siete oficios: van en el diccionario local
+        oficios(roles) {
+            var texto = roles.map(function (r) { return datoRawg('puestos', r); }).join(', ');
+            return texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : t('ficha.equipo');
+        },
 
         unirDatos(...partes) {
             return partes.filter(Boolean).join(' · ');

@@ -5,7 +5,7 @@ export default {
     contenido: 'Contents',
     terminos: {
       titulo: 'Terms and Conditions',
-      fecha: 'Last updated December 20, 2026 · 11 sections · Read with our',
+      fecha: 'Last updated December 22, 2026 · 11 sections · Read with our',
       enlace: 'Privacy Policy',
       secciones: {
         aceptacion: 'Acceptance',
@@ -44,7 +44,7 @@ export default {
     contenido: 'Contenido',
     terminos: {
       titulo: 'Términos y condiciones',
-      fecha: 'Actualizado el 20 de diciembre de 2026 · 11 secciones · Léelos junto a nuestra',
+      fecha: 'Actualizado el 22 de diciembre de 2026 · 11 secciones · Léelos junto a nuestra',
       enlace: 'Política de privacidad',
       secciones: {
         aceptacion: 'Aceptación',

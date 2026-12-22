@@ -13,7 +13,8 @@ import { mensajeDeError } from '../../utils/mensajeError.js';
 import { encenderEstrellas } from '../../utils/estrellas.js';
 import { avanceDe, esperarVuelo } from '../../utils/viajeObra.js';
 import { traerPieza } from './exposicion.js';
-import { t } from '../../i18n';
+import { t, idioma } from '../../i18n';
+import { descifrarCambio } from '../../i18n/transicion.js';
 
 
 export default {
@@ -133,6 +134,14 @@ export default {
             return false;
         },
 
+        idiomaActual() {
+            return idioma.actual;
+        },
+
+        logrosTraducidos() {
+            return this.logros.some(function (l) { return l.translated; });
+        },
+
         // Mezclamos trailers y capturas en una sola lista para que la
         // galeria pueda iterar como si fueran lo mismo
         mediaItems() {
@@ -190,6 +199,10 @@ export default {
     },
 
     watch: {
+
+        idiomaActual() {
+            this.actualizarTextos();
+        },
 
         // Al ir de /game/1 a /game/2 Vue no destruye el componente, asi que
         // hay que recargar todo a mano y resetear primero para no mostrar
@@ -265,12 +278,17 @@ export default {
             try {
                 this.loading = true;
                 this.game = avanceDe(gameId);
-                var detalle = await obtenerDetalleDeJuego(gameId);
+                var pedido = idioma.actual;
+                var detalle = await obtenerDetalleDeJuego(gameId, pedido);
                 await esperarVuelo();
                 if (this.$route.params.id !== String(gameId)) {
                     return;
                 }
                 this.game = detalle;
+                // el idioma cambio mientras cargaba
+                if (pedido !== idioma.actual) {
+                    this.actualizarTextos();
+                }
 
             } catch (error) {
                 console.error('Error al cargar el detalle del juego:', error);
@@ -283,6 +301,47 @@ export default {
                     this.loading = false;
                 }
             }
+        },
+
+        // la descripcion y los logros llegan traducidos del servidor: al
+        // cambiar de idioma se piden otra vez y se descifran al llegar, sin
+        // recargar la ficha
+        async actualizarTextos() {
+            var gameId = this.$route.params.id;
+            var pedido = idioma.actual;
+            if (!gameId || !this.game || this.loading) {
+                return;
+            }
+
+            var detalle;
+            var logros;
+            try {
+                [detalle, logros] = await Promise.all([
+                    obtenerDetalleDeJuego(gameId, pedido),
+                    obtenerLogrosJuego(gameId, pedido)
+                ]);
+            } catch (error) {
+                return;
+            }
+
+            if (pedido !== idioma.actual || gameId !== this.$route.params.id || !this.game) {
+                return;
+            }
+
+            var self = this;
+            descifrarCambio(function () {
+                self.game.description = detalle.description;
+                self.game.translated = detalle.translated;
+                // uno a uno: cambiar la lista entera repetiria su entrada
+                self.logros.forEach(function (logro) {
+                    var nuevo = logros.find(function (l) { return l.id === logro.id; });
+                    if (nuevo) {
+                        logro.name = nuevo.name;
+                        logro.description = nuevo.description;
+                        logro.translated = nuevo.translated;
+                    }
+                });
+            });
         },
 
         mediaAnterior() {
@@ -718,7 +777,12 @@ export default {
                 if (!gameId) {
                     gameId = this.$route.params.id;
                 }
-                this.logros = await obtenerLogrosJuego(gameId);
+                var pedido = idioma.actual;
+                var logros = await obtenerLogrosJuego(gameId, pedido);
+                if (pedido !== idioma.actual) {
+                    return this.cargarLogros(id);
+                }
+                this.logros = logros;
             } catch (error) {
                 this.logros = [];
             }

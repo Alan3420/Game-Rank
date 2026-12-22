@@ -17,11 +17,12 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 - **API REST con seguridad básica de producción:** autenticación JWT, roles de administrador, límite de peticiones con SlowAPI y saneado con DOMPurify del HTML que llega de RAWG antes de mostrarlo.
 - **Arquitectura por capas:** routers, servicios, repositorios y un cliente de RAWG con caché.
 - **Recomendaciones propias:** un perfil de gustos calculado con los géneros y etiquetas de RAWG de la galería, ponderado por estado y por las reseñas del jugador (las malas restan). Cada sugerencia explica a qué juego de la galería se parece y el reparto evita que un solo juego las explique todas. En la ficha, una sala de juegos parecidos que excluye la saga y lo que ya está en la galería.
+- **Textos de RAWG en español:** la interfaz está en inglés y español, y en español las descripciones, las biografías de autor y los logros se traducen con [Google Translate](https://cloud.google.com/translate) (Cloud Translation API). Cada texto se traduce una vez y se guarda en la base; un tope mensual de caracteres evita salir del tramo gratuito. Las descripciones que ya traen su versión en español se cortan por el idioma elegido sin traducir nada.
 - **Galería pública:** cada jugador tiene una página en `/u/<nickname>` con sus juegos, sus estados y sus reseñas, sin nombre real ni correo. Es pública por defecto y se oculta desde los ajustes de la cuenta; la API responde lo mismo para una galería oculta que para un apodo que no existe.
 - **Vistas previas al compartir:** cada enlace a un juego, una comparación, un autor o la galería de un jugador lleva su título, sus notas y una lámina propia de 1200×630, dibujada en el backend con Pillow. Una función de Cloudflare Pages escribe las etiquetas Open Graph solo para los bots; las personas reciben el HTML estático sin esperas.
 - **Despliegue real:** backend en Google Cloud Run, base de datos en TiDB Cloud (compatible con MySQL), frontend en Cloudflare Pages y migraciones con Alembic.
 - **Sistema de diseño propio:** "Galería de coleccionista" documentado en `DESIGN.md`, con tema de noche y de día, animaciones ligadas al scroll con GSAP y versión estática completa para `prefers-reduced-motion`.
-- **Tests en CI:** 101 tests unitarios y 51 de contrato, ejecutados con GitHub Actions en cada push.
+- **Tests en CI:** 112 tests unitarios y 68 de contrato, ejecutados con GitHub Actions en cada push.
 
 ---
 
@@ -61,6 +62,7 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 
 ### API externa
 - [RAWG Video Games Database](https://rawg.io/apidocs)
+- [Google Cloud Translation](https://cloud.google.com/translate)
 
 ---
 
@@ -150,6 +152,8 @@ RECARGA=true
 | `DB_URI` | URI de conexión a MySQL. Formato: `mysql+pymysql://usuario:contraseña@host:puerto/nombre_bd` | Sí |
 | `SECRET_KEY` | Clave para firmar los tokens JWT. Usa una cadena larga y aleatoria. | Sí |
 | `RAWG_API_KEY` | API key de RAWG. Obtenerla en [rawg.io/apidocs](https://rawg.io/apidocs) (registro gratuito). | Sí |
+| `TRADUCTOR_PROYECTO` | Proyecto de Google Cloud para traducir. Solo hace falta si las credenciales no lo indican. | No |
+| `TRADUCTOR_LIMITE_MENSUAL` | Caracteres que se pueden traducir al mes (450000 por defecto; Google regala 500000). | No |
 | `FRONTEND_ORIGIN` | URL del frontend en producción. En local no es necesaria. | No |
 | `RECARGA` | Reinicia el servidor al guardar cambios al arrancar con `python -m app.main` (`true`/`false`). Solo para desarrollo. | No |
 | `MOSTRAR_DOCS` | Publica la documentación interactiva de la API en `/docs` y `/redoc` (`true` por defecto; `false` para ocultarla). | No |
@@ -158,6 +162,15 @@ RECARGA=true
 | `DB_SSL_CA` | Ruta a un certificado CA propio. Sin ella se usan las CA públicas de `certifi` (las que necesita TiDB Cloud) o `ca.pem` si el servidor es de Aiven. | No |
 
 El archivo `.env` está en `.gitignore` y nunca debe subirse al repositorio.
+
+La traducción no usa ninguna clave: se autentica con las credenciales de Google Cloud de la máquina. En local, una sola vez:
+
+```bash
+gcloud services enable translate.googleapis.com
+gcloud auth application-default login
+```
+
+Sin ese paso la web funciona igual, con los textos de RAWG en inglés.
 
 ---
 
@@ -363,6 +376,7 @@ El script lee `DB_URI`, `SECRET_KEY` y `RAWG_API_KEY` de `backend/app/.env` (nun
 - **Variables opcionales:** `FRONTEND_ORIGIN` (orígenes permitidos por CORS, separados por comas), `MOSTRAR_DOCS=false` para ocultar `/docs`, `WEB_CONCURRENCY` (workers de uvicorn).
 - **Base de datos:** la conexión remota va siempre cifrada y verifica el certificado; con una MySQL local (por ejemplo la del `docker-compose`) no se cifra. Aiven retiró su plan gratuito de MySQL el 21 de diciembre de 2026.
 - **Base nueva y vacía:** no se recorren las migraciones antiguas, que parten de un esquema anterior. Se crean las tablas con `python -m app.cli crear-tablas` y se marca la versión con `alembic -c migrations/alembic.ini stamp head`.
+- **Traducción:** el script activa la Cloud Translation API. La cuenta de servicio de Cloud Run necesita permiso para usarla (rol `roles/cloudtranslate.user` si no tiene ya uno más amplio); sin él se sirve el inglés y el log muestra un 403.
 - **Sesiones:** los tokens emitidos por la versión anterior (Flask) siguen siendo válidos, así que desplegar no cierra la sesión de nadie.
 
 ### Frontend (Cloudflare Pages)

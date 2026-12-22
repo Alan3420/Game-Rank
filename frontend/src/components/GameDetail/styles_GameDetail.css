@@ -854,6 +854,11 @@
     color: var(--gd-common);
 }
 
+/* pegado a la cabecera de la sala: acompaña a lo traducido */
+.gx-ach__aviso {
+    margin: calc(-1 * clamp(14px, 2vw, 28px)) 0 16px;
+}
+
 .gx-ach {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));

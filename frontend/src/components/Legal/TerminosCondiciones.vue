@@ -69,6 +69,12 @@
             servicio externo sobre el que Game Rank no tiene control editorial. Nos reservamos el derecho de ampliar,
             modificar o retirar cualquiera de estos servicios en cualquier momento.
           </p>
+          <p>
+            En español, las descripciones de juegos, las biografías y los logros pueden ser traducciones automáticas
+            hechas con <a href="https://cloud.google.com/translate" target="_blank" rel="noopener noreferrer"
+              class="terminos-inline-link">Google Translate</a>.
+            Google exige publicar este aviso en su versión original: «THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE. GOOGLE DISCLAIMS ALL WARRANTIES RELATED TO THE TRANSLATIONS, EXPRESS OR IMPLIED, INCLUDING ANY WARRANTIES OF ACCURACY, RELIABILITY, AND ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.»
+          </p>
         </section>
 
         <section id="cuenta" class="terminos-section">
@@ -291,6 +297,11 @@
             Video game information is obtained through the RAWG API (rawg.io), an
             external service over which Game Rank has no editorial control. We reserve the right to expand,
             modify or discontinue any of these services at any time.
+          </p>
+          <p>
+            In Spanish, game descriptions, biographies and achievements may be machine translations made with
+            <a href="https://cloud.google.com/translate" target="_blank" rel="noopener noreferrer"
+              class="terminos-inline-link">Google Translate</a>. THIS SERVICE MAY CONTAIN TRANSLATIONS POWERED BY GOOGLE. GOOGLE DISCLAIMS ALL WARRANTIES RELATED TO THE TRANSLATIONS, EXPRESS OR IMPLIED, INCLUDING ANY WARRANTIES OF ACCURACY, RELIABILITY, AND ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
           </p>
         </section>
 

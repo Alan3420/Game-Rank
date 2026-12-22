@@ -22,7 +22,7 @@ const VENTANA = 1400; // lo que entre en pantalla hasta aqui tambien se descifra
 
 const SALTAR = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'TEMPLATE']);
 
-let actual = null;
+const enCurso = new Set();
 let fuenteLista = null;
 
 function sinMovimiento() {
@@ -209,7 +209,7 @@ function crearTransicion() {
   }
 
   function terminar() {
-    if (actual === api) actual = null;
+    enCurso.delete(api);
     alAcabar.splice(0).forEach((listo) => listo());
   }
 
@@ -287,12 +287,18 @@ function crearTransicion() {
 // El cambio de tema fotografia la pagina, y en una foto los jeroglificos se
 // quedan quietos: antes de hacerla, el descifrado tiene que haber acabado
 export function apurarIdioma(ms) {
-  return actual ? actual.apurar(ms) : Promise.resolve();
+  return Promise.all(Array.from(enCurso, (tr) => tr.apurar(ms)));
 }
 
 // cambiar() hace el cambio reactivo; esta funcion lo envuelve con la animacion
-export async function transicionarIdioma(cambiar) {
-  if (actual) actual.acabarYa();
+export function transicionarIdioma(cambiar) {
+  enCurso.forEach((tr) => tr.acabarYa());
+  return descifrarCambio(cambiar);
+}
+
+// para el texto que llega despues (una traduccion): se descifra sin cortar lo
+// que aun este en marcha
+export async function descifrarCambio(cambiar) {
   if (typeof document === 'undefined' || sinMovimiento() || !window.IntersectionObserver) {
     cambiar();
     return;
@@ -332,6 +338,6 @@ export async function transicionarIdioma(cambiar) {
   if (!piezas.length) return;
 
   var tr = crearTransicion();
-  actual = tr;
+  enCurso.add(tr);
   tr.preparar(piezas);
 }

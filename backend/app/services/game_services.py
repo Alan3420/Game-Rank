@@ -19,6 +19,8 @@ from app.client.clientRAWG import (
 )
 from app.services.adapter import formatear_detalle_juego, formatear_resumen_juego, formatear_logros, es_contenido_adulto
 from app.services.autor import TIPOS_DE_AUTOR, MAX_OBRAS, formatear_autor
+from app.services.bilingue import elegir_version
+from app.services.traductor import traducir_piezas
 from app.services.tal_dia import rangos_del_dia, formatear_tal_dia
 from app.services import adivina
 from app.repositories import puzzle_repo
@@ -28,7 +30,7 @@ from concurrent.futures import ThreadPoolExecutor
 import random
 
 
-def obtener_detalle_del_videojuego(id_juego) -> dict:
+def obtener_detalle_del_videojuego(id_juego, idioma="en") -> dict:
     # Las seis llamadas a RAWG son independientes: van en paralelo y el
     # detalle tarda lo que la mas lenta, no la suma de todas
     with ThreadPoolExecutor(max_workers=6) as executor:
@@ -56,7 +58,14 @@ def obtener_detalle_del_videojuego(id_juego) -> dict:
     detalle_juego["stores"] = tiendas
     detalle_juego["team"] = f_equipo.result()
 
-    return formatear_detalle_juego(detalle_juego)
+    ficha = formatear_detalle_juego(detalle_juego)
+    ficha["description"], en_su_idioma = elegir_version(ficha.get("description"), idioma)
+    if not en_su_idioma:
+        hechas = traducir_piezas("description", {id_juego: [ficha["description"]]}, idioma, "text/html")
+        if id_juego in hechas:
+            ficha["description"] = hechas[id_juego][0]
+            ficha["translated"] = True
+    return ficha
 
 
 def obtener_proximos_lanzamientos(pagina, por_pagina):
@@ -164,12 +173,19 @@ def obtener_saga(id_juego) -> list:
     return ordenar_saga(formatear_resumen_juego(juegos), juegos)
 
 
-def obtener_logros_del_juego(id_juego) -> list:
-    logros = obtener_logros_juego(game_id=id_juego)
-    return formatear_logros(logros)
+def obtener_logros_del_juego(id_juego, idioma="en") -> list:
+    logros = formatear_logros(obtener_logros_juego(game_id=id_juego))
+    if idioma == "es":
+        piezas = {l["id"]: [l["name"] or "", l["description"] or ""] for l in logros if l["id"]}
+        hechas = traducir_piezas("achievement", piezas, idioma)
+        for logro in logros:
+            if logro["id"] in hechas:
+                logro["name"], logro["description"] = hechas[logro["id"]]
+                logro["translated"] = True
+    return logros
 
 
-def obtener_retrospectiva(tipo, id_autor) -> dict | None:
+def obtener_retrospectiva(tipo, id_autor, idioma="en") -> dict | None:
     coleccion = TIPOS_DE_AUTOR[tipo]
     with ThreadPoolExecutor(max_workers=2) as executor:
         f_autor = executor.submit(obtener_autor, coleccion, id_autor)
@@ -181,7 +197,14 @@ def obtener_retrospectiva(tipo, id_autor) -> dict | None:
 
     respuesta = f_juegos.result()
     juegos = [j for j in respuesta.get("results", []) if not es_contenido_adulto(j)]
-    return formatear_autor(tipo, detalle, juegos, total=respuesta.get("count"))
+    biografia, en_su_idioma = elegir_version(detalle.get("description"), idioma)
+    autor = formatear_autor(tipo, {**detalle, "description": biografia}, juegos, total=respuesta.get("count"))
+    if not en_su_idioma:
+        hechas = traducir_piezas(f"about_{tipo}", {id_autor: autor["about"]}, idioma)
+        if id_autor in hechas:
+            autor["about"] = hechas[id_autor]
+            autor["about_translated"] = True
+    return autor
 
 
 def obtener_tal_dia(fecha) -> dict:

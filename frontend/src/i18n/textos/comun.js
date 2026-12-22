@@ -21,6 +21,7 @@ export default {
       completado: { nombre: 'Completed', desc: 'Finished' },
     },
     enTuGaleria: 'In your gallery',
+    traducidoPor: 'Translated by Google Translate',
     menuEstado: {
       titulo: 'Status',
       quitar: 'Remove status',
@@ -55,6 +56,7 @@ export default {
       completado: { nombre: 'Completado', desc: 'Terminado' },
     },
     enTuGaleria: 'En tu galería',
+    traducidoPor: 'Traducido por Google Translate',
     menuEstado: {
       titulo: 'Estado',
       quitar: 'Quitar el estado',

@@ -56,6 +56,25 @@ def rawg_simulado(monkeypatch):
 
 
 @pytest.fixture
+def traductor_real():
+    import app.client.clientTraductor as cliente_traductor
+    return cliente_traductor.traducir
+
+
+# ninguna prueba llama a Google: cuesta dinero y depende de la maquina
+@pytest.fixture(autouse=True)
+def sin_google(monkeypatch, traductor_real):
+    import app.client.clientTraductor as cliente_traductor
+    import app.services.traductor as traductor
+
+    def prohibido(*args):
+        raise RuntimeError("Las pruebas no llaman a Google")
+
+    monkeypatch.setattr(cliente_traductor, "traducir", prohibido)
+    monkeypatch.setattr(traductor, "_pausado_hasta", 0.0)
+
+
+@pytest.fixture
 def api(backend_sesion):
     backend_sesion.reiniciar_db()
     return Api(backend_sesion)
