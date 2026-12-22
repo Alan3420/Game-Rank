@@ -80,7 +80,7 @@ def obtener_lista_de_usuarios(excluir_id_usuario=None) -> list[User]:
     return user_repo.obtener_todos_los_usuarios(excluir_id_usuario=excluir_id_usuario)
 
 
-def actualizar_usuario(id_usuario, nombre, apellido, nickname, email, contrasena) -> User | str:
+def actualizar_usuario(id_usuario, nombre, apellido, nickname) -> User | str:
     usuario = user_repo.obtener_usuario_por_id(id_usuario)
 
     if not usuario:
@@ -104,25 +104,11 @@ def actualizar_usuario(id_usuario, nombre, apellido, nickname, email, contrasena
             if user_repo.obtener_usuario_por_nickname(nickname):
                 return "Ese nickname ya está en uso"
 
-    if email:
-        if len(email) > 100:
-            return "El email debe tener un máximo de 100 caracteres"
-        if not _dominio_valido(email):
-            return "Solo se aceptan correos de Gmail, Hotmail, Outlook, Yahoo o iCloud"
-        if email != usuario.email:
-            if user_repo.obtener_usuario_por_email(email):
-                return "El correo electrónico ya está en uso por otro usuario"
-
-    if contrasena and len(contrasena) < 8:
-        return "La contraseña debe tener un mínimo de 8 caracteres"
-
     usuario_actualizado = user_repo.actualizar_usuario(
         id_usuario=id_usuario,
         nombre=nombre,
         apellido=apellido,
-        nickname=nickname,
-        email=email,
-        contrasena=contrasena
+        nickname=nickname
     )
 
     return usuario_actualizado

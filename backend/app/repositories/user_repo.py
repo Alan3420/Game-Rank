@@ -78,7 +78,7 @@ def crear_usuario(nombre, apellido, nickname, email, contrasena) -> User:
 
 
 def actualizar_usuario(id_usuario, nombre=None, apellido=None, nickname=None,
-                       email=None, contrasena=None) -> User:
+                       contrasena=None) -> User:
     usuario = obtener_usuario_por_id(id_usuario)
 
     if usuario:
@@ -88,8 +88,6 @@ def actualizar_usuario(id_usuario, nombre=None, apellido=None, nickname=None,
             usuario.last_name = apellido
         if nickname:
             usuario.nickname = nickname
-        if email:
-            usuario.email = email
         if contrasena:
             usuario.set_password(contrasena)
         db.session.commit()

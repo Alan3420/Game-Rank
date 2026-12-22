@@ -23,7 +23,7 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 - **Vistas previas al compartir:** cada enlace a un juego, una comparación, un autor o la galería de un jugador lleva su título, sus notas y una lámina propia de 1200×630, dibujada en el backend con Pillow. Una función de Cloudflare Pages escribe las etiquetas Open Graph solo para los bots; las personas reciben el HTML estático sin esperas.
 - **Despliegue real:** backend en Google Cloud Run, base de datos en TiDB Cloud (compatible con MySQL), frontend en Cloudflare Pages y migraciones con Alembic.
 - **Sistema de diseño propio:** "Galería de coleccionista" documentado en `DESIGN.md`, con tema de noche y de día, animaciones ligadas al scroll con GSAP y versión estática completa para `prefers-reduced-motion`.
-- **Tests en CI:** 112 tests unitarios y 87 de contrato, ejecutados con GitHub Actions en cada push.
+- **Tests en CI:** 112 tests unitarios y 94 de contrato, ejecutados con GitHub Actions en cada push.
 
 ---
 

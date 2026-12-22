@@ -22,13 +22,16 @@ def editar_usuario(datos: DatosEdicionUsuario, id_usuario_actual_: str = Depends
         if usuario_actual.role != 'admin' and int(id_usuario_objetivo) != int(id_usuario_actual_):
             return responder({"message": "No tienes permisos para editar este usuario"}, 403)
 
+        # con solo el token no se tocan las credenciales: la contraseña va por
+        # /change-password, que pide la actual, y el correo no se cambia
+        if datos.email is not None or datos.password is not None:
+            return responder({"message": "El correo y la contraseña no se cambian desde aquí"}, 400)
+
         resultado = user_service.actualizar_usuario(
             id_usuario=id_usuario_objetivo,
             nombre=datos.name,
             apellido=datos.last_name,
-            nickname=datos.nickname,
-            email=datos.email,
-            contrasena=datos.password
+            nickname=datos.nickname
         )
 
         if type(resultado) != str:

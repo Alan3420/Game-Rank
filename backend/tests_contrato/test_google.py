@@ -197,3 +197,35 @@ def test_un_token_mal_formado_se_rechaza(monkeypatch):
 
     with pytest.raises(cliente.GoogleNoDisponible):
         cliente.verificar("no-es-un-token")
+
+
+# ── la edicion del perfil no toca las credenciales ──
+@pytest.mark.parametrize("campo", [{"password": "Robada12345"}, {"email": "intruso@gmail.com"}, {"password": ""}])
+@pytest.mark.parametrize("admin", [False, True])
+def test_editar_el_perfil_no_cambia_correo_ni_contrasena(api, campo, admin):
+    token = api.usuario_con_token(1)
+    objetivo = 1
+    if admin:
+        api.hacer_admin(1)
+        api.registrar(2)
+        objetivo = 2
+
+    estado, _, _ = api.put("/settings/options", token=token,
+                           json={"id_user": api.id_de(objetivo), "name": "Otro", **campo})
+
+    assert estado == 400
+    # ni el resto de la peticion se aplica
+    with api.motor.connect() as con:
+        nombre = con.execute(text("SELECT name FROM users WHERE id_user=:i"), {"i": api.id_de(objetivo)}).scalar()
+    assert nombre == f"Nombre{objetivo}"
+    api.entrar(objetivo)
+
+
+def test_una_cuenta_de_google_no_recibe_contrasena_al_editar(api, google):
+    cuerpo = pedir(api, "nuevo", nickname="zoe")[1]
+
+    estado, _, _ = api.put("/settings/options", token=cuerpo["token"],
+                           json={"id_user": cuerpo["user"]["id_user"], "password": "Nueva12345"})
+
+    assert estado == 400
+    assert pedir(api, "nuevo")[1]["user"]["has_password"] is False
