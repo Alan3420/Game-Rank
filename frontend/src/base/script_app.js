@@ -81,7 +81,7 @@ export default {
     sugerenciasAbiertas() {
       if (!this.sugerenciasDesplegadas || (this.esMovil && !this.buscadorAbierto)) return false;
       if (this.headerSearch.trim().length < 2) return false;
-      return this.sug.resultados.length > 0 || this.sug.vacio;
+      return this.sug.resultados.length > 0 || this.sug.vacio || this.sug.fallo;
     },
 
     // desde una ficha o una galeria, iniciar sesion devuelve a ella

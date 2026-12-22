@@ -14,7 +14,8 @@
     </div>
 
     <ListaSugerencias :visible="abierto" :resultados="resultados" :consulta="consulta" :activo="activo"
-      :id-lista="idLista" :etiqueta="etiqueta" :min-ancho="380" @elegir="elegir" @activar="activo = $event" />
+      :id-lista="idLista" :etiqueta="etiqueta" :min-ancho="380" :fallo="fallo"
+      :texto-fallo="$t('comparar.buscador.fallo')" @elegir="elegir" @activar="activo = $event" />
     <p class="sr-only" role="status" aria-live="polite">{{ anuncio }}</p>
   </div>
 </template>
@@ -48,7 +49,7 @@ const { resultados, consulta, buscando, fallo, activo, pedir, limpiar, mover: mo
   excluir: () => props.excluir,
 });
 
-const abierto = computed(() => desplegado.value && resultados.value.length > 0);
+const abierto = computed(() => desplegado.value && (resultados.value.length > 0 || fallo.value));
 
 const anuncio = computed(() => {
   if (fallo.value) return t('comparar.buscador.fallo');

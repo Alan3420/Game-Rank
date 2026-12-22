@@ -30,8 +30,10 @@
         <ListaSugerencias :visible="sugerenciasAbiertas" :variante="esMovil ? 'integrada' : 'flotante'" :min-ancho="440"
           id-lista="sh-sugerencias" :etiqueta="$t('cabecera.sugerencias')" :resultados="sug.resultados" :consulta="sug.consulta"
           :activo="sug.activo" :vacio="sug.vacio" :texto-vacio="$t('cabecera.ninguno', { q: sug.consulta })"
+          :fallo="sug.fallo" :texto-fallo="$t('cabecera.fallo')"
           :pie="sug.resultados.length ? $t('cabecera.verTodos', { q: headerSearch.trim() }) : ''"
           @elegir="irAJuego" @activar="sug.activo = $event" @pie="enviarBusquedaCabecera" />
+        <p class="sr-only" role="status">{{ sug.fallo ? $t('cabecera.fallo') : '' }}</p>
       </form>
 
       <div class="sh-tools">

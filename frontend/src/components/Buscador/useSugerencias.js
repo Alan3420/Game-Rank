@@ -67,7 +67,7 @@ export function useSugerencias(opciones = {}) {
       recordar(clave.toLowerCase(), juegos);
       if (mio === turno) mostrar(clave, juegos);
     } catch (e) {
-      if (mio === turno) { fallo.value = true; resultados.value = []; consulta.value = clave; }
+      if (mio === turno) { fallo.value = true; resultados.value = []; consulta.value = clave; activo.value = -1; }
     } finally {
       if (mio === turno) buscando.value = false;
     }

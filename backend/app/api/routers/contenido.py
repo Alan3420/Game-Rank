@@ -1,3 +1,7 @@
+import logging
+import re
+import traceback
+
 from fastapi import APIRouter, Depends, Request
 
 from app.api.limites import limiter
@@ -24,6 +28,13 @@ from datetime import date, timedelta
 from app.services.recomendaciones_service import obtener_para_ti, obtener_parecidos
 
 router = APIRouter(prefix="/content", tags=["Juegos (RAWG)"])
+registro = logging.getLogger(__name__)
+
+
+def registrar_fallo(mensaje):
+    # requests mete la URL entera en el error, con la clave de RAWG dentro
+    traza = re.sub(r"(key=)[^&\s'\")]+", r"\1***", traceback.format_exc())
+    registro.error("%s\n%s", mensaje, traza)
 
 
 # la ficha y sus salas se ven sin cuenta: es a donde llevan los enlaces
@@ -73,6 +84,7 @@ def juegos_filtrados(request: Request, id_usuario: str = Depends(id_usuario_actu
         )
         return responder(resultado, 200)
     except Exception:
+        registrar_fallo("Fallo al buscar o filtrar juegos")
         return responder({"message": "Error al obtener los juegos filtrados"}, 500)
 
 

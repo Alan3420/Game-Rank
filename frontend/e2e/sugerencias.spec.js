@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { montarApi, sinApertura, conSesion } from './apiFalsa.js';
+import { montarApi, sinApertura, conSesion, con } from './apiFalsa.js';
 
 // Sugerencias al escribir en el buscador de la cabecera (y en el del
 // comparador): aparecen tras una pausa, se eligen con flechas o con el raton,
@@ -207,4 +207,39 @@ test('el juego conocido sale por delante de los de aficionados que RAWG pone pri
   await campo.pressSequentially('witcher');
   await expect(page.getByRole('option')).toHaveCount(5);
   await expect(page.getByRole('option').first()).toContainText('The Witcher 3: Wild Hunt');
+});
+
+test('si la busqueda falla se avisa, y al seguir escribiendo se recupera', async ({ page, isMobile }) => {
+  await sinApertura(page);
+  const sesion = await conSesion(page);
+  const bien = catalogo([]);
+  await montarApi(page, { ...sesion, 'GET /content/filtered': (p) => (p.query.search === 'zel' ? con(500, { message: 'x' }) : bien(p)) });
+  await page.goto('/privacidad');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  const campo = await abrirCabecera(page, isMobile);
+  await campo.pressSequentially('zel');
+  const aviso = page.locator('.sug__fallo');
+  await expect(aviso).toBeVisible();
+  await expect(aviso).toHaveText('Search failed. Try again.');
+  await expect(page.getByRole('option')).toHaveCount(0);
+  // Intro sin sugerencias sigue yendo al catalogo, como siempre
+  await campo.pressSequentially('d');
+  await expect(page.getByRole('option')).toHaveCount(8);
+  await expect(aviso).toHaveCount(0);
+});
+
+test('el comparador tambien avisa cuando la busqueda falla', async ({ page }) => {
+  await sinApertura(page);
+  const sesion = await conSesion(page);
+  await montarApi(page, { ...sesion, 'GET /content/filtered': con(500, { message: 'x' }) });
+  await page.goto('/compare');
+  const campo = page.locator('.bj__input').first();
+  await campo.click();
+  await campo.pressSequentially('zelda');
+  const aviso = page.locator('.bj .sug__fallo');
+  await expect(aviso).toBeVisible();
+  await expect(aviso).toHaveText('Search failed. Try again.');
+  await expect(campo).toHaveAttribute('aria-expanded', 'true');
+  await campo.press('Escape');
+  await expect(aviso).toHaveCount(0);
 });

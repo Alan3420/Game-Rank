@@ -21,6 +21,9 @@
           </li>
         </TransitionGroup>
         <p v-if="vacio" class="sug__vacio">{{ textoVacio }}</p>
+        <p v-if="fallo" class="sug__vacio sug__fallo">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>{{ textoFallo }}
+        </p>
       </div>
     </div>
   </Transition>
@@ -48,6 +51,8 @@ const props = defineProps({
   etiqueta: { type: String, default: '' },
   vacio: { type: Boolean, default: false },
   textoVacio: { type: String, default: '' },
+  fallo: { type: Boolean, default: false },
+  textoFallo: { type: String, default: '' },
   pie: { type: String, default: '' },
   variante: { type: String, default: 'flotante' },
   // flotante: ancho minimo aunque el campo sea mas estrecho; se desplaza lo
@@ -399,6 +404,17 @@ function salir(el, hecho) {
   padding: 12px 8px;
   font-size: 0.9375rem;
   color: var(--gd-ink-3);
+}
+
+.sug__fallo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gd-ink-2);
+}
+
+.sug__fallo .pi {
+  color: var(--gd-brass);
 }
 
 /* filas: entran desde 6px mas abajo, escalonadas solo en la primera tanda */

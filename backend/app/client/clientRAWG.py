@@ -1,3 +1,4 @@
+import logging
 import requests
 import os
 import time
@@ -78,6 +79,7 @@ def _peticion_con_cache(endpoint, params=None):
     )
 
     if respuesta.status_code != 200:
+        logging.getLogger(__name__).warning("RAWG respondio %s en %s", respuesta.status_code, endpoint)
         return None
 
     resultado = respuesta.json()
@@ -248,6 +250,9 @@ def get_games_filtered(page=1, per_page=20, ordering=None, genres=None,
         params["search"] = search
 
     resultado = _peticion_con_cache("/games", params)
+    # una busqueda que RAWG rechaza no es lo mismo que no encontrar nada
+    if resultado is None and search:
+        raise RuntimeError("RAWG no ha respondido a la busqueda")
     return resultado or {}
 
 
