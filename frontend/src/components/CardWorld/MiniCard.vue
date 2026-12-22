@@ -396,4 +396,24 @@ onBeforeUnmount(function () {
     transform: none;
   }
 }
+
+/* con el dedo: 40x44 */
+@media (pointer: coarse) {
+  .pz__foot {
+    min-height: 44px;
+  }
+
+  .pz__btn {
+    width: 40px;
+    height: 44px;
+  }
+
+  .pz__actions {
+    margin-right: -10px;
+  }
+
+  .pz__menu:not(.pz__menu--abajo) {
+    bottom: 52px;
+  }
+}
 </style>

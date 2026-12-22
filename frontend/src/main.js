@@ -20,6 +20,7 @@ import "./styles/tema.css";
 import "./styles/viaje.css";
 import "./styles/colgar.css";
 import "./styles/pared.css";
+import "./styles/tactil.css";
 
 
 const app = createApp(App);

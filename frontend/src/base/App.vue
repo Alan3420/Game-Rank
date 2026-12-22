@@ -19,7 +19,7 @@
         role="search" @submit.prevent="enviarBusquedaCabecera">
         <i aria-hidden="true" class="pi pi-search sh-search__icon"></i>
         <!-- combobox: escribir sugiere juegos; Intro sin elegir ninguno busca en el catalogo -->
-        <input ref="buscadorInput" type="search" name="q" autocomplete="off" spellcheck="false" :aria-label="$t('cabecera.buscar')" v-model="headerSearch"
+        <input ref="buscadorInput" type="search" name="q" autocomplete="off" spellcheck="false" enterkeyhint="search" :aria-label="$t('cabecera.buscar')" v-model="headerSearch"
           :placeholder="$t('cabecera.buscarCatalogo')" class="sh-search__input"
           role="combobox" aria-autocomplete="list" aria-controls="sh-sugerencias" :aria-expanded="sugerenciasAbiertas"
           :aria-activedescendant="sugerenciasAbiertas && sug.activo >= 0 ? 'sh-sugerencias-' + sug.activo : null"

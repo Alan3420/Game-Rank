@@ -1604,3 +1604,12 @@
         transition: none;
     }
 }
+
+/* con el dedo: enlaces del juego y "leer mas" de 44px */
+@media (pointer: coarse) {
+    .gx-link,
+    .gx-text-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

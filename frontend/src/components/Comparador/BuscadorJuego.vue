@@ -4,7 +4,7 @@
     <div class="bj__field">
       <i aria-hidden="true" class="pi pi-search bj__icon"></i>
       <input :id="idInput" ref="input" v-model="texto" type="text" class="bj__input" role="combobox"
-        autocomplete="off" spellcheck="false" :placeholder="placeholder"
+        autocomplete="off" spellcheck="false" enterkeyhint="search" :placeholder="placeholder"
         aria-autocomplete="list" :aria-expanded="abierto" :aria-controls="idLista"
         :aria-activedescendant="activo >= 0 ? idLista + '-' + activo : null"
         @keydown.down.prevent="mover(1)" @keydown.up.prevent="mover(-1)"

@@ -1,0 +1,28 @@
+/* Ajustes para pantallas tactiles (puntero grueso). En escritorio nada cambia.
+
+   Letra de 16px como minimo en los campos: por debajo, Safari en iPhone amplia
+   la pagina al tocarlos. El resto del archivo agranda la zona que responde al
+   dedo sin mover nada: un ::after invisible alrededor del control. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: max(1rem, 1em) !important;
+  }
+
+  .sh-top .sh-mark,
+  .gx-credits__name.gx-maker,
+  .cp-swap,
+  .hm-screen__name {
+    position: relative;
+  }
+
+  .sh-top .sh-mark::after,
+  .gx-credits__name.gx-maker::after,
+  .cp-swap::after,
+  .hm-screen__name::after {
+    content: '';
+    position: absolute;
+    inset: -11px -5px;
+  }
+}

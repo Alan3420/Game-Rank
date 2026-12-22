@@ -695,3 +695,17 @@
     transition: none;
   }
 }
+
+/* con el dedo: enlaces del pie de 40px, sin separacion extra entre ellos */
+@media (pointer: coarse) {
+  .sh-foot__col {
+    gap: 0;
+  }
+
+  .sh-foot__link:not(.sh-foot__link--inline) {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 40px;
+  }
+}

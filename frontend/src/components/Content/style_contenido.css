@@ -522,3 +522,17 @@
         font-size: 1rem;
     }
 }
+
+/* con el dedo: 44px */
+@media (pointer: coarse) {
+    .cat-switch__btn {
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .cat-icon-btn {
+        width: 44px;
+        height: 44px;
+    }
+}

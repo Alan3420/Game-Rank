@@ -103,3 +103,10 @@
         margin-left: 4px;
     }
 }
+
+/* con el dedo: mas altas; el ancho no crece porque no cabrian en una fila */
+@media (pointer: coarse) {
+    .page-btn {
+        height: 44px;
+    }
+}
