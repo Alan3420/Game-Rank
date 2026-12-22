@@ -99,6 +99,28 @@
   }
 }
 
+.toast-accion {
+    justify-self: start;
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 0 16px;
+    border: 1px solid var(--gd-rule-strong);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--gd-ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--gd-t-estado) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toast-accion:hover {
+      border-color: var(--gd-ink);
+  }
+}
+
 /* entra y sale por el mismo borde */
 .toast-enter-active {
     transition: opacity var(--gd-t-capa) var(--gd-ease), transform var(--gd-t-capa) var(--gd-ease);

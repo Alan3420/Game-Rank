@@ -24,6 +24,11 @@ export default {
       abierta: 'The gallery is open.',
     },
     imagen: 'Game image',
+    navegacion: {
+      titulo: 'Page not opened',
+      texto: 'Check your connection and try again.',
+      reintentar: 'Try again',
+    },
   },
   es: {
     noEncontrada: {
@@ -49,5 +54,10 @@ export default {
       abierta: 'La galería está abierta.',
     },
     imagen: 'Imagen del juego',
+    navegacion: {
+      titulo: 'No se ha podido abrir',
+      texto: 'Revisa la conexión y vuelve a intentarlo.',
+      reintentar: 'Reintentar',
+    },
   },
 };

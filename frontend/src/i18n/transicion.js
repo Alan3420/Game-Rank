@@ -154,6 +154,12 @@ function crearTransicion() {
   var abierta = true;
   var observador = null;
   var cierre = 0;
+  // reloj del descifrado: apurar() lo hace correr mas deprisa sin saltos
+  var ritmo = 1;
+  var base = { real: 0, propia: 0 };
+  var alAcabar = [];
+
+  function reloj(ahora) { return base.propia + (ahora - base.real) * ritmo; }
 
   function poner(pieza, valor) {
     pieza.escribir(valor);
@@ -175,7 +181,7 @@ function crearTransicion() {
     raf = 0;
     activas.forEach((pieza) => {
       if (soltada(pieza)) { activas.delete(pieza); return; }
-      var t = ahora - pieza.inicio;
+      var t = reloj(ahora) - pieza.inicio;
       if (t < 0) return;
       if (t >= pieza.fin) {
         poner(pieza, pieza.nuevo);
@@ -204,6 +210,25 @@ function crearTransicion() {
 
   function terminar() {
     if (actual === api) actual = null;
+    alAcabar.splice(0).forEach((listo) => listo());
+  }
+
+  // acaba en `ms` como mucho: lo de fuera de pantalla, ya; lo visible, mas deprisa
+  function apurar(ms) {
+    clearTimeout(cierre);
+    cerrarVentana();
+    if (!activas.size) return Promise.resolve();
+    var ahora = performance.now();
+    var propia = reloj(ahora);
+    var queda = 0;
+    activas.forEach((pieza) => { queda = Math.max(queda, pieza.inicio + pieza.fin - propia); });
+    base = { real: ahora, propia };
+    ritmo = Math.max(ritmo, queda / ms);
+    return new Promise((listo) => {
+      alAcabar.push(listo);
+      // sin fotogramas (pestana oculta) tambien acaba
+      cierre = setTimeout(acabarYa, ms + 120);
+    });
   }
 
   // otro cambio de idioma o salir de la pagina: todo a su texto final ya
@@ -255,8 +280,14 @@ function crearTransicion() {
     window.addEventListener('pagehide', acabarYa);
   }
 
-  var api = { preparar, acabarYa };
+  var api = { preparar, acabarYa, apurar };
   return api;
+}
+
+// El cambio de tema fotografia la pagina, y en una foto los jeroglificos se
+// quedan quietos: antes de hacerla, el descifrado tiene que haber acabado
+export function apurarIdioma(ms) {
+  return actual ? actual.apurar(ms) : Promise.resolve();
 }
 
 // cambiar() hace el cambio reactivo; esta funcion lo envuelve con la animacion

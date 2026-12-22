@@ -1,4 +1,5 @@
 import { prepararAtras } from "../utils/atras.js";
+import { falloNavegacion, retirarAviso } from "../utils/falloNavegacion.js";
 import { sostenerPosicion, soltarPosicion } from "../utils/sostenerPosicion.js";
 import { createRouter, createWebHistory } from "vue-router";
 import { estadoAutenticacion } from "../store/autenticacion";
@@ -129,6 +130,10 @@ const router = createRouter({
 prepararAtras(router);
 // cualquier otra navegacion deja de insistir en la posicion anterior
 router.beforeEach(function () { soltarPosicion(); });
+
+// una vista que no se descarga no puede dejar el enlace sin respuesta
+router.onError(function (error, to) { falloNavegacion(error, to.fullPath); });
+router.afterEach(function (to, from, fallo) { if (!fallo) retirarAviso(); });
 
 // meta.title es la clave de titulos.*; las paginas con nombre propio (un
 // juego, un autor, una galeria) lo cambian despues por su cuenta

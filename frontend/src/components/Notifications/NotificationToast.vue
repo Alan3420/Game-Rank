@@ -14,6 +14,7 @@
           <div class="toast-body">
             <p class="toast-title">{{ item.title }}</p>
             <p class="toast-message">{{ item.message }}</p>
+            <button v-if="item.accion" type="button" class="toast-accion" @click="item.accion.hacer">{{ item.accion.texto }}</button>
           </div>
           <button type="button" class="toast-close" @click="notificaciones.remove(item.id)"
             :aria-label="t('comun.aviso.descartar', { titulo: item.title })">

@@ -6,10 +6,12 @@
 // aparta, la web se ve a traves del marco y la camara entra en el.
 import { nextTick } from 'vue';
 import { t } from '../i18n';
+import { esTelefono } from '../utils/esTelefono.js';
 
 const MINIMO_MS = 3000;          // lo que dura como poco, aunque la red vaya sobrada
 const MINIMO_QUIETO_MS = 1200;   // con movimiento reducido no hay nada que mirar
 const MAXIMO_MS = 12000;         // con red muy lenta se entra igual
+const MAXIMO_TELEFONO_MS = 6000; // en el telefono la paciencia es menor
 const DESCENSO_DESDE_MS = 1500;  // la obra empieza a bajar cuando los marcos ya estan
 const CALMA_MS = 250;            // sin peticiones nuevas durante este rato, la vista ha cargado
 const CLAVE_VISTA = 'gr-apertura';
@@ -217,9 +219,10 @@ async function esperarPrimeraVista(router) {
     await dosFotogramas();
 
     var minimo = sinMovimiento() ? MINIMO_QUIETO_MS : MINIMO_MS;
+    var maximo = esTelefono() ? MAXIMO_TELEFONO_MS : MAXIMO_MS;
     while (!saltar) {
         var ahora = performance.now();
-        if (ahora - inicio >= MAXIMO_MS) break;
+        if (ahora - inicio >= maximo) break;
         var calma = hechas >= total && ahora - ultimaActividad >= CALMA_MS;
         if (calma && ahora - inicio >= minimo) break;
         await espera(60);

@@ -2,7 +2,8 @@ import { cerrarConAtras } from '../utils/atras.js';
 import { estadoAutenticacion } from '../store/autenticacion';
 import { notificaciones } from '../store/notificaciones';
 import { despedirse } from '../store/despedida.js';
-import { prepararOnda, cargarInterruptor, lanzarOnda } from './ondaTema.js';
+import { prepararOnda, cargarInterruptor, lanzarOnda, CARGA_MS } from './ondaTema.js';
+import { apurarIdioma } from '../i18n/transicion.js';
 
 import { reactive } from 'vue';
 import { useSugerencias } from '../components/Buscador/useSugerencias.js';
@@ -139,7 +140,11 @@ export default {
 
       this.cambiandoTema = true;
       const tipo = siguiente === 'dark' ? 'pozo' : 'impacto';
+      // un cambio de idioma a medias se acelera y acaba mientras carga el boton
+      apurarIdioma(CARGA_MS - 60);
       const efecto = await cargarInterruptor(foco, tipo);
+      // y si se ha pedido durante la carga, se le deja acabar antes de la foto
+      await apurarIdioma(240);
 
       // la View Transition pinta la pagina anterior como una foto fija: un
       // video que esta sonando se veria congelado hasta que llega el circulo.

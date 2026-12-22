@@ -21,7 +21,7 @@ const FUERZA_POZO = 18;
 const BORDE = 140;
 // margen del filtro alrededor de la pantalla, por si se hace scroll a la vez
 const MARGEN = 400;
-const CARGA_MS = 460;
+export const CARGA_MS = 460;
 
 const PARTES = {
   impacto: ['halo', 'anillo', 'anillo', 'nucleo', 'destello', 'frente'],

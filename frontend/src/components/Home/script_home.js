@@ -5,6 +5,7 @@ import { agregarAFavoritos, quitarDeFavoritos } from '../../services/favorites_a
 import { peticionesHome, claveHome, POR_PAGINA_PROXIMOS, TRAILERS_PARED } from './peticionesHome.js';
 import { recoger } from '../../store/precarga.js';
 import { tareaApertura } from '../../apertura/apertura.js';
+import { esTelefono } from '../../utils/esTelefono.js';
 import { estadoAutenticacion } from '../../store/autenticacion.js';
 import { notificaciones } from '../../store/notificaciones.js';
 import { STATUS_META, STATUS_LIST } from '../../utils/statusMeta.js';
@@ -254,9 +255,10 @@ export default {
     },
 
     videoListo(video) {
-      var pausado = this.videoPausado;
+      // en el telefono basta con el cartel: el video se pone en marcha despues
+      var soloCartel = this.videoPausado || esTelefono();
       return new Promise(function (resolve) {
-        if (pausado) {
+        if (soloCartel) {
           if (!video.poster) return resolve();
           var cartel = new Image();
           cartel.onload = resolve;

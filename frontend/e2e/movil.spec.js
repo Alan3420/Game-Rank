@@ -215,3 +215,54 @@ test('las estanterias de la ficha piden las imagenes recortadas', async ({ page 
   await arte.scrollIntoViewIfNeeded();
   await expect(arte).toHaveAttribute('src', /\/media\/crop\/600\/400\//);
 });
+
+const VISTA_CATALOGO = '**/Content/contenido.vue*';
+const irAlCatalogo = (page) => page.locator('.sh-nav__link[href="/content/overview"]').click();
+
+test('si la vista no se descarga lo dice, y reintentar la abre', async ({ page }) => {
+  await preparar(page);
+  await page.goto('/privacidad');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await page.route(VISTA_CATALOGO, (r) => r.abort());
+  await irAlCatalogo(page);
+  const aviso = page.locator('.toast-error');
+  await expect(aviso).toContainText('Page not opened');
+  await expect(page).toHaveURL(/\/privacidad$/);
+
+  await page.unroute(VISTA_CATALOGO);
+  await aviso.getByRole('button', { name: 'Try again' }).click();
+  await expect(page).toHaveURL(/\/content\/overview$/);
+  await expect(page.getByRole('link', { name: 'Game 1' })).toBeVisible();
+  await expect(aviso).toHaveCount(0);
+});
+
+test('con una version nueva publicada recarga en el destino, una sola vez', async ({ page }) => {
+  await preparar(page);
+  await page.goto('/privacidad');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  let cargas = 0;
+  page.on('load', () => { cargas++; });
+  await page.route(VISTA_CATALOGO, (r) => r.abort());
+  // la portada publicada ya nombra otro script
+  await page.route((url) => url.pathname === '/', (r) => (r.request().resourceType() === 'fetch' ? r.fulfill({ contentType: 'text/html', body: '<html></html>' }) : r.fallback()));
+  await irAlCatalogo(page);
+  // tras recargar sigue fallando: avisa en vez de volver a recargar
+  await expect(page.locator('.toast-error')).toBeVisible();
+  await expect(page).toHaveURL(/\/content\/overview$/);
+  await page.waitForTimeout(1500);
+  expect(cargas).toBe(1);
+});
+
+test('en el telefono la apertura no espera a que arranquen los videos', async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  const sesion = await conSesion(page, USUARIO);
+  await montarApi(page, {
+    ...sesion,
+    'GET /content/hero-video': { ...juego(9), video_url: 'https://video.akamaihd.net/9/movie_max.mp4' },
+    'GET /favorite/listFav': { favorites: [] },
+  });
+  // el video no llega nunca
+  await page.route('https://video.akamaihd.net/**', () => {});
+  await page.goto('/');
+  await expect(page.locator('#apertura')).toHaveCount(0, { timeout: 8500 });
+});

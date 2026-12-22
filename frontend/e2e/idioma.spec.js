@@ -166,3 +166,30 @@ test('con movimiento reducido el idioma cambia de golpe, sin glifos', async ({ p
   expect(await page.getByRole('heading', { level: 1 }).textContent()).toBe('Términos y condiciones');
   expect(GLIFOS.test(await textoVisible(page))).toBe(false);
 });
+
+// el cambio de tema fotografia la pagina y la foto no se mueve: el descifrado
+// tiene que haber acabado antes de hacerla
+for (const [cuando, primero, segundo] of [['a medio descifrar', '.sh-idioma', '.sh-theme'], ['con el interruptor cargando', '.sh-theme', '.sh-idioma']]) {
+  test('cambiar de tema ' + cuando + ' no deja jeroglificos en la foto', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'en movil el tema va dentro del menu de la cuenta');
+    await page.addInitScript(() => {
+      const real = document.startViewTransition.bind(document);
+      document.startViewTransition = (f) => {
+        window.__foto = (document.body.innerText.match(/[\uE000-\uE01B]/g) || []).length;
+        return real(f);
+      };
+    });
+    await sinApertura(page);
+    await montarApi(page, {});
+    await page.goto('/terminos');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms and Conditions');
+
+    await page.locator('.sh-top ' + primero).click();
+    await page.waitForTimeout(150);
+    // la cabecera se ensancha mientras se descifra: se pulsa donde este
+    await page.locator('.sh-top ' + segundo).click({ force: true });
+    await expect.poll(() => page.evaluate(() => window.__foto)).toBe(0);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Términos y condiciones');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  });
+}

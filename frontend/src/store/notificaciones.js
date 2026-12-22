@@ -88,7 +88,9 @@ function agregarNotificacion(tipo, mensaje, opciones) {
         type: tipo,
         message: mensaje,
         title: titulo,
-        icon: iconoPorTipo(tipo)
+        icon: iconoPorTipo(tipo),
+        // { texto, hacer }: un boton dentro del aviso
+        accion: opciones.accion || null
     });
 
     // como mucho cuatro a la vista: el mas antiguo deja sitio
