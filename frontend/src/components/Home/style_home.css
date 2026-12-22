@@ -134,17 +134,19 @@
     color: var(--hm-light-ink);
 }
 
-.hm-btn--solid:hover:not(:disabled),
-.hm-btn--light:hover {
-    opacity: 0.88;
-}
+@media (hover: hover) and (pointer: fine) {
+  .hm-btn--solid:hover:not(:disabled),
+  .hm-btn--light:hover {
+      opacity: 0.88;
+  }
 
-.hm-btn--line:hover:not(:disabled) {
-    border-color: var(--gd-ink);
-}
+  .hm-btn--line:hover:not(:disabled) {
+      border-color: var(--gd-ink);
+  }
 
-.hm-btn--outline-light:hover {
-    border-color: var(--hm-light-ink);
+  .hm-btn--outline-light:hover {
+      border-color: var(--hm-light-ink);
+  }
 }
 
 .hm-link {
@@ -161,8 +163,10 @@
     transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
-.hm-link:hover {
-    text-decoration-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .hm-link:hover {
+      text-decoration-color: var(--gd-ink);
+  }
 }
 
 .hm-link .pi {
@@ -170,8 +174,10 @@
     transition: transform var(--gd-t-estado) var(--gd-ease);
 }
 
-.hm-link:hover .pi {
-    transform: translateX(3px);
+@media (hover: hover) and (pointer: fine) {
+  .hm-link:hover .pi {
+      transform: translateX(3px);
+  }
 }
 
 /* ─────────────────────────────────────────
@@ -290,8 +296,10 @@
     transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
-.hm-screen__name:hover {
-    text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .hm-screen__name:hover {
+      text-decoration-color: currentColor;
+  }
 }
 
 /* en estatica, la cartela del principal va en la esquina del hero */
@@ -466,8 +474,10 @@
     transition: border-color var(--gd-t-estado) ease;
 }
 
-.hm-play:hover {
-    border-color: var(--hm-light-ink);
+@media (hover: hover) and (pointer: fine) {
+  .hm-play:hover {
+      border-color: var(--hm-light-ink);
+  }
 }
 
 .hm-play:focus-visible {
@@ -573,8 +583,10 @@
     color: var(--gd-ink);
 }
 
-.hm-sala.is-wall .hm-play:hover {
-    border-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .hm-sala.is-wall .hm-play:hover {
+      border-color: var(--gd-ink);
+  }
 }
 
 .hm-sala.is-wall .hm-play:focus-visible {
@@ -630,8 +642,10 @@
     transition: color var(--gd-t-estado) ease;
 }
 
-.hm-tabs__btn:hover {
-    color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .hm-tabs__btn:hover {
+      color: var(--gd-ink);
+  }
 }
 
 .hm-tabs__btn[aria-selected="true"] {
@@ -796,12 +810,14 @@
     transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
-.hm-row:hover .hm-row__name {
-    text-decoration-color: currentColor;
-}
+@media (hover: hover) and (pointer: fine) {
+  .hm-row:hover .hm-row__name {
+      text-decoration-color: currentColor;
+  }
 
-.hm-row:hover .hm-row__thumb :deep(img) {
-    transform: scale(1.05);
+  .hm-row:hover .hm-row__thumb :deep(img) {
+      transform: scale(1.05);
+  }
 }
 
 .hm-row__meta {
@@ -858,8 +874,10 @@
     transition: border-color var(--gd-t-estado) ease, opacity var(--gd-t-estado) ease;
 }
 
-.hm-pager__btn:hover:not(:disabled) {
-    border-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .hm-pager__btn:hover:not(:disabled) {
+      border-color: var(--gd-ink);
+  }
 }
 
 .hm-pager__btn:disabled {
@@ -1035,9 +1053,11 @@
         transition: none;
     }
 
-    .hm-link:hover .pi,
-    .hm-row:hover .hm-row__thumb :deep(img) {
-        transform: none;
+    @media (hover: hover) and (pointer: fine) {
+      .hm-link:hover .pi,
+      .hm-row:hover .hm-row__thumb :deep(img) {
+          transform: none;
+      }
     }
 
     .hm-rows--pasa > li {

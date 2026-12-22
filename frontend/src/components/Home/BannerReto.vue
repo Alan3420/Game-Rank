@@ -96,8 +96,10 @@ onMounted(async () => {
   transition: transform 900ms var(--gd-ease);
 }
 
-.br-link:hover .br-keyhole img {
-  transform: scale(3.4);
+@media (hover: hover) and (pointer: fine) {
+  .br-link:hover .br-keyhole img {
+    transform: scale(3.4);
+  }
 }
 
 .br-text {
@@ -146,8 +148,10 @@ onMounted(async () => {
   transition: transform 300ms var(--gd-ease);
 }
 
-.br-link:hover .br-cta .pi {
-  transform: translateX(4px);
+@media (hover: hover) and (pointer: fine) {
+  .br-link:hover .br-cta .pi {
+    transform: translateX(4px);
+  }
 }
 
 .br-link:focus-visible {

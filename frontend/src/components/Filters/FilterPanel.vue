@@ -115,6 +115,7 @@
 // para agrupar varios clics) y lo aplicado queda como fichas que se
 // quitan una a una. El padre es la fuente de verdad: recibe "filters" y
 // recibe de vuelta el objeto completo con @apply.
+import { cerrarConAtras } from '../../utils/atras.js';
 import { t } from '../../i18n';
 
 var ESPERA_MS = 450;
@@ -235,6 +236,7 @@ export default {
   },
 
   created() {
+    cerrarConAtras(() => this.abierto, () => this.cerrar(false));
     // botones que abren cada desplegable, para devolverles el foco;
     // fuera de data porque no necesitan ser reactivos
     this.disparadores = {};

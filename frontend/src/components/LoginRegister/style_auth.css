@@ -100,8 +100,10 @@
     transition: border-color var(--gd-t-estado) ease;
 }
 
-.au-input:hover {
-    border-color: var(--gd-ink-2);
+@media (hover: hover) and (pointer: fine) {
+  .au-input:hover {
+      border-color: var(--gd-ink-2);
+  }
 }
 
 .au-input:focus-visible {
@@ -146,8 +148,10 @@
     cursor: pointer;
 }
 
-.au-eye:hover {
-    color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .au-eye:hover {
+      color: var(--gd-ink);
+  }
 }
 
 .au-hint {
@@ -254,8 +258,10 @@
     transition: opacity var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
-.au-submit:hover:not(:disabled) {
-    opacity: 0.88;
+@media (hover: hover) and (pointer: fine) {
+  .au-submit:hover:not(:disabled) {
+      opacity: 0.88;
+  }
 }
 
 .au-submit:active:not(:disabled) {
@@ -283,8 +289,10 @@
     text-underline-offset: 3px;
 }
 
-.au-link:hover {
-    text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .au-link:hover {
+      text-decoration-color: currentColor;
+  }
 }
 
 /* credito del juego bajo la cartela del registro */

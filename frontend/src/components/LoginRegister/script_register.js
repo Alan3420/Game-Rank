@@ -1,3 +1,4 @@
+import { siguienteCampo } from '../../utils/siguienteCampo.js';
 import { t } from '../../i18n/index.js';
 import { registrarUsuario } from "../../services/user_service";
 import { notificaciones } from '../../store/notificaciones';
@@ -144,6 +145,7 @@ export default {
   },
 
   methods: {
+    siguienteCampo,
 
     async manejarRegistro() {
 

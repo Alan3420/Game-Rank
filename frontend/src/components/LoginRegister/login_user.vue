@@ -9,10 +9,10 @@
         <h1 class="au-title">{{ $t('acceso.entrar') }}</h1>
         <p class="au-lead">{{ $t('acceso.entrarLema') }}</p>
 
-        <form class="au-form" novalidate @submit.prevent="manejarInicioSesion">
+        <form class="au-form" novalidate @submit.prevent="manejarInicioSesion" @keydown.enter="siguienteCampo">
           <div class="au-field">
             <label for="email" class="au-label">{{ $t('acceso.correo') }}</label>
-            <input id="email" v-model="email" type="email" name="email" autocomplete="email" spellcheck="false"
+            <input id="email" enterkeyhint="next" v-model="email" type="email" name="email" autocomplete="email" spellcheck="false"
               class="au-input" :aria-invalid="errorVisible.email ? 'true' : 'false'" aria-describedby="email-hint"
               maxlength="100" required>
             <span id="email-hint" class="au-hint au-hint--error">{{ errorVisible.email }}</span>
@@ -21,7 +21,7 @@
           <div class="au-field">
             <label for="passwd" class="au-label">{{ $t('acceso.clave') }}</label>
             <div class="au-wrap">
-              <input id="passwd" v-model="password" :type="mostrarPassword ? 'text' : 'password'" name="password"
+              <input id="passwd" enterkeyhint="go" v-model="password" :type="mostrarPassword ? 'text' : 'password'" name="password"
                 autocomplete="current-password" class="au-input au-input--eye"
                 :aria-invalid="errorVisible.password ? 'true' : 'false'" aria-describedby="passwd-hint"
                 maxlength="50" required>

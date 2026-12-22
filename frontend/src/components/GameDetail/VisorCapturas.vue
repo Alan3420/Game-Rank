@@ -36,6 +36,7 @@
 </template>
 
 <script setup>
+import { cerrarConAtras } from '../../utils/atras.js';
 import { nextTick, onBeforeUnmount, ref } from 'vue';
 import { VIAJE } from '../../utils/movimiento.js';
 
@@ -137,6 +138,8 @@ async function abrir(i) {
   puesta.value = true;
   preparar(i);
 }
+
+cerrarConAtras(() => abierto.value, () => cerrar());
 
 function cerrar() {
   if (!abierto.value || cerrando) return;

@@ -115,8 +115,10 @@
     color: var(--gd-ground);
 }
 
-.nf-btn--solid:hover {
-    opacity: 0.88;
+@media (hover: hover) and (pointer: fine) {
+  .nf-btn--solid:hover {
+      opacity: 0.88;
+  }
 }
 
 .nf-btn--line {
@@ -124,8 +126,10 @@
     color: var(--gd-ink);
 }
 
-.nf-btn--line:hover {
-    border-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .nf-btn--line:hover {
+      border-color: var(--gd-ink);
+  }
 }
 
 .nf-back {
@@ -143,8 +147,10 @@
     cursor: pointer;
 }
 
-.nf-back:hover {
-    color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .nf-back:hover {
+      color: var(--gd-ink);
+  }
 }
 
 @media (max-width: 860px) {

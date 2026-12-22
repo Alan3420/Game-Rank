@@ -229,8 +229,10 @@ onBeforeUnmount(() => {
   transition: transform 300ms var(--gd-ease);
 }
 
-.rc__btn:hover .pi {
-  transform: translateX(4px);
+@media (hover: hover) and (pointer: fine) {
+  .rc__btn:hover .pi {
+    transform: translateX(4px);
+  }
 }
 
 .rc__btn:focus-visible {

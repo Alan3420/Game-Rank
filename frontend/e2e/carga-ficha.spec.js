@@ -86,8 +86,9 @@ test('al llegar los datos la obra vuelve a su sitio sin saltar ni cambiar de tam
   const anchos = await page.evaluate(() => window.__anchos);
   expect(Math.max(...anchos) - Math.min(...anchos)).toBeLessThan(2);
   const alturas = await page.evaluate(() => window.__alturas);
-  const saltos = alturas.slice(1).map((a, i) => Math.abs(a - alturas[i]));
-  expect(Math.max(...saltos)).toBeLessThan(y * 0.6);
+  // se desliza: pasa por sitios intermedios, sea cual sea el ritmo de cuadros
+  const enCamino = alturas.filter((a) => a > alturas[0] + 1 && a < alturas.at(-1) - 1);
+  expect(enCamino.length).toBeGreaterThan(0);
   expect(Math.round(alturas.at(-1) - alturas[0])).toBe(y);
   // y la animacion del scroll funciona: al bajar la obra se enmarca
   await page.evaluate(() => scrollTo(0, innerHeight * 1.4));

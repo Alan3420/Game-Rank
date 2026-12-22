@@ -63,6 +63,7 @@
 </template>
 
 <script setup>
+import { cerrarConAtras } from '../../utils/atras.js';
 import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import GameImage from '../Image/GameImage.vue';
 import GameStatusDropdown from '../Cards/GameStatusDropdown.vue';
@@ -132,6 +133,8 @@ function cerrarSiFuera(evento) {
     menuAbierto.value = false;
   }
 }
+
+cerrarConAtras(function () { return menuAbierto.value; }, function () { menuAbierto.value = false; });
 
 watch(menuAbierto, function (abierto) {
   if (abierto) {
@@ -391,9 +394,11 @@ onBeforeUnmount(function () {
     transition: none;
   }
 
-  .pz__link:hover .pz__hang,
-  .pz__link:hover .pz__art :deep(img) {
-    transform: none;
+  @media (hover: hover) and (pointer: fine) {
+    .pz__link:hover .pz__hang,
+    .pz__link:hover .pz__art :deep(img) {
+      transform: none;
+    }
   }
 }
 

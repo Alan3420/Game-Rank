@@ -60,8 +60,10 @@
     transition: color var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease;
 }
 
-.ad-nav__link:hover {
-    color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .ad-nav__link:hover {
+      color: var(--gd-ink);
+  }
 }
 
 .ad-nav__link[aria-current="page"] {
@@ -112,8 +114,10 @@
     color: var(--gd-ink-3);
 }
 
-.ad-search input:hover {
-    border-bottom-color: var(--gd-ink-2);
+@media (hover: hover) and (pointer: fine) {
+  .ad-search input:hover {
+      border-bottom-color: var(--gd-ink-2);
+  }
 }
 
 .ad-search input:focus-visible {
@@ -168,8 +172,10 @@
     transition: background-color var(--gd-t-estado) ease;
 }
 
-.ad-table tbody tr:hover {
-    background: color-mix(in srgb, var(--gd-ink) 3%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .ad-table tbody tr:hover {
+      background: color-mix(in srgb, var(--gd-ink) 3%, transparent);
+  }
 }
 
 .ad-user {
@@ -260,8 +266,10 @@
     transition: border-color var(--gd-t-estado) ease;
 }
 
-.ad-btn:hover {
-    border-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .ad-btn:hover {
+      border-color: var(--gd-ink);
+  }
 }
 
 .ad-icon-btn {
@@ -279,9 +287,11 @@
     transition: color var(--gd-t-estado) ease, background-color var(--gd-t-estado) ease;
 }
 
-.ad-icon-btn--danger:hover {
-    background: color-mix(in srgb, var(--gd-danger) 10%, transparent);
-    color: var(--gd-danger);
+@media (hover: hover) and (pointer: fine) {
+  .ad-icon-btn--danger:hover {
+      background: color-mix(in srgb, var(--gd-danger) 10%, transparent);
+      color: var(--gd-danger);
+  }
 }
 
 .ad-game {
@@ -297,8 +307,10 @@
     font-variant-numeric: tabular-nums;
 }
 
-.ad-game:hover {
-    text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .ad-game:hover {
+      text-decoration-color: currentColor;
+  }
 }
 
 .ad-game .pi {
@@ -370,8 +382,10 @@
         border-bottom: 1px solid var(--gd-rule);
     }
 
-    .ad-table tbody tr:hover {
-        background: none;
+    @media (hover: hover) and (pointer: fine) {
+      .ad-table tbody tr:hover {
+          background: none;
+      }
     }
 
     .ad-table td {

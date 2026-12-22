@@ -25,6 +25,7 @@
 </template>
 
 <script setup>
+import { cerrarConAtras } from '../../utils/atras.js';
 import { ref, watch, nextTick } from 'vue';
 import { confirmacion } from '../../store/confirmacion';
 import { t } from '../../i18n/index.js';
@@ -33,6 +34,8 @@ import { t } from '../../i18n/index.js';
 // es la que se activa si el usuario pulsa Enter sin pensar.
 const cancelarRef = ref(null);
 var focoAnterior = null;
+
+cerrarConAtras(function () { return confirmacion.state.open; }, function () { confirmacion.responder(false); });
 
 watch(function () { return confirmacion.state.open; }, async function (abierto) {
   if (abierto) {

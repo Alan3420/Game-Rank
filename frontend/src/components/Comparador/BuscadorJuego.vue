@@ -14,7 +14,7 @@
     </div>
 
     <ListaSugerencias :visible="abierto" :resultados="resultados" :consulta="consulta" :activo="activo"
-      :id-lista="idLista" :etiqueta="etiqueta" :min-ancho="380" :fallo="fallo"
+      :id-lista="idLista" :etiqueta="etiqueta" :min-ancho="380" :vacio="vacio" :texto-vacio="$t('comparar.buscador.ninguno')" :fallo="fallo"
       :texto-fallo="$t('comparar.buscador.fallo')" @elegir="elegir" @activar="activo = $event" />
     <p class="sr-only" role="status" aria-live="polite">{{ anuncio }}</p>
   </div>
@@ -44,12 +44,12 @@ const idLista = 'bj-list-' + uid;
 const input = ref(null);
 const texto = ref('');
 const desplegado = ref(false);
-const { resultados, consulta, buscando, fallo, activo, pedir, limpiar, mover: moverActivo } = useSugerencias({
+const { resultados, consulta, buscando, fallo, vacio, activo, pedir, limpiar, mover: moverActivo } = useSugerencias({
   primeroActivo: true,
   excluir: () => props.excluir,
 });
 
-const abierto = computed(() => desplegado.value && (resultados.value.length > 0 || fallo.value));
+const abierto = computed(() => desplegado.value && (resultados.value.length > 0 || fallo.value || vacio.value));
 
 const anuncio = computed(() => {
   if (fallo.value) return t('comparar.buscador.fallo');

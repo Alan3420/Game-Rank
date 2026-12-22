@@ -1,3 +1,4 @@
+import { cerrarConAtras } from '../../utils/atras.js';
 import { obtenerJuegosFiltrados } from "../../services/catalog_filters";
 import { obtenerJuegosDelCatalogo } from "../../services/resume_cards";
 import { agregarAFavoritos, consultarSiEsFavorito, quitarDeFavoritos } from "../../services/favorites_area";
@@ -122,6 +123,7 @@ export default {
     },
 
     created() {
+        cerrarConAtras(() => this.menuEstadoAbierto !== null, () => { this.menuEstadoAbierto = null; });
 
         if (this.$route.query.q) {
             this.game_name = this.$route.query.q;

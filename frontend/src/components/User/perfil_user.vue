@@ -239,22 +239,22 @@
               </div>
 
               <!-- Editar perfil -->
-              <form v-else-if="vistaPanel === 'editar'" key="editar" class="pf-form" novalidate @submit.prevent="guardarCambiosPerfil">
+              <form v-else-if="vistaPanel === 'editar'" key="editar" class="pf-form" novalidate @submit.prevent="guardarCambiosPerfil" @keydown.enter="siguienteCampo">
                 <div class="form-group">
                   <label for="perfil-name" class="form-label">{{ $t('perfil.panel.nombre') }}</label>
-                  <input id="perfil-name" name="name" autocomplete="given-name" v-model="formularioEditar.name" type="text"
+                  <input id="perfil-name" enterkeyhint="next" name="name" autocomplete="given-name" v-model="formularioEditar.name" type="text"
                     class="form-input" :placeholder="$t('perfil.editar.nombrePh')" maxlength="50" :disabled="guardandoEditar" />
                 </div>
                 <div class="form-group">
                   <label for="perfil-last-name" class="form-label">{{ $t('perfil.panel.apellidos') }}</label>
-                  <input id="perfil-last-name" name="last_name" autocomplete="family-name" v-model="formularioEditar.last_name"
+                  <input id="perfil-last-name" enterkeyhint="next" name="last_name" autocomplete="family-name" v-model="formularioEditar.last_name"
                     type="text" class="form-input" :placeholder="$t('perfil.editar.apellidosPh')" maxlength="50" :disabled="guardandoEditar" />
                 </div>
                 <div class="form-group">
                   <label for="perfil-nickname" class="form-label">{{ $t('perfil.panel.apodo') }}</label>
                   <div class="input-prefix-wrap">
                     <span class="input-at-prefix" aria-hidden="true">@</span>
-                    <input id="perfil-nickname" name="nickname" autocomplete="username" spellcheck="false"
+                    <input id="perfil-nickname" enterkeyhint="next" autocapitalize="none" autocorrect="off" name="nickname" autocomplete="username" spellcheck="false"
                       v-model="formularioEditar.nickname" type="text" class="form-input form-input--with-prefix"
                       :placeholder="$t('perfil.editar.apodoPh')" maxlength="30" :disabled="guardandoEditar" aria-describedby="perfil-nickname-hint" />
                   </div>
@@ -262,7 +262,7 @@
                 </div>
                 <div class="form-group">
                   <label for="perfil-email" class="form-label">{{ $t('perfil.panel.correo') }}</label>
-                  <input id="perfil-email" name="email" autocomplete="email" spellcheck="false" type="email"
+                  <input id="perfil-email" enterkeyhint="done" name="email" autocomplete="email" spellcheck="false" type="email"
                     class="form-input" :value="estadoAutenticacion.usuario?.email || $t('perfil.panel.sinDato')" disabled
                     aria-describedby="perfil-email-hint" />
                   <span id="perfil-email-hint" class="form-hint">{{ $t('perfil.editar.correoAyuda') }}</span>
@@ -283,20 +283,20 @@
               </form>
 
               <!-- Cambiar contraseña -->
-              <form v-else-if="vistaPanel === 'contrasena'" key="contrasena" class="pf-form" novalidate @submit.prevent="guardarCambioContraseña">
+              <form v-else-if="vistaPanel === 'contrasena'" key="contrasena" class="pf-form" novalidate @submit.prevent="guardarCambioContraseña" @keydown.enter="siguienteCampo">
                 <div class="form-group">
                   <label for="pwd-actual" class="form-label">{{ $t('perfil.clave.actual') }}</label>
-                  <input id="pwd-actual" name="current_password" autocomplete="current-password" :disabled="cambiandoContraseña"
+                  <input id="pwd-actual" enterkeyhint="next" name="current_password" autocomplete="current-password" :disabled="cambiandoContraseña"
                     v-model="formularioCambiarContraseña.actual" type="password" class="form-input" :placeholder="$t('perfil.clave.actualPh')" />
                 </div>
                 <div class="form-group">
                   <label for="pwd-nueva" class="form-label">{{ $t('perfil.clave.nueva') }}</label>
-                  <input id="pwd-nueva" name="new_password" autocomplete="new-password" :disabled="cambiandoContraseña"
+                  <input id="pwd-nueva" enterkeyhint="next" name="new_password" autocomplete="new-password" :disabled="cambiandoContraseña"
                     v-model="formularioCambiarContraseña.nueva" type="password" class="form-input" :placeholder="$t('perfil.clave.nuevaPh')" />
                 </div>
                 <div class="form-group">
                   <label for="pwd-confirmar" class="form-label">{{ $t('perfil.clave.confirmar') }}</label>
-                  <input id="pwd-confirmar" name="confirm_password" autocomplete="new-password" :disabled="cambiandoContraseña"
+                  <input id="pwd-confirmar" enterkeyhint="go" name="confirm_password" autocomplete="new-password" :disabled="cambiandoContraseña"
                     v-model="formularioCambiarContraseña.confirmar" type="password" class="form-input" :placeholder="$t('perfil.clave.confirmarPh')" />
                 </div>
 

@@ -84,8 +84,10 @@
     color: var(--gd-ground);
 }
 
-.gx-btn--solid:hover:not(:disabled) {
-    opacity: 0.88;
+@media (hover: hover) and (pointer: fine) {
+  .gx-btn--solid:hover:not(:disabled) {
+      opacity: 0.88;
+  }
 }
 
 .gx-btn--line {
@@ -94,8 +96,10 @@
     color: var(--gd-ink);
 }
 
-.gx-btn--line:hover:not(:disabled) {
-    border-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .gx-btn--line:hover:not(:disabled) {
+      border-color: var(--gd-ink);
+  }
 }
 
 .gx-text-btn {
@@ -112,8 +116,10 @@
     cursor: pointer;
 }
 
-.gx-text-btn:hover {
-    text-decoration-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .gx-text-btn:hover {
+      text-decoration-color: var(--gd-ink);
+  }
 }
 
 .gx-icon-btn {
@@ -128,13 +134,15 @@
     cursor: pointer;
 }
 
-.gx-icon-btn:hover {
-    color: var(--gd-ink);
-    background: color-mix(in srgb, var(--gd-ink) 6%, transparent);
-}
+@media (hover: hover) and (pointer: fine) {
+  .gx-icon-btn:hover {
+      color: var(--gd-ink);
+      background: color-mix(in srgb, var(--gd-ink) 6%, transparent);
+  }
 
-.gx-icon-btn--danger:hover {
-    color: var(--gd-danger);
+  .gx-icon-btn--danger:hover {
+      color: var(--gd-danger);
+  }
 }
 
 /* ─────────────────────────────────────────
@@ -248,8 +256,10 @@
     transition: border-color var(--gd-t-estado) ease;
 }
 
-.gx-back:hover {
-    border-color: var(--gx-light-ink);
+@media (hover: hover) and (pointer: fine) {
+  .gx-back:hover {
+      border-color: var(--gx-light-ink);
+  }
 }
 
 .gx-back:focus-visible,
@@ -497,8 +507,10 @@
     color: var(--gd-ink-3);
 }
 
-.gx-link:hover {
-    text-decoration-color: var(--gd-brass);
+@media (hover: hover) and (pointer: fine) {
+  .gx-link:hover {
+      text-decoration-color: var(--gd-brass);
+  }
 }
 
 .gx-link:focus-visible {
@@ -629,8 +641,10 @@
     transition: border-color var(--gd-t-estado) ease;
 }
 
-.gx-store:hover {
-    border-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .gx-store:hover {
+      border-color: var(--gd-ink);
+  }
 }
 
 .gx-store__ext {
@@ -1308,8 +1322,10 @@
     transition: transform 500ms var(--gd-ease);
 }
 
-.gx-shelf__item:hover .gx-shelf__art :deep(img) {
-    transform: scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .gx-shelf__item:hover .gx-shelf__art :deep(img) {
+      transform: scale(1.04);
+  }
 }
 
 .gx-shelf__name {
@@ -1383,8 +1399,10 @@
     transition: border-color var(--gd-t-estado) ease, background-color var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
-.gx-bar__btn:hover:not(:disabled) {
-    border-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .gx-bar__btn:hover:not(:disabled) {
+      border-color: var(--gd-ink);
+  }
 }
 
 .gx-bar__btn:active:not(:disabled) {

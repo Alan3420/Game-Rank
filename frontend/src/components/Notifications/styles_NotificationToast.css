@@ -92,9 +92,11 @@
     transition: color var(--gd-t-estado) ease, background-color var(--gd-t-estado) ease;
 }
 
-.toast-close:hover {
-    background: color-mix(in srgb, var(--gd-ink) 6%, transparent);
-    color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .toast-close:hover {
+      background: color-mix(in srgb, var(--gd-ink) 6%, transparent);
+      color: var(--gd-ink);
+  }
 }
 
 /* entra y sale por el mismo borde */

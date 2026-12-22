@@ -162,7 +162,7 @@
 
         <!-- resumen al terminar: la victoria o la derrota -->
         <dialog ref="modal" class="nw-modal" :class="{ 'is-closing': cerrando, 'nw-modal--loss': partida.estado === 'perdida' }"
-          aria-labelledby="nw-modal-title" @cancel.prevent="cerrarModal" @click="clicEnFondo">
+          aria-labelledby="nw-modal-title" @cancel.prevent="cerrarModal" @close="modalAbierto = false" @click="clicEnFondo">
           <div class="nw-modal__inner">
             <button type="button" class="nw-modal__close" :aria-label="$t('adivina.cerrar')" @click="cerrarModal">
               <i aria-hidden="true" class="pi pi-times"></i>
@@ -228,6 +228,7 @@
 </template>
 
 <script setup>
+import { cerrarConAtras } from '../../utils/atras.js';
 import { computed, ref, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import Skeleton from '../Skeleton/Skeleton.vue';
 import BuscadorJuego from '../Comparador/BuscadorJuego.vue';
@@ -401,7 +402,7 @@ function celebrar() {
   if (!quieto && lienzoConfeti.value) detenerConfeti = lanzarConfeti(lienzoConfeti.value);
   temporizadores.push(setTimeout(async () => {
     await nextTick();
-    if (modal.value && !modal.value.open) modal.value.showModal();
+    abrirModal();
   }, quieto ? 200 : 1350));
 }
 
@@ -411,8 +412,17 @@ function lamentar() {
   lamentando.value = true;
   temporizadores.push(setTimeout(async () => {
     await nextTick();
-    if (modal.value && !modal.value.open) modal.value.showModal();
+    abrirModal();
   }, sinMovimiento() ? 200 : 1700));
+}
+
+const modalAbierto = ref(false);
+cerrarConAtras(() => modalAbierto.value, () => cerrarModal());
+
+function abrirModal() {
+  if (!modal.value || modal.value.open) return;
+  modal.value.showModal();
+  modalAbierto.value = true;
 }
 
 function cerrarModal() {
@@ -704,10 +714,12 @@ onBeforeUnmount(() => {
   transition: color var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease, transform 400ms var(--gd-ease);
 }
 
-.nw-modal__close:hover {
-  color: var(--gd-ink);
-  border-color: var(--gd-rule-strong);
-  transform: rotate(90deg);
+@media (hover: hover) and (pointer: fine) {
+  .nw-modal__close:hover {
+    color: var(--gd-ink);
+    border-color: var(--gd-rule-strong);
+    transform: rotate(90deg);
+  }
 }
 
 .nw-modal__close:focus-visible {

@@ -462,6 +462,7 @@
 </template>
 
 <script>
+import { cerrarConAtras } from '../../utils/atras.js';
 import jsDetalles from "./script_GameDetail.js";
 import { montarExposicion } from "./exposicion.js";
 import { SALE } from "../../utils/movimiento.js";
@@ -589,6 +590,11 @@ export default {
                 this._focoPrevio.focus();
             }
         }
+    },
+
+    created() {
+        cerrarConAtras(() => this.showStatusModal, () => { this.showStatusModal = false; });
+        cerrarConAtras(() => this.externalLink.open, () => this.cancelarEnlaceExterno());
     },
 
     mounted() {

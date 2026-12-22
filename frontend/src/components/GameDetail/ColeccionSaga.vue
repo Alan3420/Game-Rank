@@ -336,8 +336,10 @@ onBeforeUnmount(function () {
   text-underline-offset: 4px;
 }
 
-.gs__meta-link:hover {
-  text-decoration-color: var(--gd-brass);
+@media (hover: hover) and (pointer: fine) {
+  .gs__meta-link:hover {
+    text-decoration-color: var(--gd-brass);
+  }
 }
 
 /* ── el muro: rail con los juegos colgados ── */
@@ -571,14 +573,20 @@ onBeforeUnmount(function () {
   opacity: 0.45;
 }
 
-.gs__entry:not(.is-owned):not(.is-here):hover .gs__frame :deep(img),
 .gs__entry:not(.is-owned):not(.is-here):focus-within .gs__frame :deep(img) {
   filter: none;
   opacity: 0.9;
 }
 
-.gs__entry:hover .gs__frame :deep(img) {
-  transform: scale(1.03);
+@media (hover: hover) and (pointer: fine) {
+  .gs__entry:not(.is-owned):not(.is-here):hover .gs__frame :deep(img) {
+    filter: none;
+    opacity: 0.9;
+  }
+
+  .gs__entry:hover .gs__frame :deep(img) {
+    transform: scale(1.03);
+  }
 }
 
 .is-here .gs__frame {
@@ -606,10 +614,12 @@ onBeforeUnmount(function () {
   text-decoration: none;
 }
 
-.gs__name a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--gd-brass);
-  text-underline-offset: 4px;
+@media (hover: hover) and (pointer: fine) {
+  .gs__name a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--gd-brass);
+    text-underline-offset: 4px;
+  }
 }
 
 .gs__name a::after {
@@ -670,8 +680,10 @@ onBeforeUnmount(function () {
   font-size: 0.6875rem;
 }
 
-.gs__hang:hover {
-  border-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .gs__hang:hover {
+    border-color: var(--gd-ink);
+  }
 }
 
 .gs__hang:focus-visible {
@@ -699,8 +711,10 @@ onBeforeUnmount(function () {
   transition: border-color var(--gd-t-estado) ease;
 }
 
-.gs__nav:hover {
-  border-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .gs__nav:hover {
+    border-color: var(--gd-ink);
+  }
 }
 
 .gs__nav:focus-visible {

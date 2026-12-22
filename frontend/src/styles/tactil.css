@@ -26,3 +26,20 @@
     inset: -11px -5px;
   }
 }
+
+/* una pulsacion larga sobre un control no debe seleccionar su texto; el
+   contenido (nombres, reseñas, descripciones) se sigue pudiendo copiar */
+@media (pointer: coarse) {
+  button,
+  [role='button'],
+  [role='tab'],
+  [role='option'],
+  [role='menuitem'],
+  summary,
+  a[class*='btn'],
+  .sh-nav__link {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}

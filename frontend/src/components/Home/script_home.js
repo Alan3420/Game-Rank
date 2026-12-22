@@ -1,3 +1,4 @@
+import { ahorraDatos } from '../../utils/ahorraDatos.js';
 import { t, locale, numero, fecha } from '../../i18n/index.js';
 import { recogerTrailers, trailerLigero } from '../../services/trailers.js';
 import { agregarAFavoritos, quitarDeFavoritos } from '../../services/favorites_area.js';
@@ -46,7 +47,7 @@ export default {
       // La sala de proyeccion (invitado y jugador)
       trailers: [],
       trailersListos: false,
-      videoPausado: sinMovimiento(),
+      videoPausado: sinMovimiento() || ahorraDatos(),
       pantallaEstrecha: window.matchMedia('(max-width: 760px)').matches,
 
       // Jugador

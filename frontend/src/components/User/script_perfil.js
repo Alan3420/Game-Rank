@@ -1,3 +1,5 @@
+import { siguienteCampo } from '../../utils/siguienteCampo.js';
+import { cerrarConAtras } from '../../utils/atras.js';
 import { estadoAutenticacion } from '../../store/autenticacion';
 import { obtenerListaDeFavoritos, quitarDeFavoritos } from "../../services/favorites_area";
 import { cambiarContrasena, actualizarUsuario, eliminarMiCuenta } from "../../services/user_service";
@@ -189,6 +191,10 @@ export default {
 
   },
 
+  created() {
+    cerrarConAtras(() => this.panelCuenta, () => (this.vistaPanel === 'info' ? this.cerrarPanelCuenta() : this.volverAInfo()));
+  },
+
   async mounted() {
     this.router = useRouter();
     var entrar = this.llega;
@@ -226,6 +232,7 @@ export default {
   },
 
   methods: {
+    siguienteCampo,
 
     async entrar(selector, alEntrar) {
       await this.$nextTick();

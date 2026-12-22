@@ -1,3 +1,5 @@
+import { prepararAtras } from "../utils/atras.js";
+import { sostenerPosicion, soltarPosicion } from "../utils/sostenerPosicion.js";
 import { createRouter, createWebHistory } from "vue-router";
 import { estadoAutenticacion } from "../store/autenticacion";
 import { t } from "../i18n/index.js";
@@ -117,12 +119,16 @@ const router = createRouter({
     // reducir movimiento); atras y adelante recuperan la posicion guardada
     scrollBehavior: function (to, from, guardada) {
         if (guardada) {
+            sostenerPosicion(guardada.top);
             return guardada;
         }
         return { top: 0 };
     }
 });
 
+prepararAtras(router);
+// cualquier otra navegacion deja de insistir en la posicion anterior
+router.beforeEach(function () { soltarPosicion(); });
 
 // meta.title es la clave de titulos.*; las paginas con nombre propio (un
 // juego, un autor, una galeria) lo cambian despues por su cuenta

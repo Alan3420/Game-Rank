@@ -65,9 +65,14 @@
   transition: transform 300ms var(--gd-ease);
 }
 
-.sh-nav__link:hover,
 .sh-nav__link.router-link-active {
   color: var(--gd-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sh-nav__link:hover {
+    color: var(--gd-ink);
+  }
 }
 
 .sh-nav__link.router-link-active::after {
@@ -109,8 +114,10 @@
   color: var(--gd-ink-3);
 }
 
-.sh-search__input:hover {
-  border-bottom-color: var(--gd-ink-2);
+@media (hover: hover) and (pointer: fine) {
+  .sh-search__input:hover {
+    border-bottom-color: var(--gd-ink-2);
+  }
 }
 
 .sh-search__input:focus-visible {
@@ -179,9 +186,11 @@
   transition: color var(--gd-t-estado) ease, border-color var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
-.sh-icon-btn:hover {
-  color: var(--gd-ink);
-  border-color: var(--gd-rule-strong);
+@media (hover: hover) and (pointer: fine) {
+  .sh-icon-btn:hover {
+    color: var(--gd-ink);
+    border-color: var(--gd-rule-strong);
+  }
 }
 
 .sh-icon-btn:active {
@@ -198,8 +207,10 @@
   text-underline-offset: 4px;
 }
 
-.sh-link:hover {
-  text-decoration-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .sh-link:hover {
+    text-decoration-color: var(--gd-ink);
+  }
 }
 
 .sh-btn {
@@ -216,8 +227,10 @@
   transition: opacity var(--gd-t-estado) ease, transform var(--gd-t-estado) var(--gd-ease);
 }
 
-.sh-btn:hover {
-  opacity: 0.88;
+@media (hover: hover) and (pointer: fine) {
+  .sh-btn:hover {
+    opacity: 0.88;
+  }
 }
 
 .sh-btn:active {
@@ -322,8 +335,10 @@
   color: var(--gd-ink-3);
 }
 
-.sh-menu__item:hover {
-  background: color-mix(in srgb, var(--gd-ink) 6%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .sh-menu__item:hover {
+    background: color-mix(in srgb, var(--gd-ink) 6%, transparent);
+  }
 }
 
 .sh-pop-enter-active {
@@ -433,9 +448,11 @@ body:has(.gx-espera) .sh-foot {
   text-decoration: none;
 }
 
-.sh-foot__link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (hover: hover) and (pointer: fine) {
+  .sh-foot__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 
 .sh-foot__link--inline {

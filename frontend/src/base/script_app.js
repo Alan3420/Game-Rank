@@ -1,3 +1,4 @@
+import { cerrarConAtras } from '../utils/atras.js';
 import { estadoAutenticacion } from '../store/autenticacion';
 import { notificaciones } from '../store/notificaciones';
 import { despedirse } from '../store/despedida.js';
@@ -364,6 +365,11 @@ export default {
         this.cerrarBuscador(false);
       }
     }
+  },
+
+  created() {
+    cerrarConAtras(() => this.menuAbierto, () => { this.menuAbierto = false; });
+    cerrarConAtras(() => this.buscadorAbierto, () => this.cerrarBuscador(false));
   },
 
   watch: {

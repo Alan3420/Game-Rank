@@ -77,8 +77,10 @@
     transition: color var(--gd-t-estado) ease;
 }
 
-.tr-index__link:hover {
-    color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .tr-index__link:hover {
+      color: var(--gd-ink);
+  }
 }
 
 .tr-index__link[aria-current="true"] {
@@ -156,8 +158,10 @@
     transition: transform 600ms var(--gd-ease);
 }
 
-.tr-first:hover .tr-first__art :deep(img) {
-    transform: scale(1.035);
+@media (hover: hover) and (pointer: fine) {
+  .tr-first:hover .tr-first__art :deep(img) {
+      transform: scale(1.035);
+  }
 }
 
 .tr-first__text {
@@ -186,8 +190,10 @@
     transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
-.tr-first:hover .tr-first__name {
-    text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .tr-first:hover .tr-first__name {
+      text-decoration-color: currentColor;
+  }
 }
 
 .tr-first__stat {
@@ -293,8 +299,10 @@
     transition: text-decoration-color var(--gd-t-estado) ease;
 }
 
-.tr-row:hover .tr-row__name {
-    text-decoration-color: currentColor;
+@media (hover: hover) and (pointer: fine) {
+  .tr-row:hover .tr-row__name {
+      text-decoration-color: currentColor;
+  }
 }
 
 .tr-row__meta {
@@ -376,8 +384,10 @@
     cursor: pointer;
 }
 
-.tr-btn:hover {
-    border-color: var(--gd-ink);
+@media (hover: hover) and (pointer: fine) {
+  .tr-btn:hover {
+      border-color: var(--gd-ink);
+  }
 }
 
 .tr-cifra {
@@ -507,7 +517,9 @@
         transition: none;
     }
 
-    .tr-first:hover .tr-first__art :deep(img) {
-        transform: none;
+    @media (hover: hover) and (pointer: fine) {
+      .tr-first:hover .tr-first__art :deep(img) {
+          transform: none;
+      }
     }
 }

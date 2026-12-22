@@ -1,3 +1,4 @@
+import { siguienteCampo } from '../../utils/siguienteCampo.js';
 import { t } from '../../i18n/index.js';
 import { autenticarUsuario } from "../../services/user_service";
 import { estadoAutenticacion } from '../../store/autenticacion';
@@ -60,6 +61,7 @@ export default {
   },
 
   methods: {
+    siguienteCampo,
 
     async manejarInicioSesion() {
 
