@@ -8,6 +8,7 @@ import { formatearFechaCorta } from '../../utils/formatoFecha.js';
 import { useRouter, useRoute } from 'vue-router';
 import { watchEffect } from 'vue';
 import { estadoAutenticacion } from '../../store/autenticacion';
+import { salidaDeFila } from '../../utils/borrarFila.js';
 
 
 export default {
@@ -18,6 +19,8 @@ export default {
       comentarios: [],
       filtro: '',
       loading: true,
+      // la fila que se esta borrando: solo esa se anima al salir (filtrar no)
+      borrandoId: null,
       router: null
     };
   },
@@ -105,6 +108,15 @@ export default {
 
   methods: {
 
+    salirFila(el, done) {
+      if (this.borrandoId !== null && el.dataset.clave === String(this.borrandoId)) {
+        this.borrandoId = null;
+        salidaDeFila(el, done);
+        return;
+      }
+      done();
+    },
+
     async cargarComentarios() {
 
       try {
@@ -139,6 +151,7 @@ export default {
             nuevaLista.push(this.comentarios[i]);
           }
         }
+        this.borrandoId = comentario.id_comment;
         this.comentarios = nuevaLista;
 
         notificaciones.success("Comment deleted.", { title: "Comment deleted" });

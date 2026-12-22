@@ -9,6 +9,7 @@ import { formatearFechaCorta } from '../../utils/formatoFecha.js';
 import { useRouter, useRoute } from 'vue-router';
 import { watchEffect } from 'vue';
 import { estadoAutenticacion } from '../../store/autenticacion';
+import { salidaDeFila } from '../../utils/borrarFila.js';
 
 
 export default {
@@ -19,6 +20,8 @@ export default {
       usuarios: [],
       filtro: '',
       loading: true,
+      // la fila que se esta borrando: solo esa se anima al salir (filtrar no)
+      borrandoId: null,
       router: null
     };
   },
@@ -105,6 +108,15 @@ export default {
 
   methods: {
 
+    salirFila(el, done) {
+      if (this.borrandoId !== null && el.dataset.clave === String(this.borrandoId)) {
+        this.borrandoId = null;
+        salidaDeFila(el, done);
+        return;
+      }
+      done();
+    },
+
     async cargarUsuarios() {
 
       try {
@@ -173,6 +185,7 @@ export default {
             nuevaLista.push(this.usuarios[i]);
           }
         }
+        this.borrandoId = usuario.id_user;
         this.usuarios = nuevaLista;
 
         notificaciones.success(usuario.name + ' has been deleted.', {

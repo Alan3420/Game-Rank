@@ -44,8 +44,8 @@
               <th scope="col" role="columnheader"><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
-          <tbody role="rowgroup">
-            <tr role="row" v-for="c in comentariosFiltrados" :key="c.id_comment">
+          <TransitionGroup tag="tbody" role="rowgroup" :css="false" @leave="salirFila">
+            <tr role="row" v-for="c in comentariosFiltrados" :key="c.id_comment" :data-clave="c.id_comment">
               <td role="cell" class="ad-cell-user">
                 <span class="ad-user">
                   <span class="ad-avatar" aria-hidden="true">
@@ -78,7 +78,7 @@
                 </button>
               </td>
             </tr>
-          </tbody>
+          </TransitionGroup>
         </table>
       </div>
 
