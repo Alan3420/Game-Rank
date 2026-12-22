@@ -9,7 +9,7 @@
       @mouseenter="notificaciones.pausar" @mouseleave="notificaciones.reanudar"
       @focusin="notificaciones.pausar" @focusout="alSalirFoco">
       <TransitionGroup name="toast">
-        <div v-for="item in notificaciones.state.items" :key="item.id" class="toast" :class="`toast-${item.type}`">
+        <div v-for="item in notificaciones.state.items" :key="item.id" v-deslizable="item.id" class="toast" :class="`toast-${item.type}`">
           <i aria-hidden="true" class="pi toast-icon" :class="item.icon"></i>
           <div class="toast-body">
             <p class="toast-title">{{ item.title }}</p>
@@ -27,6 +27,25 @@
 
 <script setup>
 import { notificaciones } from '../../store/notificaciones';
+import { deslizarParaDescartar } from '../../utils/deslizarAviso.js';
+
+// con el dedo, un aviso se aparta hacia un lado; mientras se arrastra no corre
+// su tiempo
+const vDeslizable = {
+  mounted(el, { value }) {
+    el._suelta = deslizarParaDescartar(el, {
+      alEmpezar: notificaciones.pausar,
+      alSoltar: notificaciones.reanudar,
+      alDescartar() {
+        notificaciones.remove(value);
+        notificaciones.reanudar();
+      },
+    });
+  },
+  unmounted(el) {
+    if (el._suelta) el._suelta();
+  },
+};
 
 // el foco sale de la pila (no solo de un aviso a otro): se reanuda
 function alSalirFoco(evento) {

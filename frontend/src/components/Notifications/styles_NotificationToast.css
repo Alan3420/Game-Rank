@@ -26,6 +26,13 @@
     box-shadow: var(--gd-raise);
     color: var(--gd-ink);
     pointer-events: auto;
+    /* el scroll vertical sigue siendo del navegador; lo horizontal aparta el aviso */
+    touch-action: pan-y;
+}
+
+.toast.es-arrastre {
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .toast-error {
