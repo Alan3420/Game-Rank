@@ -7,6 +7,23 @@ import { prepararOnda, cargarInterruptor, lanzarOnda } from './ondaTema.js';
 // Chrome recorta la foto de un elemento muy alto y deja fuera lo que queda
 // lejos de la pantalla. Lo que no se ve se fotografia por eso en bloques de
 // como mucho pantalla y media, cada uno entero.
+// El toque que pliega el buscador movil no pulsa lo que hay debajo: se traga
+// el clic que viene detras. Se suelta al levantar el dedo aunque no llegue clic
+function tragarClic() {
+  var tragar = function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    soltar();
+  };
+  var alSoltar = function () { setTimeout(soltar, 0); };
+  var soltar = function () {
+    document.removeEventListener('click', tragar, true);
+    document.removeEventListener('mouseup', alSoltar, true);
+  };
+  document.addEventListener('click', tragar, true);
+  document.addEventListener('mouseup', alSoltar, true);
+}
+
 function bloquesLejanos(raiz) {
   const alto = window.innerHeight;
   return Array.from(raiz.children).flatMap((el) => {
@@ -274,6 +291,13 @@ export default {
       var buscador = document.getElementById('sh-search');
       if (this.buscadorAbierto && buscador && !buscador.contains(e.target)
         && !(this.$refs.buscadorBtn && this.$refs.buscadorBtn.contains(e.target))) {
+        // ese primer toque solo pliega: no abre lo de debajo ni le da el foco.
+        // Lo que queda en la cabecera sigue respondiendo
+        var cabecera = document.querySelector('.sh-top');
+        if (window.matchMedia('(max-width: 760px)').matches && !(cabecera && cabecera.contains(e.target))) {
+          e.preventDefault();
+          tragarClic();
+        }
         this.cerrarBuscador(false);
       }
     }

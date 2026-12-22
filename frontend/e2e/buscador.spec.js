@@ -56,3 +56,60 @@ test('buscar lleva al catalogo y pliega el buscador', async ({ page }) => {
   await expect(page).toHaveURL(/\/content\/overview\?.*q=zelda/);
   await expect(boton).toHaveAttribute('aria-expanded', 'false');
 });
+
+// un boton y un campo en la pagina que dejan rastro al pulsarlos
+async function sembrar(page) {
+  await page.evaluate(() => {
+    window.__pulsos = 0;
+    const caja = document.createElement('div');
+    caja.style.cssText = 'position:fixed;left:16px;right:16px;bottom:120px;display:flex;gap:12px;z-index:1';
+    caja.innerHTML = '<button id="cebo" style="flex:1;height:56px">cebo</button><input id="campo-cebo" style="flex:1;height:56px">';
+    document.querySelector('main').append(caja);
+    document.getElementById('cebo').addEventListener('click', () => { window.__pulsos++; });
+  });
+  return { cebo: page.locator('#cebo'), campoCebo: page.locator('#campo-cebo'), pulsos: () => page.evaluate(() => window.__pulsos) };
+}
+
+test('el toque que lo pliega no pulsa lo de debajo; el siguiente si', async ({ page }) => {
+  const { boton, campo } = await entrar(page);
+  const { cebo, campoCebo, pulsos } = await sembrar(page);
+  await boton.tap();
+  await expect(campo).toBeFocused();
+  await cebo.tap();
+  await expect(boton).toHaveAttribute('aria-expanded', 'false');
+  await page.waitForTimeout(200);
+  expect(await pulsos()).toBe(0);
+  await cebo.tap();
+  expect(await pulsos()).toBe(1);
+
+  // tampoco se lleva el foco un campo de la pagina
+  await boton.tap();
+  await expect(campo).toBeFocused();
+  await campoCebo.tap();
+  await expect(boton).toHaveAttribute('aria-expanded', 'false');
+  await expect(campoCebo).not.toBeFocused();
+  await campoCebo.tap();
+  await expect(campoCebo).toBeFocused();
+
+  // la cabecera sigue respondiendo con el buscador abierto
+  await boton.tap();
+  await expect(campo).toBeFocused();
+  await page.getByRole('link', { name: 'Game Rank home' }).tap();
+  await expect(page).not.toHaveURL(/privacidad/);
+});
+
+test('si el dedo se arrastra y no hay clic, el siguiente toque funciona', async ({ page }) => {
+  const { boton } = await entrar(page);
+  const { cebo, pulsos } = await sembrar(page);
+  await boton.tap();
+  await expect(boton).toHaveAttribute('aria-expanded', 'true');
+  // bajar en un sitio y subir en otro
+  await page.mouse.move(30, 300);
+  await page.mouse.down();
+  await page.mouse.move(30, 360);
+  await page.mouse.up();
+  await expect(boton).toHaveAttribute('aria-expanded', 'false');
+  await page.waitForTimeout(100);
+  await cebo.tap();
+  expect(await pulsos()).toBe(1);
+});
