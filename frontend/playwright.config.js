@@ -32,6 +32,6 @@ export default defineConfig({
     command: `npx vite --port ${PUERTO} --strictPort`,
     url: `http://localhost:${PUERTO}`,
     reuseExistingServer: !process.env.CI,
-    env: { VITE_API_URL: '/__mock', API_PROXY_TARGET: '' },
+    env: { VITE_API_URL: '/__mock', API_PROXY_TARGET: '', VITE_GOOGLE_CLIENT_ID: 'cliente-de-pruebas' },
   },
 });

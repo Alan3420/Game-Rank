@@ -295,6 +295,66 @@
   }
 }
 
+/* acceso con Google */
+.au-sep {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 22px 0 16px;
+    font-size: 0.875rem;
+    color: var(--gd-ink-2);
+}
+
+.au-sep::before,
+.au-sep::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--gd-rule);
+}
+
+/* el alto se reserva para que nada salte cuando llega el boton. Con
+   color-scheme oscuro el iframe de Google pinta un fondo blanco */
+.au-google__boton {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+    color-scheme: light;
+}
+
+.au-google__estado {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--gd-ink-2);
+}
+
+.au-google__estado:empty {
+    margin: 0;
+}
+
+.au-google__titulo {
+    margin: 0 0 6px;
+    font-family: var(--gd-font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+}
+
+.au-google__texto {
+    margin: 0;
+    color: var(--gd-ink-2);
+    overflow-wrap: anywhere;
+}
+
+.au-google__cancelar {
+    align-self: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
 /* credito del juego bajo la cartela del registro */
 .au-credit {
     margin-top: 8px;

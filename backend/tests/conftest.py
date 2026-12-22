@@ -24,6 +24,7 @@ _modulos_a_mockear = [
     'app.client',
     'app.client.clientRAWG',
     'app.client.clientTraductor',
+    'app.client.clientGoogle',
     'app.services.adapter',
 ]
 

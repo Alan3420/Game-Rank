@@ -49,7 +49,8 @@
           <p>Solo lo que nos das al usar tu cuenta:</p>
           <ul class="terminos-list">
             <li><strong>Datos de la cuenta:</strong> nombre, apellidos, apodo y correo electrónico.</li>
-            <li><strong>Contraseña:</strong> se guarda solo como un hash de un solo sentido. Nadie, ni siquiera nosotros, puede leerla.</li>
+            <li><strong>Contraseña:</strong> se guarda solo como un hash de un solo sentido. Nadie, ni siquiera nosotros, puede leerla. Las cuentas creadas con Google no tienen.</li>
+            <li><strong>Si entras con Google:</strong> Google nos envía tu nombre, apellidos, correo y el identificador de tu cuenta de Google. Guardamos esos datos. No recibimos tu contraseña de Google ni acceso a nada más de tu cuenta, y no guardamos tu foto.</li>
             <li><strong>Registros de la cuenta:</strong> la fecha de registro, tu rol (usuario o administrador) y si tu galería es pública.</li>
             <li><strong>Tu galería:</strong> los juegos que añades, el estado que les das (pendiente, jugando, en pausa, completado) y la fecha en que los añadiste.</li>
             <li><strong>Tus reseñas:</strong> el texto, la nota y las fechas en que las escribiste o editaste.</li>
@@ -65,7 +66,7 @@
           <h2>Qué no recogemos</h2>
           <ul class="terminos-list">
             <li>Ninguna herramienta de analítica, publicidad o seguimiento, ni píxeles de redes sociales.</li>
-            <li>Ninguna cookie de ningún tipo.</li>
+            <li>Ninguna cookie propia. La excepción es el botón de Google de las pantallas de acceso y registro (sección 07).</li>
             <li>Ningún dato de pago, porque la Plataforma es totalmente gratuita.</li>
             <li>Ni ubicación, ni contactos, ni identificadores del dispositivo.</li>
           </ul>
@@ -110,6 +111,10 @@
               <dd>Ejecuta el servidor de Game Rank en los Países Bajos. Como cualquier servidor web, recibe tu dirección IP con cada petición y guarda registros técnicos de corta duración.</dd>
             </div>
             <div>
+              <dt>Acceso con Google</dt>
+              <dd>Las pantallas de inicio de sesión y registro cargan el botón oficial desde Google, así que Google recibe tu dirección IP y datos de tu navegador al abrirlas, uses el botón o no. Si lo pulsas, Google sabe que accedes a Game Rank.</dd>
+            </div>
+            <div>
               <dt>TiDB Cloud</dt>
               <dd>Aloja en Fráncfort (Alemania) la base de datos con tu cuenta, tu galería, tus reseñas y tus resultados del reto. La conexión con ella va cifrada.</dd>
             </div>
@@ -132,7 +137,10 @@
           <div class="section-num">07</div>
           <h2>Almacenamiento en tu navegador</h2>
           <p>
-            Game Rank no usa cookies. Guarda unos pocos datos pequeños en el almacenamiento propio de tu navegador para que la
+            Game Rank no crea cookies propias. El botón de Google de las pantallas de inicio de sesión y registro puede
+            guardar cookies o datos de Google en tu navegador, según la
+            <a href="https://policies.google.com/privacy?hl=es" target="_blank" rel="noopener" class="terminos-inline-link">política de privacidad de Google</a>.
+            Aparte de eso, guarda unos pocos datos pequeños en el almacenamiento propio de tu navegador para que la
             Plataforma funcione como esperas. Nunca salen de tu dispositivo salvo que se indique, y puedes borrarlos
             cuando quieras desde los ajustes del navegador.
           </p>
@@ -155,7 +163,7 @@
             </div>
           </dl>
           <p>
-            Todos son estrictamente necesarios para funciones que usas, por eso no se muestra ningún aviso de consentimiento.
+            Los datos de esta lista son estrictamente necesarios para funciones que usas, por eso no se muestra ningún aviso de consentimiento.
           </p>
         </section>
 
@@ -242,7 +250,8 @@
           <p>Only what you give us when you use your account:</p>
           <ul class="terminos-list">
             <li><strong>Account details:</strong> first name, last name, your nickname and your email address.</li>
-            <li><strong>Password:</strong> stored only as a one-way hash. Nobody, including us, can read it.</li>
+            <li><strong>Password:</strong> stored only as a one-way hash. Nobody, including us, can read it. Accounts created with Google have none.</li>
+            <li><strong>If you sign in with Google:</strong> Google sends us your first name, last name, email address and your Google account identifier. We store those. We receive neither your Google password nor access to anything else in your account, and we don't store your photo.</li>
             <li><strong>Account records:</strong> your registration date, your role (user or administrator) and whether your gallery is public.</li>
             <li><strong>Your gallery:</strong> the games you add, the status you give them (pending, playing, paused, completed) and the date you added them.</li>
             <li><strong>Your reviews:</strong> the text, the score and the dates you wrote or edited them.</li>
@@ -258,7 +267,7 @@
           <h2>What We Don't Collect</h2>
           <ul class="terminos-list">
             <li>No analytics, advertising or tracking tools, and no social media pixels.</li>
-            <li>No cookies of any kind.</li>
+            <li>No cookies of our own. The exception is the Google button on the sign-in and registration screens (section 07).</li>
             <li>No payment details, because the Platform is completely free.</li>
             <li>No location, contacts or device identifiers.</li>
           </ul>
@@ -303,6 +312,10 @@
               <dd>Runs the Game Rank server in the Netherlands. Like any web server, it receives your IP address with each request and keeps short-lived technical logs.</dd>
             </div>
             <div>
+              <dt>Google sign-in</dt>
+              <dd>The sign-in and registration screens load the official button from Google, so Google receives your IP address and browser details when you open them, whether or not you use the button. If you press it, Google knows you are signing in to Game Rank.</dd>
+            </div>
+            <div>
               <dt>TiDB Cloud</dt>
               <dd>Hosts the database with your account, gallery, reviews and puzzle results in Frankfurt, Germany. The connection to it is encrypted.</dd>
             </div>
@@ -325,7 +338,10 @@
           <div class="section-num">07</div>
           <h2>Storage in Your Browser</h2>
           <p>
-            Game Rank uses no cookies. It keeps a few small items in your browser's own storage so the
+            Game Rank sets no cookies of its own. The Google button on the sign-in and registration screens may store
+            Google cookies or data in your browser, as described in
+            <a href="https://policies.google.com/privacy?hl=en" target="_blank" rel="noopener" class="terminos-inline-link">Google's privacy policy</a>.
+            Apart from that, it keeps a few small items in your browser's own storage so the
             Platform works as you expect. They never leave your device unless stated, and you can clear
             them at any time from your browser settings.
           </p>
@@ -348,7 +364,7 @@
             </div>
           </dl>
           <p>
-            All of these are strictly necessary for features you use, which is why no consent banner is shown.
+            The items in this list are strictly necessary for features you use, which is why no consent banner is shown.
           </p>
         </section>
 

@@ -4,6 +4,7 @@ import { autenticarUsuario } from "../../services/user_service";
 import { estadoAutenticacion } from '../../store/autenticacion';
 import { notificaciones } from '../../store/notificaciones';
 import { mensajeDeError } from '../../utils/mensajeError.js';
+import { destinoInterno } from '../../utils/destinoInterno.js';
 import { abrirCarga, entrarConCarga, rechazarCarga, cerrarCarga } from '../../store/pantallaCarga.js';
 
 
@@ -19,7 +20,8 @@ export default {
       mostrarPassword: false,
       intentado: false,
       loading: false,
-      errorMessage: ""
+      errorMessage: "",
+      pasoGoogle: false
     };
   },
 
@@ -85,11 +87,7 @@ export default {
 
         estadoAutenticacion.iniciarSesion(response.user, response.token);
 
-        // vuelve a la pagina que pidio antes del login; solo rutas internas
-        var destino = this.$route.query.redirect;
-        if (typeof destino !== 'string' || destino.charAt(0) !== '/' || destino.charAt(1) === '/') {
-          destino = '/';
-        }
+        var destino = destinoInterno(this.$route.query.redirect);
         // la pantalla de carga adelanta los datos de la vista y luego entra
         await entrarConCarga(this.$router, destino);
 

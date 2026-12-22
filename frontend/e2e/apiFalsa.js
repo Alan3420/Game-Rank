@@ -40,8 +40,27 @@ function buscar(rutas, metodo, ruta) {
   return undefined;
 }
 
+// ninguna prueba carga el script real de Google: el falso pinta un boton que
+// entrega una credencial de prueba y anota como se pidio pintar
+export const GOOGLE_FALSO = `
+  window.google = { accounts: { id: {
+    initialize(opciones) { window.__google = opciones; },
+    renderButton(caja, estilo) {
+      window.__botonGoogle = estilo;
+      var boton = document.createElement('button');
+      boton.type = 'button';
+      boton.textContent = 'Continue with Google';
+      boton.onclick = () => window.__google.callback({ credential: 'credencial-falsa' });
+      caja.appendChild(boton);
+    },
+  } } };
+`;
+
 // Devuelve la lista de llamadas recibidas, para comprobar que se pidio algo
 export async function montarApi(page, rutas = {}) {
+  await page.route('https://accounts.google.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/javascript', body: GOOGLE_FALSO })
+  );
   const llamadas = [];
 
   await page.route('**/__mock/**', async (route) => {

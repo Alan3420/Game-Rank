@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, Request
 
-from app.api.esquemas import DatosLogin, DatosRegistro
+from app.api.esquemas import DatosGoogle, DatosLogin, DatosRegistro
 from app.api.limites import limiter
 from app.api.respuestas import responder
 from app.api.seguridad import crear_token, id_usuario_actual
+from app.client import clientGoogle
 from app.repositories.user_repo import obtener_usuario_por_id
-from app.services import user_service
+from app.services import acceso_google, user_service
 
 router = APIRouter(prefix="/user", tags=["Acceso"])
 
@@ -23,6 +24,34 @@ def iniciar_sesion(request: Request, datos: DatosLogin):
         }, 200)
 
     return responder({"message": "Correo electronico o contraseña incorrectos"}, 401)
+
+
+# Los pasos intermedios responden 200 y los fallos nunca 401: el frontend
+# trata un 401 como sesion caducada
+@router.post("/google")
+@limiter.limit("10 per minute")
+def entrar_con_google(request: Request, datos: DatosGoogle):
+    if not clientGoogle.id_cliente():
+        return responder({"message": "El acceso con Google no está configurado"}, 503)
+
+    try:
+        perfil = clientGoogle.verificar(datos.credential)
+    except clientGoogle.GoogleNoDisponible:
+        return responder({"message": "No se pudo contactar con Google"}, 503)
+    except clientGoogle.CredencialInvalida:
+        return responder({"message": "La credencial de Google no es válida"}, 400)
+
+    estado, contenido = acceso_google.entrar(perfil, datos.nickname, datos.password)
+
+    if "usuario" in contenido:
+        usuario = contenido["usuario"]
+        return responder({
+            "message": "Login exitoso",
+            "user": usuario.to_dict(),
+            "token": crear_token(usuario.id_user)
+        }, estado)
+
+    return responder(contenido, estado)
 
 
 @router.post("/register")

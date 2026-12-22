@@ -27,6 +27,12 @@ class DatosRegistro(_Cuerpo):
     password: Optional[str] = None
 
 
+class DatosGoogle(_Cuerpo):
+    credential: Optional[str] = None
+    nickname: Optional[str] = None
+    password: Optional[str] = None
+
+
 class DatosFavorito(_Cuerpo):
     id_game: Entero = None
     status: Optional[str] = None

@@ -86,7 +86,7 @@
           </p>
           <ul class="terminos-list">
             <li>Dar información veraz, completa y actualizada durante el registro.</li>
-            <li>Mantener la confidencialidad de tus credenciales de acceso (correo electrónico y contraseña).</li>
+            <li>Mantener la confidencialidad de tus credenciales de acceso (correo electrónico y contraseña, o tu cuenta de Google).</li>
             <li>Avisarnos de inmediato de cualquier uso no autorizado de tu cuenta.</li>
             <li>Responder en exclusiva de todas las actividades realizadas con tu cuenta.</li>
             <li>No transferir, ceder ni compartir el acceso a tu cuenta con terceros.</li>
@@ -314,7 +314,7 @@
           </p>
           <ul class="terminos-list">
             <li>Provide truthful, complete and up-to-date information during registration.</li>
-            <li>Maintain the confidentiality of your access credentials (email address and password).</li>
+            <li>Maintain the confidentiality of your access credentials (email address and password, or your Google account).</li>
             <li>Notify us immediately of any unauthorized use of your account.</li>
             <li>Be solely responsible for all activities carried out under your account.</li>
             <li>Not transfer, assign or share access to your account with third parties.</li>

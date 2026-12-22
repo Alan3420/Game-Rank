@@ -12,7 +12,10 @@ class User(Base):
     last_name = Column(String(50), nullable=False)
     nickname = Column(String(30), nullable=True, unique=True)
     email = Column(String(100), nullable=False, unique=True)
-    password = Column(String(255), nullable=False, unique=True)
+    # sin contraseña: la cuenta se creo con Google y solo entra por ahi
+    password = Column(String(255), nullable=True, unique=True)
+    # identificador estable de la cuenta de Google vinculada (claim "sub")
+    google_sub = Column(String(64), nullable=True, unique=True)
     date_of_registration = Column(Date, nullable=False, default=datetime.now)
     role = Column(String(20), default='user')
     # la galeria se ve en /u/<nickname>; cada jugador puede ocultarla
@@ -21,15 +24,18 @@ class User(Base):
     comments_rl = relationship('Comment', back_populates="users_rl")
     add_favorites_rl = relationship("AddFavorite", back_populates="users_rl")
 
-    def __init__(self, name, last_name, nickname, email, password, role='user'):
+    def __init__(self, name, last_name, nickname, email, password, role='user', google_sub=None):
         self.name = name
         self.last_name = last_name
         self.nickname = nickname
         self.email = email
-        self.password = generate_password_hash(password)
+        self.password = None if password is None else generate_password_hash(password)
         self.role = role
+        self.google_sub = google_sub
     
     def check_password(self, password):
+        if not self.password or not password:
+            return False
         return check_password_hash(self.password, password)
     
     def set_password(self, password):
@@ -37,7 +43,7 @@ class User(Base):
 
     
     def to_dict(self):
-        return {
+        datos = {
             "id_user": self.id_user,
             "name": self.name,
             "last_name": self.last_name,
@@ -47,3 +53,7 @@ class User(Base):
             "role": self.role,
             "gallery_public": self.gallery_public
         }
+        # solo aparece en las cuentas de Google sin contraseña
+        if not self.password:
+            datos["has_password"] = False
+        return datos

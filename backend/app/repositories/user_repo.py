@@ -24,6 +24,34 @@ def obtener_usuario_por_email(email) -> User:
     return User.query.filter_by(email=email).first()
 
 
+def obtener_usuario_por_google_sub(google_sub) -> User | None:
+    return User.query.filter_by(google_sub=google_sub).first()
+
+
+def obtener_usuarios_por_email_sin_mayusculas(email) -> list[User]:
+    # el registro guarda el correo tal como se escribio; Google lo da en minusculas
+    return User.query.filter(func.lower(User.email) == email.lower()).all()
+
+
+def crear_usuario_google(nombre, apellido, nickname, email, google_sub) -> User:
+    nuevo_usuario = User(
+        name=nombre,
+        last_name=apellido,
+        nickname=nickname,
+        email=email,
+        password=None,
+        google_sub=google_sub
+    )
+    db.session.add(nuevo_usuario)
+    db.session.commit()
+    return nuevo_usuario
+
+
+def vincular_google(usuario, google_sub) -> None:
+    usuario.google_sub = google_sub
+    db.session.commit()
+
+
 # Solo leen y escriben id, email y contraseña: sirven aunque la base aun no
 # tenga columnas nuevas del modelo (una migracion sin aplicar)
 def obtener_id_por_email(email) -> int | None:

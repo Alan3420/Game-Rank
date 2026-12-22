@@ -472,7 +472,10 @@ export default {
         nickname = '';
       }
 
-      if (!name || !last_name) {
+      // una cuenta de Google puede no traer apellidos: no se le exigen
+      var usuarioActual = estadoAutenticacion.usuario;
+      var faltaApellido = !last_name && !!(usuarioActual && usuarioActual.last_name);
+      if (!name || faltaApellido) {
         this.errorEditar = t('perfil.editar.faltan');
         return;
       }
@@ -487,7 +490,6 @@ export default {
         return;
       }
 
-      var usuarioActual = estadoAutenticacion.usuario;
       var nicknameActual = '';
       if (usuarioActual && usuarioActual.nickname) {
         nicknameActual = usuarioActual.nickname;

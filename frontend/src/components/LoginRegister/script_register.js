@@ -23,7 +23,8 @@ export default {
       // Tras el primer envio fallido se muestran todos los errores
       intentado: false,
       loading: false,
-      errorMessage: ""
+      errorMessage: "",
+      pasoGoogle: false
     };
   },
 

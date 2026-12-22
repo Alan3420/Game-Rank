@@ -16,7 +16,7 @@
         <h1 class="au-title">{{ $t('acceso.abrirGaleria') }}</h1>
         <p class="au-lead">{{ $t('acceso.registroLema') }}</p>
 
-        <form class="au-form" novalidate @submit.prevent="manejarRegistro" @keydown.enter="siguienteCampo">
+        <form v-show="!pasoGoogle" class="au-form" novalidate @submit.prevent="manejarRegistro" @keydown.enter="siguienteCampo">
           <div class="au-row">
             <div class="au-field">
               <label for="name" class="au-label">{{ $t('acceso.nombre') }}</label>
@@ -111,6 +111,8 @@
           </button>
         </form>
 
+        <AccesoGoogle @paso="pasoGoogle = $event" />
+
         <p class="au-alt">
           {{ $t('acceso.yaTienes') }}
           <router-link :to="{ path: '/login', query: consultaRedirect }" class="au-link">{{ $t('acceso.entrar') }}</router-link>
@@ -124,10 +126,11 @@
 <script>
     import jsRegister from "./script_register.js";
     import ObraAcceso from "./ObraAcceso.vue";
+    import AccesoGoogle from "./AccesoGoogle.vue";
 
     export default {
         name: 'register',
-        components: { ObraAcceso },
+        components: { ObraAcceso, AccesoGoogle },
         mixins: [jsRegister],
         computed: {
             anioActual() {

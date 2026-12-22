@@ -183,7 +183,7 @@
                     <i aria-hidden="true" class="pi pi-pencil"></i>
                     {{ $t('perfil.panel.editar') }}
                   </button>
-                  <button id="pf-pwd-btn" type="button" class="pf-btn pf-btn--line" @click="abrirCambioContrasena">
+                  <button v-if="estadoAutenticacion.usuario.has_password !== false" id="pf-pwd-btn" type="button" class="pf-btn pf-btn--line" @click="abrirCambioContrasena">
                     <i aria-hidden="true" class="pi pi-lock"></i>
                     {{ $t('perfil.panel.clave') }}
                   </button>

@@ -18,11 +18,12 @@ Plataforma web para descubrir, valorar y organizar videojuegos. Los usuarios pue
 - **Arquitectura por capas:** routers, servicios, repositorios y un cliente de RAWG con caché.
 - **Recomendaciones propias:** un perfil de gustos calculado con los géneros y etiquetas de RAWG de la galería, ponderado por estado y por las reseñas del jugador (las malas restan). Cada sugerencia explica a qué juego de la galería se parece y el reparto evita que un solo juego las explique todas. En la ficha, una sala de juegos parecidos que excluye la saga y lo que ya está en la galería.
 - **Textos de RAWG en español:** la interfaz está en inglés y español, y en español las descripciones, las biografías de autor y los logros se traducen con [Google Translate](https://cloud.google.com/translate) (Cloud Translation API). Cada texto se traduce una vez y se guarda en la base; un tope mensual de caracteres evita salir del tramo gratuito. Las descripciones que ya traen su versión en español se cortan por el idioma elegido sin traducir nada.
+- **Acceso con Google:** además del correo y la contraseña. El backend comprueba el token de Google; si ya había una cuenta con ese correo, pide su contraseña una vez antes de vincularlas (la web no verifica correos al registrarse) y, si no la había, pide el apodo antes de crearla.
 - **Galería pública:** cada jugador tiene una página en `/u/<nickname>` con sus juegos, sus estados y sus reseñas, sin nombre real ni correo. Es pública por defecto y se oculta desde los ajustes de la cuenta; la API responde lo mismo para una galería oculta que para un apodo que no existe.
 - **Vistas previas al compartir:** cada enlace a un juego, una comparación, un autor o la galería de un jugador lleva su título, sus notas y una lámina propia de 1200×630, dibujada en el backend con Pillow. Una función de Cloudflare Pages escribe las etiquetas Open Graph solo para los bots; las personas reciben el HTML estático sin esperas.
 - **Despliegue real:** backend en Google Cloud Run, base de datos en TiDB Cloud (compatible con MySQL), frontend en Cloudflare Pages y migraciones con Alembic.
 - **Sistema de diseño propio:** "Galería de coleccionista" documentado en `DESIGN.md`, con tema de noche y de día, animaciones ligadas al scroll con GSAP y versión estática completa para `prefers-reduced-motion`.
-- **Tests en CI:** 112 tests unitarios y 68 de contrato, ejecutados con GitHub Actions en cada push.
+- **Tests en CI:** 112 tests unitarios y 87 de contrato, ejecutados con GitHub Actions en cada push.
 
 ---
 
@@ -154,6 +155,7 @@ RECARGA=true
 | `RAWG_API_KEY` | API key de RAWG. Obtenerla en [rawg.io/apidocs](https://rawg.io/apidocs) (registro gratuito). | Sí |
 | `TRADUCTOR_PROYECTO` | Proyecto de Google Cloud para traducir. Solo hace falta si las credenciales no lo indican. | No |
 | `TRADUCTOR_LIMITE_MENSUAL` | Caracteres que se pueden traducir al mes (450000 por defecto; Google regala 500000). | No |
+| `GOOGLE_CLIENT_ID` | ID de cliente OAuth para el acceso con Google. Sin él queda desactivado. | No |
 | `FRONTEND_ORIGIN` | URL del frontend en producción. En local no es necesaria. | No |
 | `RECARGA` | Reinicia el servidor al guardar cambios al arrancar con `python -m app.main` (`true`/`false`). Solo para desarrollo. | No |
 | `MOSTRAR_DOCS` | Publica la documentación interactiva de la API en `/docs` y `/redoc` (`true` por defecto; `false` para ocultarla). | No |
@@ -171,6 +173,16 @@ gcloud auth application-default login
 ```
 
 Sin ese paso la web funciona igual, con los textos de RAWG en inglés.
+
+### Acceso con Google
+
+Necesita un ID de cliente OAuth, que no es secreto y no requiere facturación:
+
+1. En [Google Cloud Console](https://console.cloud.google.com/auth/clients), configura la pantalla de consentimiento y crea un cliente de tipo **Aplicación web**.
+2. En **Orígenes de JavaScript autorizados** añade `http://localhost`, `http://localhost:5173` y la URL del frontend publicado. No hace falta ninguna URI de redirección.
+3. Pon el mismo ID en `backend/app/.env` (`GOOGLE_CLIENT_ID=...`) y en `frontend/.env.local` (`VITE_GOOGLE_CLIENT_ID=...`; para producción, en `frontend/.env.production`).
+
+Sin esas variables el botón no aparece.
 
 ---
 
@@ -309,7 +321,7 @@ python -m coverage report
 python -m coverage html
 ```
 
-Los tests cubren los servicios principales: comentarios, favoritos, usuarios, recomendaciones, la cartela de la ficha, el orden de la saga, las retrospectivas de autor, tal día como hoy y el reto diario y su partida guardada (101 tests en total).
+Los tests cubren los servicios principales: comentarios, favoritos, usuarios, recomendaciones, la cartela de la ficha, el orden de la saga, las retrospectivas de autor, tal día como hoy y el reto diario y su partida guardada (112 tests en total).
 
 ### Tests de contrato de la API
 

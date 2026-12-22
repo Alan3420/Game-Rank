@@ -1,7 +1,7 @@
 # Despliega el backend en Google Cloud Run.
 # Uso (desde backend/):  powershell -ExecutionPolicy Bypass -File scripts\desplegar-cloudrun.ps1
 #
-# Lee DB_URI, SECRET_KEY y RAWG_API_KEY de app/.env y las pasa a Cloud Run en
+# Lee DB_URI, SECRET_KEY, RAWG_API_KEY y GOOGLE_CLIENT_ID (opcional) de app/.env y las pasa a Cloud Run en
 # un archivo temporal que se borra al terminar: los secretos nunca se suben
 # al repositorio. La region europe-west4 (Paises Bajos) es de las mas cercanas a
 # la base de TiDB Cloud (Francfort).
@@ -49,6 +49,11 @@ $temporal = Join-Path $env:TEMP ("cloudrun-env-" + [guid]::NewGuid().ToString() 
     "MOSTRAR_DOCS: " + (Comillas $MostrarDocs)
     "WEB_CONCURRENCY: '2'"
 ) | Set-Content -Path $temporal -Encoding utf8
+
+# sin GOOGLE_CLIENT_ID el acceso con Google queda desactivado
+if ($valores["GOOGLE_CLIENT_ID"]) {
+    "GOOGLE_CLIENT_ID: " + (Comillas $valores["GOOGLE_CLIENT_ID"]) | Add-Content -Path $temporal -Encoding utf8
+}
 
 try {
     Write-Host "Activando las APIs necesarias (solo tarda la primera vez)..."

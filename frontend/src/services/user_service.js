@@ -19,6 +19,12 @@ export async function registrarUsuario(nombre, apellido, nickname, email, contra
     return respuesta.data;
 }
 
+// datos: { nickname } al crear la cuenta o { password } al vincular una existente
+export async function entrarConGoogle(credencial, datos) {
+    const respuesta = await api.post("/user/google", { credential: credencial, ...datos });
+    return respuesta.data;
+}
+
 export async function obtenerListaDeUsuarios() {
     const respuesta = await api.get("/settings/options");
     return respuesta.data;

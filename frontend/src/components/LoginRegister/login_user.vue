@@ -9,7 +9,7 @@
         <h1 class="au-title">{{ $t('acceso.entrar') }}</h1>
         <p class="au-lead">{{ $t('acceso.entrarLema') }}</p>
 
-        <form class="au-form" novalidate @submit.prevent="manejarInicioSesion" @keydown.enter="siguienteCampo">
+        <form v-show="!pasoGoogle" class="au-form" novalidate @submit.prevent="manejarInicioSesion" @keydown.enter="siguienteCampo">
           <div class="au-field">
             <label for="email" class="au-label">{{ $t('acceso.correo') }}</label>
             <input id="email" enterkeyhint="next" v-model="email" type="email" name="email" autocomplete="email" spellcheck="false"
@@ -41,6 +41,8 @@
           </button>
         </form>
 
+        <AccesoGoogle @paso="pasoGoogle = $event" />
+
         <p class="au-alt">
           {{ $t('acceso.nuevo') }}
           <router-link :to="{ path: '/register', query: consultaRedirect }" class="au-link">{{ $t('acceso.abrirGaleria') }}</router-link>
@@ -54,10 +56,11 @@
 <script>
     import jslogin from "./script_login.js";
     import ObraAcceso from "./ObraAcceso.vue";
+    import AccesoGoogle from "./AccesoGoogle.vue";
 
     export default {
         name: 'login',
-        components: { ObraAcceso },
+        components: { ObraAcceso, AccesoGoogle },
         mixins: [jslogin]
     };
 </script>
