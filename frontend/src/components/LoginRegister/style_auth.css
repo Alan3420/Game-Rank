@@ -319,6 +319,9 @@
     justify-content: center;
     min-height: 44px;
     color-scheme: light;
+    /* el ancho fijo del iframe no ensancha el formulario: al estrechar la
+       ventana se puede medir el hueco real y pintar el boton de nuevo */
+    contain: inline-size;
 }
 
 .au-google__estado {

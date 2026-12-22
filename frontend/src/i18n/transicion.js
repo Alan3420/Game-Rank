@@ -52,6 +52,8 @@ function recoger() {
     acceptNode(n) {
       var p = n.parentNode;
       if (!p || SALTAR.has(p.nodeName) || p.isContentEditable) return NodeFilter.FILTER_REJECT;
+      // lo que pinta un tercero (el boton de Google) no se toca
+      if (p.closest && p.closest('[data-sin-descifrado]')) return NodeFilter.FILTER_REJECT;
       return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
     },
   });

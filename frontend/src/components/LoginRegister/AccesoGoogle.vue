@@ -2,7 +2,7 @@
   <div v-if="disponible" class="au-google">
     <div v-show="!paso">
       <p class="au-sep"><span>{{ $t('acceso.google.o') }}</span></p>
-      <div ref="boton" class="au-google__boton" :aria-busy="enviando ? 'true' : 'false'"></div>
+      <div ref="boton" class="au-google__boton" data-sin-descifrado :aria-busy="enviando ? 'true' : 'false'"></div>
       <p class="au-google__estado" role="status">{{ enviando ? $t('acceso.google.comprobando') : '' }}</p>
       <p v-if="claveError && !paso" class="au-alert" role="alert">{{ $t(claveError) }}</p>
     </div>

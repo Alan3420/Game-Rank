@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { montarApi, sinApertura, conSesion, con, USUARIO, TOKEN } from './apiFalsa.js';
+import { montarApi, sinApertura, conSesion, con, USUARIO, TOKEN, GOOGLE_FALSO } from './apiFalsa.js';
 
 // Acceso con Google. El script de Google es el falso de apiFalsa.js y la API
 // decide en que paso esta la cuenta
@@ -111,6 +111,48 @@ test('el boton sigue el tema y el idioma', async ({ page }) => {
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
   await expect.poll(async () => (await estilo()).theme).toBe('outline');
   await expect(page.getByRole('button', BOTON)).toHaveCount(1);
+});
+
+test('al estrechar la ventana el boton se vuelve a pedir y nada desborda', async ({ page }) => {
+  await montarApi(page);
+  await page.goto('/register');
+  // sin recargar, como al girar el movil
+  for (const ancho of [1280, 390, 320]) {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    const caja = page.locator('.au-google__boton');
+    await expect.poll(async () => {
+      const disponible = await caja.evaluate((el) => el.clientWidth);
+      const pedido = await page.evaluate(() => window.__botonGoogle?.width);
+      return pedido === Math.min(400, Math.max(200, disponible));
+    }).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
+test('el descifrado del cambio de idioma no toca el boton de Google', async ({ page }) => {
+  await montarApi(page);
+  // boton cuyo texto cambia con el idioma, como el real
+  const guion = GOOGLE_FALSO.replace("'Continue with Google'", "estilo.locale === 'es' ? 'Continuar con Google' : 'Continue with Google'");
+  await page.route('https://accounts.google.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/javascript', body: guion }));
+  await page.goto('/login');
+  await expect(page.getByRole('button', BOTON)).toBeVisible();
+
+  // anota si algun jeroglifico llega a escribirse dentro y fuera del boton
+  await page.evaluate(() => {
+    window.__glifos = { boton: false, resto: false };
+    new MutationObserver(() => {
+      const hay = (texto) => /[\ue000-\ue01b]/.test(texto);
+      const boton = document.querySelector('.au-google__boton').textContent;
+      if (hay(boton)) window.__glifos.boton = true;
+      else if (hay(document.body.textContent)) window.__glifos.resto = true;
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  await page.getByRole('button', { name: /Switch language to Español/ }).click();
+
+  await expect(page.locator('.au-google__boton')).toHaveText('Continuar con Google');
+  await expect.poll(() => page.evaluate(() => window.__glifos.resto)).toBe(true);
+  expect(await page.evaluate(() => window.__glifos.boton)).toBe(false);
 });
 
 test('en español el boton se pide en español', async ({ page }) => {
