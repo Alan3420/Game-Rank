@@ -24,3 +24,19 @@ export function salidaDeFila(el, done) {
     done();
   };
 }
+
+// Al borrar, el foco no se pierde con la fila: pasa al boton de borrar de la
+// siguiente (o de la anterior si era la ultima) para seguir moderando; si ya
+// no queda ninguna, al buscador
+export function vecinaDe(lista, campo, id) {
+  var i = lista.findIndex(function (x) { return x[campo] === id; });
+  if (i === -1) return null;
+  var vecina = lista[i + 1] || lista[i - 1];
+  return vecina ? vecina[campo] : null;
+}
+
+export function enfocarTrasBorrar(raiz, clave) {
+  var destino = clave !== null && raiz.querySelector('tr[data-clave="' + clave + '"] .ad-icon-btn--danger');
+  if (!destino) destino = raiz.querySelector('input[type="search"]');
+  if (destino) destino.focus({ preventScroll: true });
+}

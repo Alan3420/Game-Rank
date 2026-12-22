@@ -37,16 +37,16 @@ test('la fila borrada se apaga y las de debajo suben', async ({ page }) => {
     const animar = Element.prototype.animate;
     Element.prototype.animate = function (kf, op) {
       if (this.tagName === 'TR' && JSON.stringify(kf).includes('translateY')) window.__subidas++;
+      if (this.tagName === 'TR' && JSON.stringify(kf).includes('opacity')) window.__apagada = this.dataset.clave;
       return animar.call(this, kf, op);
     };
   });
   // las que suben son las de debajo que se ven en pantalla
   const aLaVista = await page.locator('tbody tr').evaluateAll((filas) => filas.slice(2).filter((f) => f.getBoundingClientRect().top <= innerHeight).length);
   await borrar(page, 'User1');
-  const fila = page.locator('tr', { hasText: 'Comment number 1' });
-  await expect.poll(() => fila.evaluate((e) => Number(getComputedStyle(e).opacity)).catch(() => 0)).toBeLessThan(1);
-  await expect(fila).toHaveCount(0);
+  await expect(page.locator('tr', { hasText: 'Comment number 1' })).toHaveCount(0);
   await expect(page.locator('tbody tr')).toHaveCount(5);
+  expect(await page.evaluate(() => window.__apagada)).toBe('101');
   expect(aLaVista).toBeGreaterThan(0);
   expect(await page.evaluate(() => window.__subidas)).toBe(aLaVista);
   await expect.poll(() => enMarcha(page)).toBe(0);
@@ -79,9 +79,51 @@ test('en usuarios tambien se apaga la fila borrada', async ({ page }) => {
   await montarApi(page, { ...sesion, 'GET /settings/options': { users: usuarios }, 'DELETE /settings/options': { message: 'ok' } });
   await page.goto('/admin/users');
   await expect(page.locator('tbody tr')).toHaveCount(4);
+  await page.evaluate(() => {
+    window.__apagadas = [];
+    const animar = Element.prototype.animate;
+    Element.prototype.animate = function (kf, op) {
+      if (this.tagName === 'TR' && JSON.stringify(kf).includes('opacity')) window.__apagadas.push(this.dataset.clave);
+      return animar.call(this, kf, op);
+    };
+  });
   await page.getByRole('button', { name: 'Delete Name1 Last' }).click();
   await page.getByRole('button', { name: 'Delete user', exact: true }).click();
-  const fila = page.locator('tr', { hasText: 'n1@example.com' });
-  await expect.poll(() => fila.evaluate((e) => Number(getComputedStyle(e).opacity)).catch(() => 0)).toBeLessThan(1);
   await expect(page.locator('tbody tr')).toHaveCount(3);
+  expect(await page.evaluate(() => window.__apagadas)).toEqual(['61']);
+});
+
+// con el teclado: Enter en el boton, el dialogo arranca en Cancel, Tab y Enter confirman
+async function borrarConTeclado(page, quien) {
+  await page.getByRole('button', { name: 'Delete comment by ' + quien }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await page.getByRole('button', { name: 'Delete comment', exact: true }).focus();
+  await page.keyboard.press('Enter');
+}
+
+test('al borrar, el foco pasa al boton de la fila siguiente', async ({ page }) => {
+  await moderar(page);
+  await borrarConTeclado(page, 'User1');
+  await expect(page.locator('tbody tr')).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'Delete comment by User2' })).toBeFocused();
+  // y se puede seguir moderando sin raton
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
+});
+
+test('si era la ultima fila, el foco pasa a la anterior', async ({ page }) => {
+  await moderar(page);
+  await borrarConTeclado(page, 'User5');
+  await expect(page.locator('tbody tr')).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'Delete comment by User4' })).toBeFocused();
+});
+
+test('si no queda ninguna fila a la vista, el foco pasa al buscador', async ({ page }) => {
+  await moderar(page);
+  const buscador = page.getByRole('searchbox', { name: /Search comments/ });
+  await buscador.fill('number 3');
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await borrarConTeclado(page, 'User3');
+  await expect(buscador).toBeFocused();
 });

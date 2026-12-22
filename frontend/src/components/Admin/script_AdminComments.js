@@ -8,7 +8,7 @@ import { formatearFechaCorta } from '../../utils/formatoFecha.js';
 import { useRouter, useRoute } from 'vue-router';
 import { watchEffect } from 'vue';
 import { estadoAutenticacion } from '../../store/autenticacion';
-import { salidaDeFila } from '../../utils/borrarFila.js';
+import { salidaDeFila, vecinaDe, enfocarTrasBorrar } from '../../utils/borrarFila.js';
 
 
 export default {
@@ -151,8 +151,10 @@ export default {
             nuevaLista.push(this.comentarios[i]);
           }
         }
+        var vecina = vecinaDe(this.comentariosFiltrados, 'id_comment', comentario.id_comment);
         this.borrandoId = comentario.id_comment;
         this.comentarios = nuevaLista;
+        this.$nextTick(function () { enfocarTrasBorrar(this.$el, vecina); }.bind(this));
 
         notificaciones.success("Comment deleted.", { title: "Comment deleted" });
 

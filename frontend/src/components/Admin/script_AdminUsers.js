@@ -9,7 +9,7 @@ import { formatearFechaCorta } from '../../utils/formatoFecha.js';
 import { useRouter, useRoute } from 'vue-router';
 import { watchEffect } from 'vue';
 import { estadoAutenticacion } from '../../store/autenticacion';
-import { salidaDeFila } from '../../utils/borrarFila.js';
+import { salidaDeFila, vecinaDe, enfocarTrasBorrar } from '../../utils/borrarFila.js';
 
 
 export default {
@@ -185,8 +185,10 @@ export default {
             nuevaLista.push(this.usuarios[i]);
           }
         }
+        var vecina = vecinaDe(this.usuariosFiltrados, 'id_user', usuario.id_user);
         this.borrandoId = usuario.id_user;
         this.usuarios = nuevaLista;
+        this.$nextTick(function () { enfocarTrasBorrar(this.$el, vecina); }.bind(this));
 
         notificaciones.success(usuario.name + ' has been deleted.', {
           title: "User deleted"
