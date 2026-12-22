@@ -13,6 +13,7 @@
 //   export default { en: { ... }, es: { ... } }
 // y el nombre del archivo es el primer tramo de la clave (cabecera.js -> 'cabecera.x')
 import { reactive } from 'vue';
+import { transicionarIdioma } from './transicion.js';
 
 export const IDIOMAS = ['en', 'es'];
 const DICCIONARIOS = { en: {}, es: {} };
@@ -100,8 +101,13 @@ export function fecha(valor, opciones) {
   return d.toLocaleDateString(locale(), opciones);
 }
 
+// en la vista abierta el texto se descifra al idioma nuevo (transicion.js)
 export function cambiarIdioma(nuevo) {
   if (!IDIOMAS.includes(nuevo) || nuevo === idioma.actual) return;
+  return transicionarIdioma(function () { aplicarIdioma(nuevo); });
+}
+
+function aplicarIdioma(nuevo) {
   idioma.actual = nuevo;
   document.documentElement.lang = nuevo;
   try { localStorage.setItem(CLAVE, nuevo); } catch (e) { /* sin almacenamiento: solo esta visita */ }

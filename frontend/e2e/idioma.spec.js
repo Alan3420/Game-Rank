@@ -129,3 +129,40 @@ test('las cifras y los plurales siguen al idioma', async ({ page }) => {
   await expect(page.locator('.cat-sub')).toContainText('12.345 juegos');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Catálogo');
 });
+
+// La transicion: en la vista abierta el texto pasa por jeroglificos (U+E000..)
+// y acaba exactamente como si la pagina se hubiera abierto en el otro idioma
+const GLIFOS = /[\uE000-\uE01B]/;
+const textoVisible = (page) => page.evaluate(() => document.body.innerText);
+
+test('al cambiar de idioma el texto se descifra y acaba igual que al recargar', async ({ page }) => {
+  await sinApertura(page);
+  await montarApi(page, {});
+  await page.goto('/terminos');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms and Conditions');
+
+  await page.locator('.sh-idioma').click();
+  await expect.poll(async () => GLIFOS.test(await textoVisible(page)), { timeout: 1000, intervals: [30] }).toBe(true);
+  await expect.poll(async () => GLIFOS.test(await textoVisible(page)), { timeout: 4000 }).toBe(false);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Términos y condiciones');
+
+  // lo que estaba fuera de la pantalla espera el texto viejo hasta que acaba el
+  // cambio (por si entra con el scroll) y entonces pasa al nuevo de golpe
+  await expect(page.locator('.skip-link')).toHaveText('Saltar al contenido');
+  const final = await textoVisible(page);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Términos y condiciones');
+  expect(final).toBe(await textoVisible(page));
+});
+
+test('con movimiento reducido el idioma cambia de golpe, sin glifos', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await sinApertura(page);
+  await montarApi(page, {});
+  await page.goto('/terminos');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms and Conditions');
+
+  await page.locator('.sh-idioma').click();
+  expect(await page.getByRole('heading', { level: 1 }).textContent()).toBe('Términos y condiciones');
+  expect(GLIFOS.test(await textoVisible(page))).toBe(false);
+});

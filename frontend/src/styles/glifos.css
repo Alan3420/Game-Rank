@@ -1,0 +1,21 @@
+/* Jeroglificos del cambio de idioma (i18n/transicion.js). Se suman a las dos
+   familias de la casa solo para U+E000-E01B, asi que cualquier texto en Gloock
+   o Hanken Grotesk los pinta sin tocar sus pilas de fuentes. Pesa 3 KB y Vite
+   la incrusta en el CSS. Se genera con: node scripts/glifos.mjs */
+@font-face {
+  font-family: 'Hanken Grotesk Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url('../assets/fonts/glifos.woff') format('woff');
+  unicode-range: U+E000-E01B;
+}
+
+@font-face {
+  font-family: 'Gloock';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/glifos.woff') format('woff');
+  unicode-range: U+E000-E01B;
+}
