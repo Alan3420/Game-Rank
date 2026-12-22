@@ -429,6 +429,12 @@
             </aside>
             </template>
         </article>
+
+        <!-- mientras llegan los datos la pagina solo baja hasta este aviso -->
+        <div v-if="loading" class="gx-espera" role="status">
+            <span class="gx-espera__linea" aria-hidden="true"></span>
+            <span>{{ $t('ficha.cargando') }}</span>
+        </div>
     </div>
 
     <VisorCapturas v-if="capturas.length" ref="visor" :key="$route.params.id" :obras="capturas" :origen="capturaColgada" @cambia="traerCaptura" />
@@ -458,6 +464,7 @@
 <script>
 import jsDetalles from "./script_GameDetail.js";
 import { montarExposicion } from "./exposicion.js";
+import { SALE } from "../../utils/movimiento.js";
 import { prepararEntradas } from '../../utils/entradas.js';
 import Skeleton from '../Skeleton/Skeleton.vue';
 import GameImage from '../Image/GameImage.vue';
@@ -544,6 +551,7 @@ export default {
     watch: {
         loading(cargando) {
             if (cargando) this.desmontarExposicion();
+            else this.asentarObra();
         },
 
         // la entrada se monta con la obra y el resto cuando llegan los datos
@@ -614,6 +622,22 @@ export default {
                 this._expoRaiz = raiz;
             }
             if (!this.loading) this._expo.completar();
+        },
+
+        // si el usuario se habia asomado al aviso de carga, se vuelve arriba
+        // para que el recorrido empiece desde el principio (si no, la obra
+        // cambiaria de tamano de golpe) y ella se desliza a su sitio.
+        // Se llama antes de repintar: aqui aun se ve donde estaba
+        async asentarObra() {
+            if (!window.scrollY || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            var pin = this.$refs.expo && this.$refs.expo.querySelector('[data-expo="pin"]');
+            var antes = pin ? pin.getBoundingClientRect().top : 0;
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            if (!pin) return;
+            await this.$nextTick();
+            if (!pin.isConnected) return;
+            var salto = antes - pin.getBoundingClientRect().top;
+            pin.animate([{ transform: 'translateY(' + salto + 'px)' }, { transform: 'none' }], { duration: 420, easing: SALE });
         },
 
         // la barra fija se retira cuando asoma el pie de pagina para no taparlo

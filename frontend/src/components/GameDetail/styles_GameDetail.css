@@ -146,6 +146,12 @@
     min-height: 480px;
 }
 
+/* el navegador no debe recolocar el scroll cuando el escenario crece */
+.gx-stage,
+.gx-espera {
+    overflow-anchor: none;
+}
+
 .gx-stage__pin {
     position: sticky;
     top: var(--gx-head);
@@ -1457,6 +1463,53 @@
     display: grid;
     gap: 14px;
     width: 100%;
+}
+
+/* sin salas debajo, el hueco que se reserva a la barra fija sobra */
+.gx-expo[aria-busy='true'] {
+    padding-bottom: 0;
+}
+
+.gx-expo.is-animated[aria-busy='true'] .gx-stage {
+    height: calc(100svh - var(--gx-head));
+}
+
+.gx-espera {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 14px;
+    height: 112px;
+    font-size: 0.9375rem;
+    color: var(--gd-ink-2);
+}
+
+.gx-espera__linea {
+    width: 120px;
+    height: 2px;
+    overflow: hidden;
+    background: var(--gd-rule);
+}
+
+.gx-espera__linea::after {
+    content: '';
+    display: block;
+    width: 40%;
+    height: 100%;
+    background: var(--gd-brass);
+    animation: gx-espera 1.3s var(--gd-ease) infinite;
+}
+
+@keyframes gx-espera {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gx-espera__linea::after {
+        width: 100%;
+        animation: none;
+    }
 }
 
 .gx-error {

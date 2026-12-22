@@ -61,6 +61,17 @@ function montarEntrada(raiz) {
   tl.to({}, { duration: 0.2 });
 }
 
+// Con los datos aun de camino la obra ya se ve como al principio del
+// recorrido, pero el scroll todavia no la mueve
+function prepararEntrada(raiz) {
+  var fijo = parte(raiz, 'pin');
+  var obra = parte(raiz, 'hang');
+  if (!fijo || !obra) return;
+  gsap.set(obra, { scale: escalaParaCubrir(obra, fijo) });
+  var imagen = parte(raiz, 'foto');
+  if (imagen) gsap.set(imagen, { scale: 1.14 });
+}
+
 function montarPasillo(raiz) {
   var pasillo = parte(raiz, 'corridor');
   var pista = parte(raiz, 'track');
@@ -145,7 +156,7 @@ export function montarExposicion(raiz) {
 
       raiz.classList.add('is-animated');
       if (contexto.conditions.ancho) raiz.classList.add('is-wide');
-      montarEntrada(raiz);
+      if (!completa) prepararEntrada(raiz);
 
       return function () {
         raiz.classList.remove('is-animated', 'is-wide');
@@ -160,6 +171,8 @@ export function montarExposicion(raiz) {
     completa = true;
     mm.add(condiciones, function (contexto) {
       if (!contexto.conditions.movimiento) return;
+
+      montarEntrada(raiz);
 
       // En ancho el pasillo lo mueve el scroll de la pagina: la pista deja de
       // desplazarse por si sola y no necesita parada de teclado

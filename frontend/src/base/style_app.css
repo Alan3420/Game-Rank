@@ -350,6 +350,11 @@
   outline: none;
 }
 
+/* con la ficha cargando no hay a donde bajar: el pie vuelve con los datos */
+body:has(.gx-espera) .sh-foot {
+  display: none;
+}
+
 /* ── pie ── */
 .sh-foot {
   border-top: 1px solid var(--gd-rule);
