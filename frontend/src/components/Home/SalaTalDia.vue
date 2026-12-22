@@ -603,4 +603,16 @@ onMounted(() => cargar());
     animation: none;
   }
 }
+
+/* en el telefono el nombre del juego puede ocupar dos lineas */
+@media (max-width: 480px) {
+  .td-year__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    line-height: 1.3;
+  }
+}
 </style>

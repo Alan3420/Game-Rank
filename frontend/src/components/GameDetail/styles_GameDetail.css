@@ -1624,6 +1624,47 @@
     }
 }
 
+/* movil tumbado: la entrada cabe en la pantalla y deja libre la barra fija */
+@media (max-height: 520px) and (orientation: landscape) {
+    .gx-stage,
+    .gx-stage__pin,
+    .gx-loading {
+        min-height: 0;
+    }
+
+    .gx-title {
+        bottom: 88px;
+        gap: 8px;
+    }
+
+    .gx-title__name {
+        max-width: 24ch;
+        font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+    }
+
+    /* el titulo sube mas en proporcion: la sombra llega mas arriba */
+    .gx-stage__shade {
+        background: linear-gradient(to top, rgba(10, 8, 6, 0.9) 0%, rgba(10, 8, 6, 0.7) 50%, rgba(10, 8, 6, 0.5) 72%, rgba(10, 8, 6, 0) 100%);
+    }
+
+    .gx-expo.is-animated .gx-hang {
+        --gx-w: min(76vw, calc((100svh - var(--gx-head) - 110px) * 1.7778));
+        inset: 0 0 76px;
+    }
+
+    /* las capturas encogen para que su numeracion quede sobre la barra */
+    .gx-expo.is-wide .gx-piece__frame img,
+    .gx-expo.is-wide .gx-piece__frame video {
+        height: calc(100svh - var(--gx-head) - 170px);
+    }
+
+    /* bajo la obra solo queda sitio para la barra */
+    .gx-expo.is-animated .gx-plate,
+    .gx-expo.is-animated .gx-cue {
+        display: none;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .gx-review-move {
         transition: none;

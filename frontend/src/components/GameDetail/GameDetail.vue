@@ -229,7 +229,7 @@
                 <ul class="gx-ach" data-reveal-group>
                     <li v-for="logro in logros" :key="logro.id" class="gx-ach__item" :class="'gx-ach__item--' + logroRareza(logro.percent)">
                         <span class="gx-ach__img">
-                            <GameImage v-if="logro.image" :src="logro.image" alt="" width="96" height="96" />
+                            <GameImage v-if="logro.image" :src="logro.image" variant="thumb" alt="" width="96" height="96" />
                             <i aria-hidden="true" v-else class="pi pi-trophy"></i>
                         </span>
                         <span class="gx-ach__text">
@@ -347,7 +347,7 @@
                     <li v-for="dlc in adiciones" :key="dlc.id">
                         <router-link v-obra="dlc" :to="'/game/' + dlc.id" class="gx-shelf__item">
                             <span class="gx-shelf__art">
-                                <GameImage v-if="dlc.imge_url" :src="dlc.imge_url" alt="" width="320" height="200" />
+                                <GameImage v-if="dlc.imge_url" :src="dlc.imge_url" variant="crop" alt="" width="320" height="200" />
                                 <i aria-hidden="true" v-else class="pi pi-image"></i>
                             </span>
                             <span class="gx-shelf__name">{{ dlc.name }}</span>
@@ -376,7 +376,7 @@
                     <li v-for="juego in parecidos" :key="juego.id">
                         <router-link v-obra="juego" :to="'/game/' + juego.id" class="gx-shelf__item">
                             <span class="gx-shelf__art">
-                                <GameImage v-if="juego.imge_url" :src="juego.imge_url" alt="" width="320" height="200" />
+                                <GameImage v-if="juego.imge_url" :src="juego.imge_url" variant="crop" alt="" width="320" height="200" />
                                 <i aria-hidden="true" v-else class="pi pi-image"></i>
                             </span>
                             <span class="gx-shelf__name">{{ juego.name }}</span>

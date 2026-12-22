@@ -195,3 +195,23 @@ test('una pulsacion larga no selecciona el texto de los botones', async ({ page,
   // el contenido si se puede copiar
   expect(await page.locator('.pz').first().evaluate((el) => getComputedStyle(el).userSelect)).not.toBe('none');
 });
+
+for (const [width, height] of [[667, 375], [844, 390]]) {
+  test(`con el movil tumbado (${width}x${height}) la barra fija no tapa el titulo`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await preparar(page);
+    await page.goto('/game/3');
+    await expect(page.locator('.gx-bar')).toBeVisible();
+    const titulo = await page.locator('.gx-title__meta').boundingBox();
+    const barra = await page.locator('.gx-bar').boundingBox();
+    expect(titulo.y + titulo.height).toBeLessThanOrEqual(barra.y);
+  });
+}
+
+test('las estanterias de la ficha piden las imagenes recortadas', async ({ page }) => {
+  await preparar(page, { 'GET /content/overview/*/*': [juego(7), juego(8)] });
+  await page.goto('/game/3');
+  const arte = page.locator('.gx-shelf__art img').first();
+  await arte.scrollIntoViewIfNeeded();
+  await expect(arte).toHaveAttribute('src', /\/media\/crop\/600\/400\//);
+});

@@ -32,7 +32,7 @@
               <div v-cuelga="entrada.id" class="gs__cuelga">
                 <component :is="entrada.actual ? 'span' : 'router-link'" :to="entrada.actual ? null : '/game/' + entrada.id"
                   class="gs__frame" :tabindex="entrada.actual ? null : -1" aria-hidden="true">
-                  <GameImage v-if="entrada.imge_url" :src="entrada.imge_url" alt="" width="320" height="200" />
+                  <GameImage v-if="entrada.imge_url" :src="entrada.imge_url" variant="crop" alt="" width="320" height="200" />
                   <i v-else class="pi pi-image"></i>
                 </component>
               </div>
