@@ -2,6 +2,7 @@
   "cuerpo": {
     "mas_coleccion": [
       {
+        "added": null,
         "id": 101,
         "imge_url": "https://media.example/101.jpg",
         "metacritic": 90,
@@ -12,6 +13,7 @@
         "stat_value": 3.0
       },
       {
+        "added": null,
         "id": 102,
         "imge_url": "https://media.example/102.jpg",
         "metacritic": 75,
@@ -24,6 +26,7 @@
     ],
     "mas_comentados": [
       {
+        "added": null,
         "id": 101,
         "imge_url": "https://media.example/101.jpg",
         "metacritic": 90,
@@ -34,6 +37,7 @@
         "stat_value": 3.0
       },
       {
+        "added": null,
         "id": 102,
         "imge_url": "https://media.example/102.jpg",
         "metacritic": 75,
@@ -46,6 +50,7 @@
     ],
     "mas_favoritos": [
       {
+        "added": null,
         "id": 101,
         "imge_url": "https://media.example/101.jpg",
         "metacritic": 90,
@@ -56,6 +61,7 @@
         "stat_value": 3.0
       },
       {
+        "added": null,
         "id": 102,
         "imge_url": "https://media.example/102.jpg",
         "metacritic": 75,
@@ -68,6 +74,7 @@
     ],
     "mejor_valorados": [
       {
+        "added": null,
         "id": 101,
         "imge_url": "https://media.example/101.jpg",
         "metacritic": 90,

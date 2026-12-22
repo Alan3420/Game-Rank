@@ -1,6 +1,7 @@
 {
   "cuerpo": [
     {
+      "added": null,
       "id": 101,
       "imge_url": "https://media.example/101.jpg",
       "metacritic": 90,
@@ -10,6 +11,7 @@
       "tba": false
     },
     {
+      "added": null,
       "id": 103,
       "imge_url": "https://media.example/103.jpg",
       "metacritic": null,

@@ -2,6 +2,7 @@
   "cuerpo": {
     "favorites": [
       {
+        "added": null,
         "id": 101,
         "imge_url": "https://media.example/101.jpg",
         "metacritic": 90,
@@ -11,6 +12,7 @@
         "status": "completado"
       },
       {
+        "added": null,
         "id": 102,
         "imge_url": "https://media.example/102.jpg",
         "metacritic": 75,

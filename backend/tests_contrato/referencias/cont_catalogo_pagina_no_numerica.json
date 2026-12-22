@@ -3,6 +3,7 @@
     "count": 4,
     "games": [
       {
+        "added": null,
         "id": 101,
         "imge_url": "https://media.example/101.jpg",
         "metacritic": 90,
@@ -11,6 +12,7 @@
         "release_date": "2020-05-01"
       },
       {
+        "added": null,
         "id": 102,
         "imge_url": "https://media.example/102.jpg",
         "metacritic": 75,
@@ -19,6 +21,7 @@
         "release_date": "2019-11-12"
       },
       {
+        "added": null,
         "id": 103,
         "imge_url": "https://media.example/103.jpg",
         "metacritic": null,
