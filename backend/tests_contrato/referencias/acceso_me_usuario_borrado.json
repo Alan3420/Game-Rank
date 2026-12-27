@@ -1,6 +1,6 @@
 {
   "cuerpo": {
-    "message": "Usuario no encontrado"
+    "message": "Token inválido"
   },
-  "status": 404
+  "status": 401
 }

@@ -15,6 +15,7 @@ _modulos_a_mockear = [
     'app.models.AddFavorite',
     'app.models.PuzzlePlay',
     'app.models.Translation',
+    'app.models.Proteccion',
     'app.repositories',
     'app.repositories.comment_repo',
     'app.repositories.favorite_repo',

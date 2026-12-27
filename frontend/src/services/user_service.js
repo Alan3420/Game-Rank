@@ -35,6 +35,10 @@ export async function cambiarContrasena(contrasenaActual, contrasenaNueva) {
         current_password: contrasenaActual,
         new_password: contrasenaNueva
     });
+    // el token anterior deja de valer al cambiar la contraseña
+    if (respuesta.data.token) {
+        localStorage.setItem("token", respuesta.data.token);
+    }
     return respuesta.data;
 }
 

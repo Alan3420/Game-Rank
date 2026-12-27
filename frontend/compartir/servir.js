@@ -17,7 +17,15 @@ function protegida(respuesta) {
 
 function pedir(contexto, ruta, espera) {
   const api = contexto.env.API_URL || API_POR_DEFECTO;
+  // con el secreto, la API limita a cada visitante y no a Cloudflare entero
+  const headers = {};
+  const ip = contexto.request.headers.get('CF-Connecting-IP');
+  if (contexto.env.PASARELA_SECRETO && ip) {
+    headers['X-Pasarela'] = contexto.env.PASARELA_SECRETO;
+    headers['X-Visitante'] = ip;
+  }
   return fetch(api + ruta, {
+    headers,
     signal: AbortSignal.timeout(espera),
     // la API marca con Cache-Control cuanto se puede guardar
     cf: { cacheEverything: true },

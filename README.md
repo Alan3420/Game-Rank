@@ -159,6 +159,8 @@ RECARGA=true
 | `FRONTEND_ORIGIN` | URL del frontend en producción. En local no es necesaria. | No |
 | `RECARGA` | Reinicia el servidor al guardar cambios al arrancar con `python -m app.main` (`true`/`false`). Solo para desarrollo. | No |
 | `MOSTRAR_DOCS` | Publica la documentación interactiva de la API en `/docs` y `/redoc` (`true` por defecto; `false` para ocultarla, que es lo que hace el script de despliegue). | No |
+| `RAWG_TOPE_MES` / `RAWG_TOPE_DIA` / `RAWG_TOPE_DIA_ANONIMOS` | Tope de llamadas a RAWG al mes, al día y al día sin sesión (19000, 1500 y 500). Al llegar se sirve lo guardado. | No |
+| `PASARELA_SECRETO` | Secreto compartido con las funciones de Cloudflare Pages (misma variable allí) para que las vistas previas se limiten por visitante. | No |
 | `PORT` / `WEB_CONCURRENCY` | Puerto y número de workers de uvicorn en el contenedor (por defecto 5000 y 2). | No |
 | `DB_SSL` | Fuerza (`true`) o desactiva (`false`) la conexión cifrada a la base. Sin ella se cifra solo con servidores remotos. | No |
 | `DB_SSL_CA` | Ruta a un certificado CA propio. Sin ella se usan las CA públicas de `certifi` (las que necesita TiDB Cloud) o `ca.pem` si el servidor es de Aiven. | No |
@@ -385,7 +387,7 @@ powershell -ExecutionPolicy Bypass -File scripts\desplegar-cloudrun.ps1
 
 El script lee `DB_URI`, `SECRET_KEY` y `RAWG_API_KEY` de `backend/app/.env` (nunca se suben al repositorio; `.gcloudignore` también los excluye), construye la imagen con el `Dockerfile` y la publica. Cloud Run escala a cero sin tráfico: la primera petición tras un rato sin uso tarda unos segundos en arrancar el contenedor. Para que no se apague nunca: `gcloud run services update game-rank-api --region europe-west4 --min-instances 1` (tiene coste).
 
-- **Variables opcionales:** `FRONTEND_ORIGIN` (orígenes permitidos por CORS, separados por comas), `/docs` queda oculto (`-MostrarDocs true` para publicarlo), `WEB_CONCURRENCY` (workers de uvicorn).
+- **Variables opcionales:** `FRONTEND_ORIGIN` (orígenes permitidos por CORS, separados por comas), `PASARELA_SECRETO` (ver arriba), `WEB_CONCURRENCY` (workers de uvicorn). El script oculta `/docs`; `-MostrarDocs true` lo publica.
 - **Base de datos:** la conexión remota va siempre cifrada y verifica el certificado; con una MySQL local (por ejemplo la del `docker-compose`) no se cifra. Aiven retiró su plan gratuito de MySQL el 21 de diciembre de 2026.
 - **Base nueva y vacía:** no se recorren las migraciones antiguas, que parten de un esquema anterior. Se crean las tablas con `python -m app.cli crear-tablas` y se marca la versión con `alembic -c migrations/alembic.ini stamp head`.
 - **Traducción:** el script activa la Cloud Translation API. La cuenta de servicio de Cloud Run necesita permiso para usarla (rol `roles/cloudtranslate.user` si no tiene ya uno más amplio); sin él se sirve el inglés y el log muestra un 403.

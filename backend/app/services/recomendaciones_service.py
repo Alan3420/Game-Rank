@@ -1,4 +1,4 @@
-from concurrent.futures import ThreadPoolExecutor
+from app.hilos import Hilos
 import math
 
 from app.client.clientRAWG import get_game_by_id_api, buscar_por_rasgos, obtener_saga_del_juego
@@ -99,7 +99,7 @@ def _detalle_seguro(id_juego):
 def _en_paralelo(funcion, elementos):
     if not elementos:
         return []
-    with ThreadPoolExecutor(max_workers=min(8, len(elementos))) as executor:
+    with Hilos(max_workers=min(8, len(elementos))) as executor:
         return list(executor.map(funcion, elementos))
 
 

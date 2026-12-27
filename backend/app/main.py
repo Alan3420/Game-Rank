@@ -13,6 +13,8 @@ from slowapi.errors import RateLimitExceeded
 from app.database.db import ambito_peticion, session
 from app.api.limites import limiter
 from app.api.respuestas import ErrorApi, RespuestaJson, responder
+from app.api.seguridad import token_firmado
+from app.hilos import peticion_anonima
 from app.api.routers import acceso, comentarios, compartir, contenido, cuenta, favoritos, jugador, tendencias
 
 # registran sus tablas en Base.metadata
@@ -22,6 +24,7 @@ import app.models.Favorite  # noqa: F401
 import app.models.AddFavorite  # noqa: F401
 import app.models.PuzzlePlay  # noqa: F401
 import app.models.Translation  # noqa: F401
+import app.models.Proteccion  # noqa: F401
 
 # /docs y /redoc se pueden apagar en produccion con MOSTRAR_DOCS=false
 _docs = os.getenv("MOSTRAR_DOCS", "true").lower() != "false"
@@ -59,6 +62,7 @@ async def cuerpo_no_valido(_: Request, __: RequestValidationError):
 async def sesion_y_cabeceras(request: Request, call_next):
     # Una sesion de base de datos por peticion, cerrada al terminar
     marca = ambito_peticion.set(uuid.uuid4().hex)
+    peticion_anonima.set(not token_firmado(request))
     try:
         respuesta = await call_next(request)
     finally:

@@ -14,6 +14,8 @@ from app.models.Comment import Comment
 from app.models.Favorite import Favorite
 from app.models.AddFavorite import AddFavorite
 from app.models.PuzzlePlay import PuzzlePlay
+import app.models.Translation  # noqa: F401
+import app.models.Proteccion  # noqa: F401
 from app.repositories import user_repo
 
 

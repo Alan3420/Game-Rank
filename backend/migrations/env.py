@@ -12,6 +12,7 @@ import app.models.Favorite  # noqa: F401
 import app.models.AddFavorite  # noqa: F401
 import app.models.PuzzlePlay  # noqa: F401
 import app.models.Translation  # noqa: F401
+import app.models.Proteccion  # noqa: F401
 
 config = context.config
 fileConfig(config.config_file_name)

@@ -2,7 +2,7 @@ from app.repositories.favorite_repo import obtener_top_favoritos, obtener_top_co
 from app.repositories.comment_repo import obtener_top_valorados, obtener_top_comentados
 from app.client.clientRAWG import get_game_by_id_api
 from app.services.adapter import formatear_resumen_juego
-from concurrent.futures import ThreadPoolExecutor
+from app.hilos import Hilos
 
 
 LIMITE_POR_SECCION = 8
@@ -31,7 +31,7 @@ def _enriquecer_lista(tareas):
     def procesar(tarea):
         return _enriquecer_juego(*tarea)
 
-    with ThreadPoolExecutor(max_workers=len(tareas)) as executor:
+    with Hilos(max_workers=len(tareas)) as executor:
         resultados = list(executor.map(procesar, tareas))
 
     juegos_validos = []

@@ -1,6 +1,7 @@
 {
   "cuerpo": {
     "message": "Contraseña actualizada exitosamente",
+    "token": "<jwt>",
     "user": {
       "date_of_registration": "<hoy-rfc1123>",
       "email": "jugador1@gmail.com",

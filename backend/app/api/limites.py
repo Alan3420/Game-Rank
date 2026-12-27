@@ -1,3 +1,6 @@
+import hmac
+import os
+
 from fastapi import Request
 from slowapi import Limiter
 
@@ -15,6 +18,13 @@ def clave_limite(request: Request):
 def ip_del_cliente(request: Request) -> str:
     # el proxy (Cloud Run) añade la IP real al FINAL de X-Forwarded-For; lo de
     # delante lo escribe quien hace la peticion y se puede inventar
+    # las vistas previas llegan desde Cloudflare: la funcion de Pages dice
+    # quien pregunta y lo prueba con un secreto compartido
+    secreto = os.getenv("PASARELA_SECRETO")
+    visitante = request.headers.get("x-visitante")
+    if secreto and visitante and hmac.compare_digest(
+            request.headers.get("x-pasarela", "").encode(), secreto.encode()):
+        return visitante[:45]
     reenviadas = ",".join(request.headers.getlist("x-forwarded-for"))
     ultima = reenviadas.split(",")[-1].strip()
     if ultima:

@@ -6,6 +6,9 @@ import threading
 from collections import OrderedDict
 from datetime import date
 
+from app import almacen
+from app.client import cuota_rawg
+
 
 CLAVE_API_RAWG = os.getenv('RAWG_API_KEY')
 URL_BASE = "https://api.rawg.io/api"
@@ -57,6 +60,8 @@ class CacheConTTL:
 
 
 cache = CacheConTTL(max_size=150, ttl=3600)
+HORAS_GUARDADO = 24
+HORAS_LISTADO = 6
 # lo que RAWG ya dijo que no existe: repetirlo no gasta cuota
 no_existen = CacheConTTL(max_size=5000, ttl=24 * 3600)
 # lo justo de cada juego para pintar galerias: son pocos bytes y asi una
@@ -74,27 +79,55 @@ def _peticion_con_cache(endpoint, params=None):
     if no_existen.get(clave_cache):
         return None
 
+    # la segunda cache, en la base: comun a los procesos y sobrevive a reinicios
+    guardada = almacen.leer(clave_cache)
+    reserva = None
+    if guardada:
+        contenido, fresca = guardada
+        if contenido is not almacen.NO_EXISTE:
+            reserva = contenido
+        if fresca:
+            return _recordar(clave_cache, contenido)
+
+    if not cuota_rawg.gastar():
+        return reserva
+
     parametros_finales = {}
     if params:
         for clave in params:
             parametros_finales[clave] = params[clave]
     parametros_finales["key"] = CLAVE_API_RAWG
 
-    respuesta = _sesion_http.get(
-        f"{URL_BASE}{endpoint}",
-        params=parametros_finales,
-        timeout=ESPERA_RAWG
-    )
+    try:
+        respuesta = _sesion_http.get(
+            f"{URL_BASE}{endpoint}",
+            params=parametros_finales,
+            timeout=ESPERA_RAWG
+        )
+    except requests.RequestException:
+        if reserva is not None:
+            return reserva
+        raise
 
     if respuesta.status_code != 200:
         logging.getLogger(__name__).warning("RAWG respondio %s en %s", respuesta.status_code, endpoint)
         if respuesta.status_code == 404:
-            no_existen.set(clave_cache, True)
-        return None
+            almacen.guardar(clave_cache, almacen.NO_EXISTE, HORAS_GUARDADO)
+            return _recordar(clave_cache, almacen.NO_EXISTE)
+        return reserva
 
     resultado = respuesta.json()
-    cache.set(clave_cache, resultado)
-    return resultado
+    # los listados cambian mas a menudo que la ficha de un juego
+    almacen.guardar(clave_cache, resultado, HORAS_LISTADO if endpoint == "/games" else HORAS_GUARDADO)
+    return _recordar(clave_cache, resultado)
+
+
+def _recordar(clave_cache, contenido):
+    if contenido is almacen.NO_EXISTE:
+        no_existen.set(clave_cache, True)
+        return None
+    cache.set(clave_cache, contenido)
+    return contenido
 
 
 def get_all_games(page=1, per_page=20):

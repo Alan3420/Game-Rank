@@ -41,7 +41,8 @@ def _crear_motor():
     url = make_url(os.getenv("DB_URI"))
     # pool_pre_ping y pool_recycle hacen falta porque en produccion las
     # conexiones se quedan colgadas y MySQL las tira ("gone away")
-    opciones = {"pool_pre_ping": True, "pool_recycle": 280}
+    # los hilos que piden a RAWG tambien abren conexion para su cache
+    opciones = {"pool_pre_ping": True, "pool_recycle": 280, "pool_size": 10, "max_overflow": 20}
     if _usar_ssl(url):
         opciones["connect_args"] = {"ssl": {"ca": _certificado_ca(url)}}
     return create_engine(url, **opciones)

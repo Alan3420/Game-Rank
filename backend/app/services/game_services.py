@@ -26,14 +26,14 @@ from app.services import adivina
 from app.repositories import puzzle_repo
 from app.services.saga import ordenar_saga
 from datetime import datetime, timedelta
-from concurrent.futures import ThreadPoolExecutor
+from app.hilos import Hilos
 import random
 
 
 def obtener_detalle_del_videojuego(id_juego, idioma="en") -> dict:
     # Las seis llamadas a RAWG son independientes: van en paralelo y el
     # detalle tarda lo que la mas lenta, no la suma de todas
-    with ThreadPoolExecutor(max_workers=6) as executor:
+    with Hilos(max_workers=6) as executor:
         f_detalle = executor.submit(get_game_by_id_api, game_id=id_juego)
         f_capturas = executor.submit(get_game_screenshots, game_id=id_juego)
         f_videos = executor.submit(get_game_movies, game_id=id_juego)
@@ -187,7 +187,7 @@ def obtener_logros_del_juego(id_juego, idioma="en") -> list:
 
 def obtener_retrospectiva(tipo, id_autor, idioma="en") -> dict | None:
     coleccion = TIPOS_DE_AUTOR[tipo]
-    with ThreadPoolExecutor(max_workers=2) as executor:
+    with Hilos(max_workers=2) as executor:
         f_autor = executor.submit(obtener_autor, coleccion, id_autor)
         f_juegos = executor.submit(obtener_juegos_de_autor, coleccion, id_autor, MAX_OBRAS)
 

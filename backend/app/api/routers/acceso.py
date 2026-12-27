@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 
 from app.api.esquemas import DatosGoogle, DatosLogin, DatosRegistro
+from app.api.freno import freno
 from app.api.limites import limiter
 from app.api.respuestas import ErrorApi, responder
 from app.api.seguridad import crear_token, id_usuario_actual
@@ -11,7 +12,7 @@ from app.services import acceso_google, user_service
 router = APIRouter(prefix="/user", tags=["Acceso"])
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[Depends(freno("login", 10, 60))])
 @limiter.limit("10 per minute")
 def iniciar_sesion(request: Request, datos: DatosLogin):
     usuario = user_service.autenticar_usuario(datos.email, datos.password)
@@ -20,7 +21,7 @@ def iniciar_sesion(request: Request, datos: DatosLogin):
         return responder({
             "message": "Login exitoso",
             "user": usuario.to_dict(),
-            "token": crear_token(usuario.id_user)
+            "token": crear_token(usuario)
         }, 200)
 
     return responder({"message": "Correo electronico o contraseña incorrectos"}, 401)
@@ -28,7 +29,7 @@ def iniciar_sesion(request: Request, datos: DatosLogin):
 
 # Los pasos intermedios responden 200 y los fallos nunca 401: el frontend
 # trata un 401 como sesion caducada
-@router.post("/google")
+@router.post("/google", dependencies=[Depends(freno("google", 10, 60))])
 @limiter.limit("10 per minute")
 def entrar_con_google(request: Request, datos: DatosGoogle):
     if not clientGoogle.id_cliente():
@@ -48,13 +49,13 @@ def entrar_con_google(request: Request, datos: DatosGoogle):
         return responder({
             "message": "Login exitoso",
             "user": usuario.to_dict(),
-            "token": crear_token(usuario.id_user)
+            "token": crear_token(usuario)
         }, estado)
 
     return responder(contenido, estado)
 
 
-@router.post("/register")
+@router.post("/register", dependencies=[Depends(freno("registro", 5, 20))])
 @limiter.limit("5 per minute;30 per day")
 def registrar(request: Request, datos: DatosRegistro):
     try:

@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Request
 from app.api.esquemas import DatosCambioContrasena, DatosCambioRol, DatosEdicionUsuario, DatosUsuarioObjetivo, DatosVisibilidad
 from app.api.limites import limiter
 from app.api.respuestas import ErrorApi, responder
-from app.api.seguridad import admin_requerido, id_usuario_actual
+from app.api.seguridad import admin_requerido, crear_token, id_usuario_actual
 from app.repositories.user_repo import cambiar_visibilidad as cambiar_visibilidad_de_galeria, obtener_usuario_por_id
 from app.services import user_service
 
@@ -122,7 +122,9 @@ def cambiar_contrasena(request: Request, datos: DatosCambioContrasena, id_usuari
         )
 
         if type(resultado) != str:
-            return responder({"message": "Contraseña actualizada exitosamente", "user": resultado.to_dict()}, 200)
+            # los demas tokens ya no valen: quien la cambia recibe uno nuevo
+            return responder({"message": "Contraseña actualizada exitosamente", "user": resultado.to_dict(),
+                              "token": crear_token(resultado)}, 200)
 
         return responder({"message": resultado}, 400)
 

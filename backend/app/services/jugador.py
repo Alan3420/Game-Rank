@@ -1,4 +1,4 @@
-from concurrent.futures import ThreadPoolExecutor
+from app.hilos import Hilos
 
 from app.client.clientRAWG import get_game_card
 from app.repositories import comment_repo, favorite_repo, user_repo
@@ -36,7 +36,7 @@ def obtener_galeria_publica(nickname, id_visitante=None) -> dict | None:
     reseñas.sort(key=lambda r: (r["date_of_update"] or r["date_of_comment"], r["id_comment"]), reverse=True)
 
     ids = list(dict.fromkeys([i for i, _ in colgados] + [r["id_game_api"] for r in reseñas]))
-    with ThreadPoolExecutor(max_workers=8) as executor:
+    with Hilos(max_workers=8) as executor:
         juegos = dict(zip(ids, executor.map(_juego_seguro, ids)))
 
     return {

@@ -55,6 +55,11 @@ if ($valores["GOOGLE_CLIENT_ID"]) {
     "GOOGLE_CLIENT_ID: " + (Comillas $valores["GOOGLE_CLIENT_ID"]) | Add-Content -Path $temporal -Encoding utf8
 }
 
+# opcional: el mismo valor que la variable PASARELA_SECRETO de Cloudflare Pages
+if ($valores["PASARELA_SECRETO"]) {
+    "PASARELA_SECRETO: " + (Comillas $valores["PASARELA_SECRETO"]) | Add-Content -Path $temporal -Encoding utf8
+}
+
 try {
     Write-Host "Activando las APIs necesarias (solo tarda la primera vez)..."
     gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com translate.googleapis.com
