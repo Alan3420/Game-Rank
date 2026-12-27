@@ -1,0 +1,8 @@
+# Cabeceras de Cloudflare Pages para lo estatico. Las respuestas de las
+# funciones no pasan por aqui: las ponen en compartir/servir.js
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()

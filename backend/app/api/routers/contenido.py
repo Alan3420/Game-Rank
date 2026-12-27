@@ -4,7 +4,7 @@ import traceback
 
 from fastapi import APIRouter, Depends, Request
 
-from app.api.limites import limiter
+from app.api.limites import limite_de_ficha, limiter
 from app.api.respuestas import entero_de_query, responder, texto_de_query
 from app.api.seguridad import id_usuario_actual, id_usuario_opcional
 from app.services.game_services import (
@@ -45,7 +45,7 @@ def idioma_pedido(request):
 # la ficha y sus salas se ven sin cuenta: es a donde llevan los enlaces
 # compartidos. El catalogo y las busquedas siguen pidiendo sesion
 @router.get("/overview/{game_id}")
-@limiter.limit("60 per minute")
+@limiter.limit(limite_de_ficha)
 def detalle_de_juego(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
         return responder(obtener_detalle_del_videojuego(id_juego=game_id, idioma=idioma_pedido(request)), 200)
@@ -95,7 +95,7 @@ def juegos_filtrados(request: Request, id_usuario: str = Depends(id_usuario_actu
 
 
 @router.get("/overview/{game_id}/adicciones")
-@limiter.limit("60 per minute")
+@limiter.limit(limite_de_ficha)
 def adicciones_del_juego(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
         return responder(obtener_adicciones_del_juego(id_juego=game_id), 200)
@@ -104,7 +104,7 @@ def adicciones_del_juego(request: Request, game_id: int, id_usuario: str | None 
 
 
 @router.get("/overview/{game_id}/saga")
-@limiter.limit("60 per minute")
+@limiter.limit(limite_de_ficha)
 def saga_del_juego(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
         return responder(obtener_saga(id_juego=game_id), 200)
@@ -113,7 +113,7 @@ def saga_del_juego(request: Request, game_id: int, id_usuario: str | None = Depe
 
 
 @router.get("/overview/{game_id}/logros")
-@limiter.limit("60 per minute")
+@limiter.limit(limite_de_ficha)
 def logros_del_juego(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
         return responder(obtener_logros_del_juego(id_juego=game_id, idioma=idioma_pedido(request)), 200)
@@ -207,7 +207,7 @@ def recomendaciones_para_ti(request: Request, id_usuario: str = Depends(id_usuar
 
 
 @router.get("/overview/{game_id}/parecidos")
-@limiter.limit("30 per minute")
+@limiter.limit(limite_de_ficha)
 def juegos_parecidos(request: Request, game_id: int, id_usuario: str | None = Depends(id_usuario_opcional)):
     try:
         return responder(obtener_parecidos(id_juego=game_id, id_usuario=int(id_usuario) if id_usuario else None), 200)

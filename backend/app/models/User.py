@@ -2,7 +2,7 @@ from app.database.db import Base
 from sqlalchemy import Boolean, Column, Integer, String, Date, true
 from sqlalchemy.orm import relationship
 from datetime import datetime
-from werkzeug.security import generate_password_hash, check_password_hash
+from app.claves import cifrar, comprobar
 
 class User(Base):
     __tablename__ = 'users'
@@ -29,17 +29,17 @@ class User(Base):
         self.last_name = last_name
         self.nickname = nickname
         self.email = email
-        self.password = None if password is None else generate_password_hash(password)
+        self.password = None if password is None else cifrar(password)
         self.role = role
         self.google_sub = google_sub
     
     def check_password(self, password):
         if not self.password or not password:
             return False
-        return check_password_hash(self.password, password)
+        return comprobar(self.password, password)
     
     def set_password(self, password):
-        self.password = generate_password_hash(password)
+        self.password = cifrar(password)
 
     
     def to_dict(self):

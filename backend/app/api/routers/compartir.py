@@ -41,31 +41,31 @@ def _lamina(clave, obtener_previa, cache=UN_DIA):
 
 
 @router.get("/game/{game_id}")
-@limiter.limit("60 per minute")
+@limiter.limit("60 per minute;1000 per day")
 def previa_de_juego(request: Request, game_id: int):
     return _texto(lambda: compartir.previa_de_juego(game_id))
 
 
 @router.get("/game/{game_id}/card.jpg")
-@limiter.limit("30 per minute")
+@limiter.limit("30 per minute;1000 per day")
 def lamina_de_juego(request: Request, game_id: int):
     return _lamina(f"game_{game_id}", lambda: compartir.previa_de_juego(game_id))
 
 
 @router.get("/compare/{id_a}/{id_b}")
-@limiter.limit("60 per minute")
+@limiter.limit("60 per minute;1000 per day")
 def previa_de_comparacion(request: Request, id_a: int, id_b: int):
     return _texto(lambda: compartir.previa_de_comparacion(id_a, id_b))
 
 
 @router.get("/compare/{id_a}/{id_b}/card.jpg")
-@limiter.limit("30 per minute")
+@limiter.limit("30 per minute;1000 per day")
 def lamina_de_comparacion(request: Request, id_a: int, id_b: int):
     return _lamina(f"compare_{id_a}_{id_b}", lambda: compartir.previa_de_comparacion(id_a, id_b))
 
 
 @router.get("/autor/{tipo}/{autor_id}")
-@limiter.limit("60 per minute")
+@limiter.limit("60 per minute;1000 per day")
 def previa_de_autor(request: Request, tipo: str, autor_id: int):
     if tipo not in TIPOS_DE_AUTOR:
         return responder({"message": "Tipo de autor no valido"}, 404)
@@ -73,7 +73,7 @@ def previa_de_autor(request: Request, tipo: str, autor_id: int):
 
 
 @router.get("/autor/{tipo}/{autor_id}/card.jpg")
-@limiter.limit("30 per minute")
+@limiter.limit("30 per minute;1000 per day")
 def lamina_de_autor(request: Request, tipo: str, autor_id: int):
     if tipo not in TIPOS_DE_AUTOR:
         return responder({"message": "Tipo de autor no valido"}, 404)
@@ -81,13 +81,13 @@ def lamina_de_autor(request: Request, tipo: str, autor_id: int):
 
 
 @router.get("/player/{nickname}")
-@limiter.limit("60 per minute")
+@limiter.limit("60 per minute;1000 per day")
 def previa_de_jugador(request: Request, nickname: str):
     return _texto(lambda: compartir.previa_de_jugador(nickname), DIEZ_MINUTOS)
 
 
 @router.get("/player/{nickname}/card.jpg")
-@limiter.limit("30 per minute")
+@limiter.limit("30 per minute;1000 per day")
 def lamina_de_jugador(request: Request, nickname: str):
     # la galeria se consulta siempre, aunque la lamina ya este dibujada:
     # puede haberse ocultado o haber cambiado

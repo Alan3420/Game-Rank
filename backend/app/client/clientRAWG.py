@@ -57,6 +57,12 @@ class CacheConTTL:
 
 
 cache = CacheConTTL(max_size=150, ttl=3600)
+# lo que RAWG ya dijo que no existe: repetirlo no gasta cuota
+no_existen = CacheConTTL(max_size=5000, ttl=24 * 3600)
+# lo justo de cada juego para pintar galerias: son pocos bytes y asi una
+# galeria grande no vuelve a pedir sus juegos en cada visita
+fichas_cortas = CacheConTTL(max_size=3000, ttl=24 * 3600)
+_CAMPOS_CORTOS = ("id", "name", "released", "background_image", "rating", "metacritic", "added", "esrb_rating")
 
 
 def _peticion_con_cache(endpoint, params=None):
@@ -65,6 +71,8 @@ def _peticion_con_cache(endpoint, params=None):
     resultado_cacheado = cache.get(clave_cache)
     if resultado_cacheado is not None:
         return resultado_cacheado
+    if no_existen.get(clave_cache):
+        return None
 
     parametros_finales = {}
     if params:
@@ -80,6 +88,8 @@ def _peticion_con_cache(endpoint, params=None):
 
     if respuesta.status_code != 200:
         logging.getLogger(__name__).warning("RAWG respondio %s en %s", respuesta.status_code, endpoint)
+        if respuesta.status_code == 404:
+            no_existen.set(clave_cache, True)
         return None
 
     resultado = respuesta.json()
@@ -100,6 +110,27 @@ def get_all_games(page=1, per_page=20):
 def get_game_by_id_api(game_id) -> dict:
     resultado = _peticion_con_cache(f"/games/{game_id}")
     return resultado or {}
+
+
+def get_game_card(game_id) -> dict:
+    corta = fichas_cortas.get(game_id)
+    if corta is None:
+        datos = get_game_by_id_api(game_id=game_id)
+        if not datos:
+            return {}
+        corta = {campo: datos.get(campo) for campo in _CAMPOS_CORTOS}
+        corta["tags"] = [{"slug": t.get("slug")} for t in datos.get("tags") or []]
+        fichas_cortas.set(game_id, corta)
+    return corta
+
+
+def juego_no_existe(game_id) -> bool:
+    # solo es True con un 404 de RAWG: si RAWG falla no se rechaza a nadie
+    try:
+        get_game_by_id_api(game_id=game_id)
+    except Exception:
+        return False
+    return bool(no_existen.get(f"/games/{game_id}_None"))
 
 
 def get_game_screenshots(game_id):

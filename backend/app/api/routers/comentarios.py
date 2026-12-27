@@ -1,8 +1,9 @@
 from fastapi import APIRouter, Depends, Request
 
 from app.api.esquemas import DatosEdicionComentario, DatosNuevoComentario
+from app.api.juegos import hueco_para_resena, juego_valido
 from app.api.limites import limiter
-from app.api.respuestas import entero_de_query, responder
+from app.api.respuestas import ErrorApi, entero_de_query, responder
 from app.api.seguridad import admin_requerido, id_usuario_actual, id_usuario_opcional
 from app.repositories.user_repo import obtener_usuario_por_id
 from app.services import user_service
@@ -36,9 +37,11 @@ def crear(request: Request, datos: DatosNuevoComentario, id_usuario: str = Depen
         if len(descripcion) > 255:
             return responder({"message": "El comentario no puede superar los 255 caracteres"}, 400)
 
+        id_juego = juego_valido(datos.id_game)
+        hueco_para_resena(id_usuario)
         resultado = crear_comentario(
             id_usuario=id_usuario,
-            id_juego=datos.id_game,
+            id_juego=id_juego,
             descripcion=descripcion,
             rating=datos.rating
         )
@@ -48,6 +51,8 @@ def crear(request: Request, datos: DatosNuevoComentario, id_usuario: str = Depen
 
         return responder({"message": "Comentario creado", "comment": resultado.to_dict()}, 201)
 
+    except ErrorApi:
+        raise
     except Exception:
         return responder({"message": "Error al crear el comentario"}, 500)
 

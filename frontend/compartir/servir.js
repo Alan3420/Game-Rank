@@ -5,6 +5,16 @@ import { API_POR_DEFECTO, destinoDe, esBot, laminaDe, ponerEtiquetas } from './e
 const ESPERA_TEXTO = 5000;
 const ESPERA_LAMINA = 12000;
 
+// las mismas que public/_headers, que no alcanza a las paginas con funcion
+function protegida(respuesta) {
+  const copia = new Response(respuesta.body, respuesta);
+  copia.headers.set('X-Frame-Options', 'DENY');
+  copia.headers.set('Content-Security-Policy', "frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+  copia.headers.set('X-Content-Type-Options', 'nosniff');
+  copia.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  return copia;
+}
+
 function pedir(contexto, ruta, espera) {
   const api = contexto.env.API_URL || API_POR_DEFECTO;
   return fetch(api + ruta, {
@@ -30,21 +40,21 @@ export async function pagina(contexto) {
   const { request, next } = contexto;
   const url = new URL(request.url);
   const destino = destinoDe(url);
-  if (request.method !== 'GET' || !destino || !esBot(request.headers.get('User-Agent'))) return next();
+  if (request.method !== 'GET' || !destino || !esBot(request.headers.get('User-Agent'))) return protegida(await next());
 
   // en paralelo, y sin condicionales: un 304 dejaria al bot sin HTML
   const [estatica, previa] = await Promise.all([
     contexto.env.ASSETS.fetch(new URL('/', url)),
     previaDe(contexto, destino, url.origin),
   ]);
-  if (!previa) return estatica;
+  if (!previa) return protegida(estatica);
 
   const canonica = url.origin + url.pathname + (destino.imagen && url.pathname.startsWith('/compare') ? '?a=' + url.searchParams.get('a') + '&b=' + url.searchParams.get('b') : '');
   const cabeceras = new Headers(estatica.headers);
   cabeceras.delete('ETag');
   cabeceras.delete('Content-Length');
   cabeceras.set('Cache-Control', 'no-store');
-  return new Response(ponerEtiquetas(await estatica.text(), { ...previa, url: canonica }), { headers: cabeceras });
+  return protegida(new Response(ponerEtiquetas(await estatica.text(), { ...previa, url: canonica }), { headers: cabeceras }));
 }
 
 export async function lamina(contexto) {

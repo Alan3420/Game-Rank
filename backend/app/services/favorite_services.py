@@ -1,5 +1,5 @@
 from app.repositories import favorite_repo
-from app.client.clientRAWG import get_game_by_id_api
+from app.client.clientRAWG import get_game_card
 from app.services.adapter import formatear_resumen_juego
 
 
@@ -61,7 +61,7 @@ def obtener_favoritos_del_usuario(id_usuario) -> list:
 
     resultado = []
     for favorito in favoritos:
-        juego = get_game_by_id_api(favorito.id_game_api)
+        juego = get_game_card(favorito.id_game_api)
         if juego:
             datos = formatear_resumen_juego(juego)
             datos["status"] = favorito.status
@@ -87,7 +87,7 @@ def listar_favoritos_completos(id_usuario) -> list:
         if not favorito.status:
             continue
         try:
-            datos_rawg = get_game_by_id_api(game_id=favorito.id_game_api)
+            datos_rawg = get_game_card(favorito.id_game_api)
             if not datos_rawg:
                 continue
             juego_resumen = formatear_resumen_juego(datos_rawg)

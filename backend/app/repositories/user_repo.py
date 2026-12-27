@@ -1,7 +1,7 @@
 from app.database.db import db
 from app.models.User import User
 from sqlalchemy import func, select, update
-from werkzeug.security import generate_password_hash
+from app.claves import cifrar
 
 
 def obtener_todos_los_usuarios(excluir_id_usuario=None) -> list[User]:
@@ -60,7 +60,7 @@ def obtener_id_por_email(email) -> int | None:
 
 def guardar_contrasena(id_usuario, contrasena) -> None:
     db.session.execute(update(User).where(User.id_user == id_usuario)
-                       .values(password=generate_password_hash(contrasena)))
+                       .values(password=cifrar(contrasena)))
     db.session.commit()
 
 

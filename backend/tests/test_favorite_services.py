@@ -139,7 +139,7 @@ class TestListarFavoritosConStatus:
 
 
 class TestListarFavoritosCompletos:
-    @patch('app.services.favorite_services.get_game_by_id_api')
+    @patch('app.services.favorite_services.get_game_card')
     @patch('app.services.favorite_services.formatear_resumen_juego')
     @patch('app.services.favorite_services.favorite_repo')
     def test_devuelve_juegos_con_status(self, mock_repo, mock_format, mock_api):

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Request
 
 from app.api.esquemas import DatosGoogle, DatosLogin, DatosRegistro
 from app.api.limites import limiter
-from app.api.respuestas import responder
+from app.api.respuestas import ErrorApi, responder
 from app.api.seguridad import crear_token, id_usuario_actual
 from app.client import clientGoogle
 from app.repositories.user_repo import obtener_usuario_por_id
@@ -55,7 +55,7 @@ def entrar_con_google(request: Request, datos: DatosGoogle):
 
 
 @router.post("/register")
-@limiter.limit("5 per minute")
+@limiter.limit("5 per minute;30 per day")
 def registrar(request: Request, datos: DatosRegistro):
     try:
         resultado = user_service.registrar_usuario(
@@ -74,6 +74,8 @@ def registrar(request: Request, datos: DatosRegistro):
 
         return responder({"message": resultado}, 409)
 
+    except ErrorApi:
+        raise
     except Exception:
         return responder({"message": "Error al registrar el usuario"}, 500)
 

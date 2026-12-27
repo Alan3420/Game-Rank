@@ -9,7 +9,7 @@ param(
     [string]$Servicio = "game-rank-api",
     [string]$Region = "europe-west4",
     [string]$OrigenFrontend = "https://game-rank-2h1.pages.dev",
-    [string]$MostrarDocs = "true"
+    [string]$MostrarDocs = "false"
 )
 
 $ErrorActionPreference = "Stop"

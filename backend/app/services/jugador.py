@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 
-from app.client.clientRAWG import get_game_by_id_api
+from app.client.clientRAWG import get_game_card
 from app.repositories import comment_repo, favorite_repo, user_repo
 from app.services.adapter import es_contenido_adulto, formatear_resumen_juego
 
@@ -13,7 +13,7 @@ from app.services.adapter import es_contenido_adulto, formatear_resumen_juego
 def _juego_seguro(id_juego):
     # un juego que RAWG no devuelve no deja sin galeria al resto
     try:
-        juego = get_game_by_id_api(game_id=id_juego)
+        juego = get_game_card(id_juego)
     except Exception:
         return None
     if not juego or not juego.get("id") or es_contenido_adulto(juego):

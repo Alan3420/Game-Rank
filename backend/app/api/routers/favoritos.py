@@ -1,7 +1,9 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
 from app.api.esquemas import DatosFavorito
-from app.api.respuestas import responder
+from app.api.juegos import hueco_en_galeria, juego_valido
+from app.api.limites import limiter
+from app.api.respuestas import ErrorApi, responder
 from app.api.seguridad import id_usuario_actual
 from app.services.favorite_services import (
     agregar_favorito,
@@ -19,12 +21,15 @@ router = APIRouter(prefix="/favorite", tags=["Favoritos y estados"])
 
 
 @router.post("/add")
-def agregar(datos: DatosFavorito, id_usuario: str = Depends(id_usuario_actual)):
+@limiter.limit("30 per minute;600 per day")
+def agregar(request: Request, datos: DatosFavorito, id_usuario: str = Depends(id_usuario_actual)):
     try:
         if not datos.id_game:
             return responder({"message": "id_game es obligatorio"}, 400)
 
-        resultado = agregar_favorito(id_usuario=id_usuario, id_juego=datos.id_game, status=datos.status)
+        id_juego = juego_valido(datos.id_game)
+        hueco_en_galeria(id_usuario)
+        resultado = agregar_favorito(id_usuario=id_usuario, id_juego=id_juego, status=datos.status)
 
         if type(resultado) == str:
             return responder({"message": resultado}, 409)
@@ -34,6 +39,8 @@ def agregar(datos: DatosFavorito, id_usuario: str = Depends(id_usuario_actual)):
             "favorite": resultado.to_dict()
         }, 201)
 
+    except ErrorApi:
+        raise
     except Exception:
         return responder({"message": "Error al añadir favorito"}, 500)
 
@@ -108,7 +115,8 @@ def eliminar_estado(game_id: int, id_usuario: str = Depends(id_usuario_actual)):
 
 
 @router.get("/listFav")
-def listar_favoritos(id_usuario: str = Depends(id_usuario_actual)):
+@limiter.limit("30 per minute")
+def listar_favoritos(request: Request, id_usuario: str = Depends(id_usuario_actual)):
     try:
         return responder({"favorites": obtener_favoritos_del_usuario(id_usuario=id_usuario)}, 200)
     except Exception:
@@ -124,7 +132,8 @@ def listar_con_status(id_usuario: str = Depends(id_usuario_actual)):
 
 
 @router.get("/list/full")
-def listar_completos(id_usuario: str = Depends(id_usuario_actual)):
+@limiter.limit("30 per minute")
+def listar_completos(request: Request, id_usuario: str = Depends(id_usuario_actual)):
     try:
         return responder({"statuses": listar_favoritos_completos(id_usuario=int(id_usuario))}, 200)
     except Exception:
